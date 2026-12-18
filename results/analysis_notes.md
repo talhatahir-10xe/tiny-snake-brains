@@ -96,3 +96,16 @@ Running notes for the blog, written as each job finished. Every number here come
   then traps itself). Combining food direction with tail reachability is what works.
 - Next: EXHAUST6_ALL plays every 2- and 3-subset of the 9 binary non-view inputs × every table (84 triples × 6,561),
   to find the best possible 3-yes/no-input player overall.
+
+## 07:40–07:46 MAP6, cheap job (NO_SEARCH 49 inputs, CLASSIC 6, ladder1; 7 sizes × 2 seeds; pop 64, 300 gens = 4.6 busy-min)
+
+- **Without the flood fills, a network can learn to plan, but it needs size and luck.** Best NO_SEARCH: h64 s1
+  (3,395 params): fill 0.940, win 0.783, self-collision deaths only 19.8%. Other NO_SEARCH models land at 0.50–0.87
+  fill, mostly 0 wins. With flood fills, a 168-param linear model won 98%.
+- **CLASSIC (danger ×3 + food direction ×3, the usual tutorial inputs) plateaus at 0.54–0.65 fill and 0 wins at
+  every size** (21 to 643 params). That's an information limit: size doesn't help. It still beats greedy (0.433).
+- **ladder1 (food ahead only) trained from scratch: every model reached 0.220, the exhaustive optimum.** The ladder's
+  warm-started k=1/k=2 runs stayed at 0.098, so the warm start trapped ES on a flat plateau; ES from a random start
+  found the optimum.
+- NO_SEARCH was still improving at the 300-generation cap, so I added NOSEARCH6: 5 sizes × 3 seeds, pop 128, up to
+  1,200 gens / 20 busy-min.

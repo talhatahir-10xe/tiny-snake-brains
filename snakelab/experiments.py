@@ -275,6 +275,7 @@ STEPS = {
     "JUMP8": lambda: JUMP(8),
     "EXHAUST6": lambda: EXHAUST(6), "EXHAUST8": lambda: EXHAUST(8),
     "EXHAUST6_ALL": lambda: EXHAUST_ALL(6), "EXHAUST8_ALL": lambda: EXHAUST_ALL(8),
+    "NOSEARCH6": lambda: NOSEARCH_LONG(6), "NOSEARCH8": lambda: NOSEARCH_LONG(8),
 }
 
 
@@ -331,6 +332,18 @@ def EXHAUST_ALL(n, ks=(2, 3)):
         res[k] = {"per_subset": per, "top": final, "best_rules": describe(b["inputs"], b["table"], PLAIN)}
         pd.DataFrame(per).assign(board=n, k=k).to_csv(RESULTS / f"exhaustive_subsets_n{n}_k{k}.csv", index=False)
     out.write_text(json.dumps(res, indent=1))
+
+
+def NOSEARCH_LONG(n):
+    """The core question: can the network learn the planning the flood fills do for it?
+    The map's 300 generations were still climbing for the no-search set, so train it longer."""
+    if not job_done(f"map_n{n}_cheap") or job_done(f"nosearch_long_n{n}"):
+        return
+    feats = NAMED_SETS["NO_SEARCH"]
+    runs = [RunSpec(f"NO_SEARCH-long_{a}_s{s}", a, feats, seed=s)
+            for a in ["linear", "mlp_h8", "mlp_h16", "mlp_h32", "mlp_h64"] for s in range(3)]
+    cfg = es_cfg(n, pop=128, max_gens=1200, max_busy_minutes=20 if n <= 6 else 30)
+    run_es_job(f"nosearch_long_n{n}", n, runs, cfg, experiment_of=lambda s: "E4", log=log)
 
 
 def _script(name):
