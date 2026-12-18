@@ -43,7 +43,8 @@ def pick(df, n):
 
 
 def main():
-    df = pd.read_csv(ROOT / "results" / "runs.csv")
+    from snakelab.runner import RESULTS
+    df = pd.read_csv(RESULTS / "runs.csv")
     entries, seen = [], set()
     for n in sorted(df.board.unique()):
         for r, label, kind in pick(df, n):

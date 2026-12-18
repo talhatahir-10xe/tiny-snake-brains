@@ -1,0 +1,38 @@
+[
+ {
+  "file": "n6_classic_CLASSIC_mlp_h2_s1.json",
+  "name": "n6_classic_CLASSIC_mlp_h2_s1",
+  "label": "Classic 6 inputs on 6\u00d76 \u00b7 23 params \u00b7 6 inputs",
+  "board_sizes": [
+   6
+  ],
+  "param_count": 23,
+  "weight_bytes": 92,
+  "n_inputs": 6,
+  "metrics": {
+   "win_rate": 0.0,
+   "mean_fill": 0.33984375,
+   "steps_per_food": 7.328257083892822,
+   "median_length": 13.0
+  },
+  "kind": "classic"
+ },
+ {
+  "file": "n6_reference_ALL_mlp_h64_s2.json",
+  "name": "n6_reference_ALL_mlp_h64_s2",
+  "label": "Big reference (all 55 inputs) on 6\u00d76 \u00b7 3779 params \u00b7 55 inputs",
+  "board_sizes": [
+   6
+  ],
+  "param_count": 3779,
+  "weight_bytes": 15116,
+  "n_inputs": 55,
+  "metrics": {
+   "win_rate": 0.0,
+   "mean_fill": 0.1705729216337204,
+   "steps_per_food": 29.467660903930664,
+   "median_length": 6.0
+  },
+  "kind": "reference"
+ }
+]
