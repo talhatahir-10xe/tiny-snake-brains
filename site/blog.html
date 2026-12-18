@@ -215,7 +215,7 @@ else:                                                            turn left
 <p>Can it be written as plain rules? I fitted a decision tree to the network's moves and then let the <em>tree</em> play. My first tree agreed with the network on 99.1% of moves but won only 49.6% of games, half as many. The 0.9% of moves it got wrong were exactly the moments that decide a game. So I grew the tree until it <em>played</em> as well, not just agreed.</p>
 <p><img alt="Agreement against playing strength" src="assets/fig/F12c_tree_curve_n6.svg" /></p>
 <p class="caption">Grey: how often the tree copies the network. Blue: how often the tree wins on its own.</p>
-<p>With <strong>20 rules</strong> the tree wins 96.6% of games (the network wins 98.0%). Written in Python it is 59 lines (<a href="../results/e8_tree_n6.py">results/e8_tree_n6.py</a>). Its first rule is the whole strategy in short:</p>
+<p>With <strong>20 rules</strong> the tree wins 96.6% of games (the network wins 98.0%). Written in Python it is 59 lines (<a href="https://github.com/talhatahir-10xe/tiny-snake-brains/blob/main/results/e8_tree_n6.py">results/e8_tree_n6.py</a>). Its first rule is the whole strategy in short:</p>
 <pre><code class="language-python">if not tail_reachable_ahead:
     return &quot;right&quot; if tail_reachable_right else &quot;left&quot;
 </code></pre>

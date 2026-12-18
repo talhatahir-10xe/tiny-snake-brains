@@ -53,6 +53,7 @@ def main():
             print("missing figure:", ref)
     md = md.replace("](../figures/", "](assets/fig/")
     md = md.replace("](../site/", "](")
+    md = md.replace("](../results/", "](https://github.com/talhatahir-10xe/tiny-snake-brains/blob/main/results/")
     body = markdown.markdown(md, extensions=["tables", "fenced_code", "toc", "attr_list"])
     # a paragraph that is *only* italics is a figure caption (CSS :only-child ignores text, so mark it here)
     body = re.sub(r"<p><em>(.*?)</em></p>", r'<p class="caption">\1</p>', body, flags=re.S)

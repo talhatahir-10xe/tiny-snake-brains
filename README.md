@@ -53,6 +53,7 @@ python3 scripts/e8_inside.py            # inside the smallest winner (weights, d
 python3 scripts/export_site.py          # export models to site/models + JS parity vectors
 node site/js/test_parity.mjs            # JS must replay the Python games exactly
 python3 scripts/build_blog.py           # blog/post.md -> site/blog.html
+python3 scripts/build_medium.py         # Medium copy: PNG figures, tables as images (site/medium.html)
 ```
 
 Individual steps: `python3 -m snakelab.experiments CORE6` (see `STEPS` in `snakelab/experiments.py`).
