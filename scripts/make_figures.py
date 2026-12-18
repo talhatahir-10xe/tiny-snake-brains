@@ -425,31 +425,44 @@ def fig_long():
 
 def fig_exhaustive():
     """Best possible (every lookup table tried) vs. what ES found, for tiny binary input sets."""
+    allruns = runs()
     for p in sorted(R.glob("exhaustive_n*.csv")):
         d = pd.read_csv(p)
         n = int(d.board.iloc[0])
         lad = R / f"elimination_n{n}.csv"
         es = pd.read_csv(lad).set_index("size") if lad.exists() else None
+        # the same sets trained from scratch in the map (best seed, any model size)
+        scratch = {}
+        if not allruns.empty:
+            m = allruns[(allruns.board == n) & allruns.job_id.astype(str).str.startswith(f"map_n{n}")].copy()
+            if len(m):
+                m["set"] = run_set(m)
+                scratch = m.groupby("set").mean_fill.max().to_dict()
         d = d.sort_values("best_fill")
-        fig, ax = plt.subplots(figsize=(7.6, 0.55 * len(d) + 1.6))
+        fig, ax = plt.subplots(figsize=(9, 0.62 * len(d) + 1.8))
         for i, (_, r) in enumerate(d.iterrows()):
-            ax.scatter(r.best_fill, i, s=70, color=BLUE, zorder=3, edgecolor="white", lw=1.5,
-                       label="best possible (all tables tried)" if i == 0 else None)
             if r.set.startswith("ladder") and es is not None and int(r.k) in es.index:
                 v = es.loc[int(r.k), "fill"]
                 ax.plot([v, r.best_fill], [i, i], color=MUTED, lw=1, zorder=2)
                 ax.scatter(v, i, s=150, facecolor="none", edgecolor=ORANGE, lw=2, zorder=4,
-                           label="found by evolution strategies")
-            ax.text(r.best_fill + 0.04, i, f"{r.best_fill:.0%} fill" + (f", {r.best_win:.0%} wins" if r.best_win > 0 else ""),
-                    va="center", fontsize=8.5, color=MUTED)
-        labels = [f"{r.set}: " + ", ".join(PLAIN.get(f, f) for f in r.inputs.split("|")) for _, r in d.iterrows()]
-        ax.set_yticks(range(len(d)), labels, fontsize=8.5)
-        ax.set_xlim(0, 1.12)
-        ax.set_xlabel("mean fill on the 1,000 test games")
+                           label="ladder (warm-started from the step before)")
+                sv = scratch.get(r.set.replace(" ", ""))
+                if sv is not None:
+                    ax.scatter(sv, i, s=34, marker="D", color=AQUA, zorder=5, edgecolor="white", lw=0.8,
+                               label="trained from scratch (best seed)")
+            ax.scatter(r.best_fill, i, s=130, color=BLUE, zorder=3, edgecolor="white", lw=1.5,
+                       label="best possible (all lookup tables tried)")
+            ax.text(r.best_fill + 0.035, i, f"{r.best_fill:.0%} fill" + (f", {r.best_win:.0%} wins" if r.best_win > 0 else ""),
+                    va="center", fontsize=8.5, color=TEXT)
+        labels = [f"{r.set}\n" + ", ".join(PLAIN.get(f, f) for f in r.inputs.split("|")) for _, r in d.iterrows()]
+        ax.set_yticks(range(len(d)), labels, fontsize=8)
+        ax.set_xlim(0, 1.15)
+        ax.set_ylim(-0.6, len(d) - 0.4)
+        ax.set_xlabel("mean share of the board filled, 1,000 test games")
         ax.set_title(f"Tiny yes/no input sets on {n}×{n}: every possible player tried", loc="left")
         h, l = ax.get_legend_handles_labels()
         keep = dict(zip(l, h))
-        ax.legend(keep.values(), keep.keys(), loc="upper left", fontsize=8.5, bbox_to_anchor=(0, 0.93))
+        ax.legend(keep.values(), keep.keys(), loc="lower right", fontsize=8.5)
         fig.tight_layout()
         save(fig, F / f"F7b_exhaustive_n{n}"); made.append(f"F7b_exhaustive_n{n}")
 

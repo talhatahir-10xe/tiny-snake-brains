@@ -217,7 +217,7 @@ With three yes/no inputs there are only 2³ = 8 possible situations, and the net
 
 ![Every possible player for tiny input sets](../figures/F7b_exhaustive_n6.svg)
 
-*Blue: the best of all possible players for that input set. Orange ring: what evolution strategies found.*
+*Blue: the best of all possible players for that input set. Orange ring: what the ladder's training found (warm-started from the step before). Green diamond: the same inputs trained from scratch in the map below (best seed). From scratch, training reaches the optimum every time.*
 
 - **For the 3-input set, ES found the exact optimum.** The best of all 6,561 players fills 87.3% and wins 52.7%, the same numbers on the same 1,000 test games as the trained network. It is the same player. That also explains the tie with 4 inputs: the 4-input model had already stopped using "tail reachable left".
 - **For 2 and 1 inputs, ES failed.** The best 2-input player fills 34.8% and ES got 9.8%; with 1 input, 22.0% vs 9.8%. With so few yes/no inputs, nudging the weights almost never changes any of the 4 or 8 decisions. Every jittered copy plays identically, so ES has nothing to follow. This isn't a lack of information. It's a flat landscape.
