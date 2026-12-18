@@ -109,3 +109,12 @@ Running notes for the blog, written as each job finished. Every number here come
   found the optimum.
 - NO_SEARCH was still improving at the 300-generation cap, so I added NOSEARCH6: 5 sizes × 3 seeds, pop 128, up to
   1,200 gens / 20 busy-min.
+
+## Thermal effect of the in-iteration pacer (thermal_log.csv, 5 s polls during jobs)
+
+| period | paused (hot) share of work time | GPU mean / p95 / max | CPU mean / p95 / max |
+|---|---|---|---|
+| 06:15–06:55, pause-between-iterations only | 52% | 68.7 / 78 / 82 °C (1 hard stop) | 64.8 / 77 / 93 °C |
+| 06:55–07:48, with the GPU pacer (+ CPU pacer from MAP6) | 18% | 59.6 / 69 / 72 °C | 71.8 / 88 / 96 °C* |
+
+\\* the CPU peak is my own CPU-side check running next to training (07:04); stopped.

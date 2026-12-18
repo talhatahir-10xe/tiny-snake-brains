@@ -295,6 +295,17 @@ def map_table(n):
     return agg
 
 
+def set_label(s):
+    """Plain names for input sets on figures."""
+    fixed = {"ALL": "all inputs", "NO_SEARCH": "no flood fills", "NO_SEARCH-long": "no flood fills, trained 4x longer",
+             "CLASSIC": "classic: danger + food direction", "NO_VIEW": "no 5×5 view"}
+    if s in fixed:
+        return fixed[s]
+    if s.startswith("ladder"):
+        return f"top {s[6:]} from the ladder"
+    return s
+
+
 def fig_heatmap():
     for n in [6, 8, 10]:
         agg = map_table(n)
@@ -319,7 +330,7 @@ def fig_heatmap():
             for j in range(M.shape[1]):
                 if np.isnan(M[i, j]):
                     continue
-                txt = f"{M[i, j]:.2f}" + (f"\n{100 * W[i, j]:.0f}% win" if W[i, j] > 0 else "")
+                txt = f"{M[i, j]:.2f}" + (f"\n{100 * W[i, j]:.0f}% win" if W[i, j] >= 0.01 else "")
                 ax.text(j, i, txt, ha="center", va="center", fontsize=8.5,
                         color="white" if M[i, j] > 0.55 else TEXT)
         # frontier: smallest params per row reaching each level
@@ -330,7 +341,7 @@ def fig_heatmap():
                     j = ok[0]
                     ax.add_patch(plt.Rectangle((j - 0.5, i - 0.5), 1, 1, fill=False, ec=ORANGE if lvl == 0.9 else YELLOW,
                                                lw=2.2, ls=style))
-        ylab = [f"{s}  ({int(sets[s])} in)" for s in sets.index]
+        ylab = [f"{set_label(s)}  ({int(sets[s])})" for s in sets.index]
         ax.set_yticks(range(len(sets))); ax.set_yticklabels(ylab)
         xl = []
         for a in archs:
@@ -338,7 +349,8 @@ def fig_heatmap():
             xl.append(f"{ARCH_LABEL[a]}")
         ax.set_xticks(range(len(archs))); ax.set_xticklabels(xl)
         ax.set_xlabel("model size (hidden neurons); parameter count depends on the inputs")
-        ax.set_title(f"The map, {n}×{n}: best mean fill per cell (orange box = smallest reaching 90% fill, "
+        ax.set_ylabel("input set (number of inputs)")
+        ax.set_title(f"The map, {n}×{n}: best mean fill per cell over seeds (orange box = smallest reaching 90% fill, "
                      f"yellow dashed = 75%)", fontsize=10.5)
         save(fig, F / f"F8_heatmap_n{n}"); made.append(f"F8_heatmap_n{n}")
 

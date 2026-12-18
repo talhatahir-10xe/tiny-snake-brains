@@ -1,8 +1,8 @@
 {
- "hours": 2.249722222222222,
+ "hours": 2.3280555555555558,
  "gpu_max": 82.0,
  "cpu_max_30s": 97.5,
- "gpu_mean": 60.89324853228963,
- "resting_fraction": 0.35518590998043054,
- "pauses_hot": 98
+ "gpu_mean": 61.09591836734693,
+ "resting_fraction": 0.3432282003710575,
+ "pauses_hot": 100
 }
