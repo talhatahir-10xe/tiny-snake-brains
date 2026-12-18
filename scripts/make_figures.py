@@ -365,7 +365,9 @@ def fig_heatmap():
             for j in range(M.shape[1]):
                 if np.isnan(M[i, j]):
                     continue
-                txt = f"{M[i, j]:.2f}" + (f"\n{100 * W[i, j]:.0f}% win" if W[i, j] >= 0.01 else "")
+                w = 100 * W[i, j]
+                wtxt = f"{w:.1f}%" if 85 <= w < 99.5 else f"{w:.0f}%"   # one decimal near the 90% line
+                txt = f"{M[i, j]:.2f}" + (f"\n{wtxt} win" if W[i, j] >= 0.01 else "")
                 light = M[i, j] > 0.55
                 ax.text(j, i - 0.06, txt, ha="center", va="center", fontsize=8.5, color="white" if light else TEXT)
                 ax.text(j + 0.46, i + 0.44, f"{int(P[i, j]):,} p", ha="right", va="bottom", fontsize=6.5,
