@@ -1,21 +1,57 @@
 [
  {
-  "file": "n6_smallest_ALL_linear_s1.json",
-  "name": "n6_smallest_ALL_linear_s1",
-  "label": "Smallest that wins 90%+ of games on 6\u00d76 \u00b7 168 params \u00b7 55 inputs",
+  "file": "n6_smallest_ladder10_mlp_h2_s1.json",
+  "name": "n6_smallest_ladder10_mlp_h2_s1",
+  "label": "Smallest that wins 90%+ of games on 6\u00d76 \u00b7 31 params \u00b7 10 inputs",
   "board_sizes": [
    6
   ],
-  "param_count": 168,
-  "weight_bytes": 672,
-  "n_inputs": 55,
+  "param_count": 31,
+  "weight_bytes": 124,
+  "n_inputs": 10,
   "metrics": {
-   "win_rate": 0.9490000605583192,
-   "mean_fill": 0.9853611588478088,
-   "steps_per_food": 13.63813018798828,
+   "win_rate": 0.9800000190734864,
+   "mean_fill": 0.9971389770507812,
+   "steps_per_food": 15.998540878295898,
    "median_length": 36.0
   },
   "kind": "smallest"
+ },
+ {
+  "file": "n6_nosearch_NO_SEARCH_mlp_h64_s1.json",
+  "name": "n6_nosearch_NO_SEARCH_mlp_h64_s1",
+  "label": "Smallest that fills 90%+ on average with no flood-fill inputs on 6\u00d76 \u00b7 3395 params \u00b7 49 inputs",
+  "board_sizes": [
+   6
+  ],
+  "param_count": 3395,
+  "weight_bytes": 13580,
+  "n_inputs": 49,
+  "metrics": {
+   "win_rate": 0.7830000519752502,
+   "mean_fill": 0.9398889541625975,
+   "steps_per_food": 10.116941452026367,
+   "median_length": 36.0
+  },
+  "kind": "nosearch"
+ },
+ {
+  "file": "n6_classic_CLASSIC_mlp_h32_s0.json",
+  "name": "n6_classic_CLASSIC_mlp_h32_s0",
+  "label": "Classic 6 inputs on 6\u00d76 \u00b7 323 params \u00b7 6 inputs",
+  "board_sizes": [
+   6
+  ],
+  "param_count": 323,
+  "weight_bytes": 1292,
+  "n_inputs": 6,
+  "metrics": {
+   "win_rate": 0.0,
+   "mean_fill": 0.6525278687477112,
+   "steps_per_food": 7.937826156616211,
+   "median_length": 24.0
+  },
+  "kind": "classic"
  },
  {
   "file": "n6_reference_ALL_mlp_h64_s0.json",

@@ -1,10 +1,17 @@
-# TITLE_PENDING
+<!-- Title options (pick one):
+  1. 124 bytes that win at Snake (and why the inputs matter more than the brain)
+  2. How small can a Snake AI be? 31 numbers and one good question
+  3. Tiny Snake brains: an overnight study of how little an AI needs
+-->
+# 124 bytes that win at Snake
 
-HOOK_PENDING
+A neural network with **31 parameters (124 bytes of weights)** wins 98% of its games of Snake on a 6×6 board. A plain linear model with 33 parameters wins 99.5%. But most of their intelligence lives in one of their inputs: a small search that answers *"if I go this way, can I still reach my own tail?"*. HOOK_NOSEARCH_SENTENCE
+
+This is an overnight study, on one laptop GPU, of how small a Snake AI can be, how little information it needs, and which pieces of information actually matter. Everything here is reproducible from [the repo](https://github.com/talhatahir-10xe/tiny-snake-brains), and you can [play against the models in your browser](index.html).
 
 ![The tiniest winner playing next to two hand-written strategies](../figures/F2_gameplay_n6.gif)
 
-*GIF_CAPTION_PENDING*
+*The 31-parameter network (left), the greedy strategy (middle) and the Hamiltonian cycle (right) playing the same 6×6 game (every 2nd step shown). Greedy is fastest and traps itself; the cycle always wins but ignores the food; the tiny network follows its tail and wins.*
 
 ## Why I did this
 
@@ -240,6 +247,18 @@ The tail-reachability inputs are a search: before the network sees them, a flood
 MAP_NOSEARCH_PARAGRAPH
 
 **Classic inputs hit a wall that size can't fix.** From 21 parameters (linear) to 643 (h64), every classic model ends at 54 to 65% fill and none ever wins. It still beats the greedy baseline (43%), but it dies the same way, by trapping itself (93 to 99% of deaths). Six yes/no inputs simply don't contain the information needed to avoid traps, and more neurons don't help.
+
+### 6. Inside the 31-parameter winner
+
+The smallest network that wins at least 90% of 6×6 games has 10 inputs, one hidden layer of **2 neurons**, and 31 parameters. Here's all of it:
+
+![The 31-parameter network](../figures/F12a_weights_n6.svg)
+
+It wins 98.0% of the test games. The thickest lines come from the three tail-reachability inputs, the cell directly ahead, and hunger (steps since the last food). Two hidden neurons are enough because the inputs already did the hard part.
+
+Can it be written as plain rules? I fitted a decision tree to the network's own choices (on games it played), then let the *tree* play. My first rule was to stop growing the tree once it agreed with the network on 99% of moves. That gave an 8-rule tree that agreed on 99.1% of moves and won only **49.6%** of games, half as many as the network. The 0.9% of moves where it disagreed were exactly the ones that decide a game: the rare moment when the tail is about to cut you off. So I changed the rule: grow the tree until it *plays* as well as the network.
+
+TREE_RESULT_PENDING
 
 RESULTS_PENDING
 
