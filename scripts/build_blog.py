@@ -1,0 +1,62 @@
+"""Turn blog/post.md into site/blog.html and copy the figures it uses into site/assets/fig/.
+
+    python3 scripts/build_blog.py
+"""
+import re
+import shutil
+import sys
+from pathlib import Path
+
+import markdown
+
+ROOT = Path(__file__).resolve().parent.parent
+POST = ROOT / "blog" / "post.md"
+OUT = ROOT / "site" / "blog.html"
+FIG_OUT = ROOT / "site" / "assets" / "fig"
+
+TEMPLATE = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/blog.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><h1><a href="index.html" class="home">Tiny Snake Brains</a></h1></div>
+  <nav><a href="index.html">Play against the AI</a> <a href="https://github.com/talhatahir-10xe/tiny-snake-brains">Code on GitHub</a></nav>
+</div></header>
+<main class="wrap post">
+{body}
+</main>
+<footer class="wrap foot">Made by Talha Tahir · <a href="https://github.com/talhatahir-10xe/tiny-snake-brains">source</a> · MIT license</footer>
+</body>
+</html>
+"""
+
+
+def main():
+    md = POST.read_text()
+    title = re.search(r"^# (.+)$", md, re.M).group(1)
+    first_para = next(p for p in md.split("\n\n") if p and not p.startswith(("#", "!", ">", "<")))
+    desc = re.sub(r"[*_`\[\]]|\(http[^)]*\)", "", first_para)[:200].replace('"', "'")
+    # Figures: ../figures/X.svg -> assets/fig/X.svg (copied)
+    FIG_OUT.mkdir(parents=True, exist_ok=True)
+    for ref in set(re.findall(r"\(\.\./figures/([^)]+)\)", md)):
+        src = ROOT / "figures" / ref
+        if src.exists():
+            shutil.copy(src, FIG_OUT / ref)
+        else:
+            print("missing figure:", ref)
+    md = md.replace("](../figures/", "](assets/fig/")
+    md = md.replace("](../site/", "](")
+    body = markdown.markdown(md, extensions=["tables", "fenced_code", "toc", "attr_list"])
+    OUT.write_text(TEMPLATE.format(title=title, desc=desc, body=body))
+    print("wrote", OUT)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,440 @@
+"""Regenerate every figure from the CSVs in results/. Skips figures whose data isn't there yet.
+
+    python3 scripts/make_figures.py
+"""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+import numpy as np
+import pandas as pd
+
+from snakelab.plotstyle import (setup, save, plt, BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN, VIOLET, RED, SERIES,
+                                MUTED, TEXT, GRID, SEQ_BLUES)
+from snakelab.feature_spec import GROUP_OF, TIER, PLAIN, GROUPS
+from snakelab.models import LADDER, param_count
+
+R = ROOT / "results"
+F = ROOT / "figures"
+ARCH_LABEL = {"linear": "linear", **{f"mlp_h{h}": f"h{h}" for h in [1, 2, 3, 4, 5, 6, 8, 12, 16, 24, 32, 64]}}
+made = []
+
+
+def have(*names):
+    return all((R / n).exists() for n in names)
+
+
+def runs():
+    return pd.read_csv(R / "runs.csv") if have("runs.csv") else pd.DataFrame()
+
+
+def score(df):
+    return df.mean_fill + df.win_rate
+
+
+# ---------------------------------------------------------------------------
+def fig_throughput():
+    if not have("arena_benchmark.csv"):
+        return
+    df = pd.read_csv(R / "arena_benchmark.csv")
+    if "impl" not in df:
+        return
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.9), sharey=True)
+    for ax, mode, title in [(axes[0], "cheap", "49 inputs (no flood fill)"), (axes[1], "all", "All 55 inputs")]:
+        for impl, color, lab in [("gpu-compiled", BLUE, "GPU, torch.compile"), ("gpu-eager", ORANGE, "GPU, eager"),
+                                 ("cpu-eager", AQUA, "CPU, eager")]:
+            d = df[(df.impl == impl) & (df["mode"] == mode) & (df.n == 8)].sort_values("batch")
+            if len(d):
+                ax.plot(d.batch, d.game_steps_per_s, marker="o", ms=5, color=color, label=lab)
+                ax.annotate(f"{d.game_steps_per_s.iloc[-1] / 1e6:.1f}M" if d.game_steps_per_s.iloc[-1] > 1e6
+                            else f"{d.game_steps_per_s.iloc[-1] / 1e3:.0f}k",
+                            (d.batch.iloc[-1], d.game_steps_per_s.iloc[-1]), xytext=(6, 0),
+                            textcoords="offset points", va="center", fontsize=9, color=TEXT)
+        ax.set_xscale("log", base=2); ax.set_yscale("log")
+        ax.set_xticks([64, 256, 1024, 4096, 16384]); ax.set_xticklabels(["64", "256", "1k", "4k", "16k"])
+        ax.set_title(title, fontsize=11)
+        ax.set_xlabel("games simulated at once")
+    axes[0].set_ylabel("game steps per second (8×8 board)")
+    axes[1].legend(loc="upper left")
+    fig.suptitle("The arena: thousands of games at once on one laptop GPU", x=0.06, ha="left", fontweight="bold")
+    fig.tight_layout()
+    save(fig, F / "F3_throughput"); made.append("F3_throughput")
+
+
+def fig_thermal():
+    if not have("thermal_log.csv"):
+        return
+    df = pd.read_csv(R / "thermal_log.csv", on_bad_lines="skip")
+    df["t"] = pd.to_datetime(df.timestamp, errors="coerce")
+    df = df.dropna(subset=["t"])
+    start = df.t.min()
+    # longest continuous session (gaps < 20 min)
+    gaps = df.t.diff().dt.total_seconds().fillna(0) > 1200
+    df["session"] = gaps.cumsum()
+    best = df.groupby("session").t.agg(lambda s: s.max() - s.min()).idxmax()
+    d = df[df.session == best].copy()
+    d["h"] = (d.t - d.t.min()).dt.total_seconds() / 3600
+    d["gpu_s"] = pd.to_numeric(d.gpu_c, errors="coerce").rolling(6, min_periods=1).mean()
+    d["cpu_s"] = pd.to_numeric(d.cpu_c, errors="coerce").rolling(6, min_periods=1).mean()
+    fig, ax = plt.subplots(figsize=(10, 3.6))
+    resting = d.state.isin(["cooling_break", "paused_hot", "between_runs"])
+    ax.fill_between(d.h, 0, 1, where=resting, transform=ax.get_xaxis_transform(), color=GRID, alpha=0.7, lw=0,
+                    label="cooling break / pause")
+    ax.plot(d.h, d.cpu_s, color=ORANGE, lw=1.4, label="CPU")
+    ax.plot(d.h, d.gpu_s, color=BLUE, lw=1.4, label="GPU")
+    ax.axhline(75, color=BLUE, ls=":", lw=1); ax.text(d.h.max(), 75, " GPU pause 75°C", va="center", fontsize=8.5, color=MUTED)
+    ax.axhline(85, color=ORANGE, ls=":", lw=1); ax.text(d.h.max(), 85, " CPU pause 85°C", va="center", fontsize=8.5, color=MUTED)
+    ax.set_ylim(30, 100)
+    ax.set_xlabel("hours into the overnight run"); ax.set_ylabel("°C (30 s average)")
+    ax.set_title("Keeping the laptop alive: temperatures over the night")
+    ax.legend(loc="lower right", ncol=3)
+    save(fig, F / "F4_thermal"); made.append("F4_thermal")
+    summ = {"hours": float(d.h.max()), "gpu_max": float(pd.to_numeric(d.gpu_c, errors="coerce").max()),
+            "cpu_max_30s": float(d.cpu_s.max()), "gpu_mean": float(d.gpu_s.mean()),
+            "resting_fraction": float(resting.mean()),
+            "pauses_hot": int((d.state.eq("paused_hot") & ~d.state.shift().eq("paused_hot")).sum())}
+    (R / "thermal_summary.json").write_text(json.dumps(summ, indent=1))
+
+
+def fig_baselines():
+    if not have("baselines.csv"):
+        return
+    df = pd.read_csv(R / "baselines.csv")
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.5))
+    for i, (pol, c) in enumerate([("random", MUTED), ("greedy", ORANGE), ("hamiltonian", BLUE)]):
+        d = df[df.policy == pol]
+        axes[0].plot(d.board, d.mean_fill, marker="o", color=c, label=pol)
+        axes[1].plot(d.board, d.steps_per_food, marker="o", color=c, label=pol)
+    axes[0].set_title("Board filled (mean)"); axes[0].set_ylim(0, 1.05); axes[0].set_xlabel("board size N")
+    axes[1].set_title("Steps per food (lower is quicker)"); axes[1].set_yscale("log"); axes[1].set_xlabel("board size N")
+    axes[0].legend()
+    fig.tight_layout()
+    save(fig, F / "F0_baselines"); made.append("F0_baselines")
+
+
+def fig_curves():
+    for job in ["core_n6", "core_n8", "core_n10"]:
+        p = R / "curves" / f"{job}.csv"
+        if not p.exists():
+            continue
+        df = pd.read_csv(p)
+        df = df[df.run.str.startswith("ALL_")]
+        df["arch"] = df.run.str.split("_").str[1]
+        fig, ax = plt.subplots(figsize=(7, 3.6))
+        archs = [a for a in LADDER if a in set(df.arch)]
+        for a, c in zip(archs, SERIES):
+            g = df[df.arch == a].groupby("gen").val_fill.agg(["mean", "min", "max"]).reset_index()
+            ax.plot(g.gen, g["mean"], color=c, label=ARCH_LABEL[a])
+            ax.fill_between(g.gen, g["min"], g["max"], color=c, alpha=0.12, lw=0)
+        ax.set_xlabel("generation"); ax.set_ylabel("validation fill")
+        ax.set_title(f"Learning curves on {job[-1] if job[-2] == 'n' else job[-2:]}×{job[-1] if job[-2] == 'n' else job[-2:]}, all 55 inputs (band = seeds)")
+        ax.set_ylim(0, 1)
+        ax.legend(ncol=4, loc="lower right")
+        save(fig, F / f"curves_{job}"); made.append(f"curves_{job}")
+
+
+def fig_importance():
+    for n in [6, 8, 10]:
+        p = R / f"importance_scramble_n{n}.csv"
+        if not p.exists():
+            continue
+        df = pd.read_csv(p)
+        feat = df[df.kind == "feature"].groupby("name").drop_score.agg(["mean", "std", "count"]).reset_index()
+        feat["ci"] = 1.96 * feat["std"].fillna(0) / np.sqrt(feat["count"])
+        feat = feat.sort_values("mean", ascending=True)
+        top = pd.concat([feat.tail(20), feat[feat.name.str.startswith("decoy")]]).drop_duplicates("name")
+        top = top.sort_values("mean")
+        fig, axes = plt.subplots(1, 2, figsize=(11, 6.2), gridspec_kw={"width_ratios": [1.6, 1]})
+        ax = axes[0]
+        colors = [ORANGE if nm.startswith("decoy") else BLUE for nm in top.name]
+        ax.barh(range(len(top)), top["mean"], xerr=top["ci"], color=colors, height=0.7,
+                error_kw={"ecolor": MUTED, "lw": 1})
+        ax.set_yticks(range(len(top)))
+        ax.set_yticklabels([PLAIN.get(nm, nm) for nm in top.name], fontsize=9)
+        ax.axvline(0, color=MUTED, lw=0.8)
+        ax.set_xlabel("drop in score (fill + win rate) when scrambled")
+        ax.set_title(f"Top 20 single inputs, {n}×{n} (decoys in orange)")
+        grp = df[df.kind == "group"].groupby("name").drop_score.agg(["mean", "std", "count"]).reset_index()
+        single = df[(df.kind == "feature") & df.name.isin([g for g in GROUPS if len(GROUPS[g]) == 1])]
+        grp["ci"] = 1.96 * grp["std"].fillna(0) / np.sqrt(grp["count"])
+        grp = grp.sort_values("mean")
+        ax = axes[1]
+        ax.barh(range(len(grp)), grp["mean"], xerr=grp["ci"], height=0.7,
+                color=[ORANGE if g == "decoy" else AQUA for g in grp.name], error_kw={"ecolor": MUTED, "lw": 1})
+        ax.set_yticks(range(len(grp))); ax.set_yticklabels(grp.name)
+        ax.axvline(0, color=MUTED, lw=0.8)
+        ax.set_title("Whole groups scrambled together")
+        ax.set_xlabel("drop in score")
+        fig.tight_layout()
+        save(fig, F / f"F6_importance_n{n}"); made.append(f"F6_importance_n{n}")
+
+
+def fig_remove_retrain():
+    df = runs()
+    if df.empty:
+        return
+    d = df[df.experiment == "E2-remove"].copy()
+    if d.empty:
+        return
+    d["group"] = d.run.str.split("_").str[0].str.replace("minus-", "")
+    base = df[(df.experiment.isin(["E4", "E1"])) & df.run.str.startswith("ALL_mlp_h32")]
+    boards = sorted(d.board.unique())
+    fig, axes = plt.subplots(1, len(boards), figsize=(5.2 * len(boards), 3.8), squeeze=False)
+    for ax, n in zip(axes[0], boards):
+        b = score(base[base.board == n]).mean()
+        g = d[d.board == n].assign(s=lambda x: x.mean_fill + x.win_rate).groupby("group").s.agg(["mean", "min", "max"])
+        g = (b - g).sort_values("mean")
+        ax.barh(g.index, g["mean"], color=[ORANGE if i == "decoy" else VIOLET for i in g.index], height=0.65)
+        ax.axvline(0, color=MUTED, lw=0.8)
+        ax.set_title(f"Retrain without a group, {n}×{n}")
+        ax.set_xlabel("score lost vs. all inputs (h32)")
+    fig.tight_layout()
+    save(fig, F / "F6b_remove_retrain"); made.append("F6b_remove_retrain")
+
+
+def fig_gated():
+    df = runs()
+    if df.empty or "E2-gated" not in set(df.experiment):
+        return
+    d = df[df.experiment == "E2-gated"]
+    rows = []
+    for _, r in d.iterrows():
+        for f in str(r.features).split("|"):
+            rows.append({"board": r.board, "run": r.run, "pen": r.gate_penalty, "feature": f})
+    s = pd.DataFrame(rows)
+    out = d[["board", "run", "gate_penalty", "n_inputs", "mean_fill", "win_rate", "params"]]
+    out.to_csv(R / "gated_summary.csv", index=False)
+    boards = sorted(s.board.unique())
+    fig, axes = plt.subplots(1, len(boards), figsize=(5.5 * len(boards), 4.2), squeeze=False)
+    for ax, n in zip(axes[0], boards):
+        dd = d[d.board == n]
+        for pen, c in zip(sorted(dd.gate_penalty.unique()), [BLUE, ORANGE, AQUA]):
+            x = dd[dd.gate_penalty == pen]
+            ax.scatter(x.n_inputs, x.mean_fill, s=60, color=c, label=f"penalty {pen}", edgecolor="white", lw=1.5)
+        ax.set_xlabel("inputs the model kept switched on")
+        ax.set_ylabel("mean fill")
+        ax.set_title(f"Let the AI choose its inputs, {n}×{n}")
+        ax.legend()
+    fig.tight_layout()
+    save(fig, F / "F6c_gated"); made.append("F6c_gated")
+
+
+def fig_ladder():
+    files = sorted(R.glob("elimination_n*.csv"))
+    if not files:
+        return
+    fig, ax = plt.subplots(figsize=(8, 4))
+    for p, c in zip(files, [BLUE, ORANGE, AQUA]):
+        d = pd.read_csv(p).sort_values("size")
+        n = int(d.board.iloc[0])
+        ax.plot(d["size"], d["fill"], marker="o", color=c, label=f"{n}×{n} fill")
+        ax.plot(d["size"], d["win"], marker="s", ls="--", color=c, alpha=0.7, label=f"{n}×{n} win rate")
+    ax.set_xscale("log")
+    ax.set_xticks([1, 2, 3, 4, 6, 10, 16, 24, 55]); ax.set_xticklabels([1, 2, 3, 4, 6, 10, 16, 24, 55])
+    ax.invert_xaxis()
+    ax.set_xlabel("number of inputs kept (removing the least important each step)")
+    ax.set_ylim(0, 1.02)
+    ax.set_title("The elimination ladder: how few inputs are enough?")
+    ax.legend(ncol=2, fontsize=9)
+    save(fig, F / "F7_ladder"); made.append("F7_ladder")
+
+
+def map_table(n):
+    df = runs()
+    if df.empty:
+        return None
+    d = df[(df.board == n) & (df.method == "es") & (df.experiment.isin(["E4", "E1"]))].copy()
+    if d.empty:
+        return None
+    d["set"] = d.run.str.rsplit("_", n=2).str[0]
+    d["score"] = score(d)
+    agg = d.groupby(["set", "arch"]).agg(n_inputs=("n_inputs", "first"), params=("params", "first"),
+                                          fill_mean=("mean_fill", "mean"), fill_best=("mean_fill", "max"),
+                                          win_mean=("win_rate", "mean"), win_best=("win_rate", "max"),
+                                          spf=("steps_per_food", "mean"), seeds=("seed", "count"),
+                                          max_tier=("max_tier", "first")).reset_index()
+    agg.to_csv(R / f"heatmap_n{n}.csv", index=False)
+    return agg
+
+
+def fig_heatmap():
+    for n in [6, 8, 10]:
+        agg = map_table(n)
+        if agg is None or agg.set.nunique() < 2:
+            continue
+        sets = agg.groupby("set").n_inputs.first().sort_values(ascending=False)
+        archs = [a for a in LADDER if a in set(agg.arch)]
+        M = np.full((len(sets), len(archs)), np.nan)
+        W = np.full_like(M, np.nan)
+        for i, s in enumerate(sets.index):
+            for j, a in enumerate(archs):
+                r = agg[(agg.set == s) & (agg.arch == a)]
+                if len(r):
+                    M[i, j] = r.fill_best.iloc[0]
+                    W[i, j] = r.win_best.iloc[0]
+        from matplotlib.colors import LinearSegmentedColormap
+        cmap = LinearSegmentedColormap.from_list("b", SEQ_BLUES)
+        fig, ax = plt.subplots(figsize=(1.25 * len(archs) + 3, 0.62 * len(sets) + 1.8))
+        ax.imshow(M, cmap=cmap, vmin=0, vmax=1, aspect="auto")
+        ax.grid(False)
+        for i in range(M.shape[0]):
+            for j in range(M.shape[1]):
+                if np.isnan(M[i, j]):
+                    continue
+                txt = f"{M[i, j]:.2f}" + (f"\n{100 * W[i, j]:.0f}% win" if W[i, j] > 0 else "")
+                ax.text(j, i, txt, ha="center", va="center", fontsize=8.5,
+                        color="white" if M[i, j] > 0.55 else TEXT)
+        # frontier: smallest params per row reaching each level
+        for lvl, style in [(0.9, "-"), (0.75, "--")]:
+            for i, s in enumerate(sets.index):
+                ok = [j for j in range(len(archs)) if not np.isnan(M[i, j]) and M[i, j] >= lvl]
+                if ok:
+                    j = ok[0]
+                    ax.add_patch(plt.Rectangle((j - 0.5, i - 0.5), 1, 1, fill=False, ec=ORANGE if lvl == 0.9 else YELLOW,
+                                               lw=2.2, ls=style))
+        ylab = [f"{s}  ({int(sets[s])} in)" for s in sets.index]
+        ax.set_yticks(range(len(sets))); ax.set_yticklabels(ylab)
+        xl = []
+        for a in archs:
+            p = int(agg[agg.arch == a].params.median())
+            xl.append(f"{ARCH_LABEL[a]}")
+        ax.set_xticks(range(len(archs))); ax.set_xticklabels(xl)
+        ax.set_xlabel("model size (hidden neurons); parameter count depends on the inputs")
+        ax.set_title(f"The map, {n}×{n}: best mean fill per cell (orange box = smallest reaching 90% fill, "
+                     f"yellow dashed = 75%)", fontsize=10.5)
+        save(fig, F / f"F8_heatmap_n{n}"); made.append(f"F8_heatmap_n{n}")
+
+
+def frontier_table():
+    """Smallest model (params) meeting each mastery level, per board."""
+    df = runs()
+    if df.empty:
+        return
+    d = df[(df.method == "es") & df.experiment.isin(["E1", "E4", "E3", "E6"])]
+    rows = []
+    for n in sorted(d.board.unique()):
+        x = d[d.board == n]
+        for col, thr, name in [("mean_fill", 0.5, "fill>=50%"), ("mean_fill", 0.75, "fill>=75%"),
+                               ("mean_fill", 0.9, "fill>=90%"), ("win_rate", 0.5, "win>=50%"),
+                               ("win_rate", 0.9, "win>=90%")]:
+            ok = x[x[col] >= thr].sort_values(["params", "n_inputs"])
+            if len(ok):
+                r = ok.iloc[0]
+                rows.append({"board": n, "level": name, "params": int(r.params), "bytes": int(r.weight_bytes),
+                             "n_inputs": int(r.n_inputs), "arch": r.arch, "run": r.run, "job_id": r.job_id,
+                             "fill": r.mean_fill, "win": r.win_rate, "steps_per_food": r.steps_per_food,
+                             "max_tier": int(r.max_tier), "features": r.features})
+            else:
+                rows.append({"board": n, "level": name, "params": None})
+    pd.DataFrame(rows).to_csv(R / "frontier.csv", index=False)
+
+
+def fig_jump():
+    df = runs()
+    if df.empty or "E6" not in set(df.experiment):
+        return
+    boards = sorted(df[df.experiment == "E6"].board.unique())
+    fig, axes = plt.subplots(1, len(boards), figsize=(5.5 * len(boards), 3.8), squeeze=False)
+    for ax, n in zip(axes[0], boards):
+        d = df[(df.experiment == "E6") & (df.board == n)]
+        ax.scatter(d.params, d.mean_fill, color=BLUE, s=36, label="fill (each seed)", edgecolor="white", lw=1)
+        ax.scatter(d.params, d.win_rate, color=ORANGE, s=36, marker="s", label="win rate (each seed)",
+                   edgecolor="white", lw=1)
+        g = d.groupby("params")[["mean_fill", "win_rate"]].max().reset_index()
+        ax.plot(g.params, g.mean_fill, color=BLUE, lw=1.2, alpha=0.6)
+        ax.plot(g.params, g.win_rate, color=ORANGE, lw=1.2, alpha=0.6)
+        ax.set_xscale("log"); ax.set_ylim(-0.02, 1.02)
+        ax.set_xlabel("parameters (log scale)")
+        ax.set_title(f"Gradual or sudden? {n}×{n}, {int(d.n_inputs.iloc[0])} inputs")
+        ax.legend(loc="upper left", fontsize=9)
+    fig.tight_layout()
+    save(fig, F / "F10_jump"); made.append("F10_jump")
+
+
+def fig_es_vs_ppo():
+    df = runs()
+    if df.empty or "E7" not in set(df.experiment):
+        return
+    d = df[df.experiment == "E7"].copy()
+    d["cell"] = d.run.str.split("_", n=1).str[1].str.rsplit("_", n=1).str[0]
+    g = d.groupby(["cell", "method"]).agg(fill=("mean_fill", "mean"), fmin=("mean_fill", "min"),
+                                         fmax=("mean_fill", "max"), win=("win_rate", "mean")).reset_index()
+    g.to_csv(R / "es_vs_ppo.csv", index=False)
+    cells = list(dict.fromkeys(g.cell))
+    fig, ax = plt.subplots(figsize=(8, 3.8))
+    w = 0.38
+    for k, (m, c) in enumerate([("es", BLUE), ("ppo", ORANGE)]):
+        x = g[g.method == m].set_index("cell").reindex(cells)
+        pos = np.arange(len(cells)) + (k - 0.5) * w
+        ax.bar(pos, x.fill, width=w - 0.03, color=c, label={"es": "Evolution strategies", "ppo": "PPO"}[m])
+        ax.errorbar(pos, x.fill, yerr=[x.fill - x.fmin, x.fmax - x.fill], fmt="none", ecolor=MUTED, lw=1)
+    ax.set_xticks(range(len(cells))); ax.set_xticklabels(cells)
+    ax.set_ylabel("mean fill (2 seeds, range shown)"); ax.set_ylim(0, 1.05)
+    ax.set_title("Same time budget: evolution vs. PPO (6×6)")
+    ax.legend()
+    save(fig, F / "F11_es_vs_ppo"); made.append("F11_es_vs_ppo")
+
+
+def fig_distill():
+    files = sorted(R.glob("distill_n*.csv"))
+    dfs = [pd.read_csv(p) for p in files if p.stat().st_size > 10]
+    dfs = [d for d in dfs if len(d)]
+    if not dfs:
+        return
+    d = pd.concat(dfs)
+    d["label"] = d.apply(lambda r: f"{r.board}×{r.board} {r.set} {ARCH_LABEL.get(r.arch, r.arch)} ({r.params}p)", axis=1)
+    d = d.sort_values(["board", "params"])
+    fig, ax = plt.subplots(figsize=(8, 0.5 * len(d) + 1.5))
+    y = np.arange(len(d))
+    ax.hlines(y, d.scratch_fill, d.distill_fill, color=GRID, lw=3)
+    ax.scatter(d.scratch_fill, y, color=MUTED, s=50, label="trained alone", zorder=3)
+    ax.scatter(d.distill_fill, y, color=BLUE, s=50, label="copying the teacher", zorder=3)
+    ax.set_yticks(y); ax.set_yticklabels(d.label, fontsize=9)
+    ax.set_xlim(0, 1.02); ax.set_xlabel("mean fill")
+    ax.set_title("Teacher and student: does imitation rescue models that failed alone?")
+    ax.legend(loc="lower right")
+    save(fig, F / "F13_distill"); made.append("F13_distill")
+
+
+def fig_human():
+    if not have("human_baseline.csv"):
+        return
+    h = pd.read_csv(R / "human_baseline.csv")
+    df = runs()
+    if df.empty:
+        return
+    rows = []
+    for n, g in h.groupby("board"):
+        hf = g.fill.mean()
+        d = df[(df.board == n) & (df.method == "es")]
+        beat = d[d.mean_fill > hf].sort_values("params")
+        rows.append({"board": n, "human_fill": hf, "human_games": len(g),
+                     "smallest_beating_params": int(beat.params.iloc[0]) if len(beat) else None,
+                     "smallest_beating_run": beat.run.iloc[0] if len(beat) else None})
+    pd.DataFrame(rows).to_csv(R / "human_vs_ai.csv", index=False)
+    fig, ax = plt.subplots(figsize=(7, 3.6))
+    for i, r in enumerate(rows):
+        ax.bar(i - 0.2, r["human_fill"], 0.38, color=ORANGE, label="me" if i == 0 else None)
+        d = df[(df.board == r["board"]) & (df.method == "es")]
+        ax.bar(i + 0.2, d.mean_fill.max(), 0.38, color=BLUE, label="best tiny AI" if i == 0 else None)
+        if r["smallest_beating_params"]:
+            ax.text(i + 0.2, d.mean_fill.max() + 0.02, f"beats me from\n{r['smallest_beating_params']} params",
+                    ha="center", fontsize=8.5)
+    ax.set_xticks(range(len(rows))); ax.set_xticklabels([f"{r['board']}×{r['board']}" for r in rows])
+    ax.set_ylim(0, 1.15); ax.set_ylabel("mean fill"); ax.legend()
+    ax.set_title("Me vs. the tiny AI (same evaluation seeds)")
+    save(fig, F / "F9_human"); made.append("F9_human")
+
+
+if __name__ == "__main__":
+    setup()
+    for f in [fig_throughput, fig_thermal, fig_baselines, fig_curves, fig_importance, fig_remove_retrain, fig_gated,
+              fig_ladder, fig_heatmap, frontier_table, fig_jump, fig_es_vs_ppo, fig_distill, fig_human]:
+        try:
+            f()
+        except Exception as e:  # keep going; report
+            print(f"[make_figures] {f.__name__} failed: {type(e).__name__}: {e}")
+    print("made:", ", ".join(made))

@@ -1,0 +1,7 @@
+2026-12-18 06:11:18 queue start: 17 steps, budget 8.0 h (until 14:11)
+2026-12-18 06:11:18 reminder: keep the laptop plugged in, on a hard flat surface, vents clear.
+2026-12-18 06:11:18 step E0: start
+2026-12-18 06:11:38 step E0: finished in 0.3 min
+2026-12-18 06:11:38 step BENCH: start
+2026-12-18 06:13:43 step BENCH: finished in 2.1 min
+2026-12-18 06:13:44 pause 2 min between experiments

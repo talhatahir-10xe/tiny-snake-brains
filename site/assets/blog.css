@@ -1,0 +1,16 @@
+.post { max-width: 760px; padding-top: 28px; padding-bottom: 40px; }
+.post h1 { font-size: 2rem; margin: 0 0 12px; letter-spacing: -0.015em; }
+.post h2 { font-size: 1.4rem; margin: 2.2em 0 0.6em; }
+.post h3 { font-size: 1.05rem; text-transform: none; letter-spacing: 0; color: var(--text); margin: 1.6em 0 0.4em; }
+.post p, .post li { font-size: 1.04rem; line-height: 1.7; }
+.post img { max-width: 100%; height: auto; display: block; margin: 18px auto 6px; border-radius: 10px;
+  background: #fff; border: 1px solid var(--line); }
+.post img + em, .post p > em:only-child { display: block; font-size: 0.92rem; color: var(--muted); text-align: center; margin-bottom: 18px; }
+.post blockquote { margin: 1.2em 0; padding: 0.4em 1em; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; }
+.post table { border-collapse: collapse; width: 100%; margin: 1em 0; font-size: 0.95rem; font-variant-numeric: tabular-nums; display: block; overflow-x: auto; }
+.post th, .post td { border-bottom: 1px solid var(--line); padding: 6px 10px; text-align: left; }
+.post th { color: var(--muted); font-weight: 600; }
+.post pre { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 0.88rem; line-height: 1.5; }
+.post code { background: var(--cell); padding: 1px 5px; border-radius: 4px; }
+.post pre code { background: none; padding: 0; }
+a.home { color: inherit; text-decoration: none; }
