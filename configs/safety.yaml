@@ -18,6 +18,10 @@ duty_cycle:
   between_experiments_minutes: 2
 throttle:
   busy_fraction: 0.65  # sleep after each iteration so average load stays ~65%
+pacing:
+  # in-iteration GPU duty cycle by current GPU temperature: [at or above C, busy fraction]
+  # (the GPU heats ~3 C per second at full load, so this reacts every 0.5 s)
+  gpu_busy_fraction: [[62, 0.8], [66, 0.6], [69, 0.45], [72, 0.3], [75, 0.2]]
 checkpoint:
   every_minutes: 4
   keep_last: 3

@@ -15,6 +15,8 @@ from __future__ import annotations
 import time
 
 import torch
+
+from .safety import pace
 import torch.nn as nn
 
 from .env_batched import BatchedSnake
@@ -51,6 +53,8 @@ def dagger(n, teacher, features, arch, device="cuda", rounds=8, games=512, epoch
                 X.append(xs[alive]); Y.append(ta[alive])
                 use_t = torch.rand(games, device=device, generator=gen) < beta
                 env.step(torch.where(use_t, ta, sa))
+                if t % 16 == 15:
+                    pace()
                 if t % 16 == 0 and bool(env.done.all()):
                     break
         Xa, Ya = torch.cat(X), torch.cat(Y)

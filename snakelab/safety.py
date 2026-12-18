@@ -138,6 +138,10 @@ class Guard:
         self._iter_start = None
         self._t_start = time.time()
         self._thread = None
+        self.paced_s = 0.0  # time slept by the fine-grained pacer during the current iteration
+        self._pace_t = None
+        self._pace_temp_t = 0.0
+        self._pace_temp = None
         self.context = ""  # free-text label written to the log (current run)
         # SNAKE_SAFETY=dev: short development runs keep only the hard limit (emergency stop).
         # The long training queue always uses the full guard.
@@ -307,15 +311,47 @@ class Guard:
             self._last_ckpt = time.time()
         self._iter_start = time.time()
 
+    def pace(self, reset=False):
+        """Fine-grained duty cycling *inside* an iteration (called every few env steps).
+
+        This laptop's GPU goes from 64 C to 80 C in about 5 s at full load, faster than a
+        generation lasts, so pausing between iterations alone overshoots. Here the GPU
+        temperature is read every 0.5 s and the busy fraction is lowered as it rises, so
+        the GPU settles at a steady temperature below the soft limit instead of spiking."""
+        now = time.time()
+        if reset or self._pace_t is None or now - self._pace_t > 5:
+            self._pace_t = now
+            return
+        if now - self._pace_temp_t > 0.5:
+            self._pace_temp = self.sensors.gpu()[0]
+            self._pace_temp_t = now
+        t = self._pace_temp
+        if t is None:
+            self._pace_t = now
+            return
+        f = 1.0
+        for thr, frac in self.cfg.get("pacing", {}).get("gpu_busy_fraction", []):
+            if t >= thr:
+                f = frac
+        if f < 1:
+            busy = now - self._pace_t
+            nap = min(busy * (1 - f) / f, 1.0)
+            time.sleep(nap)
+            self.paced_s += nap
+        self._pace_t = time.time()
+
     def after_iteration(self):
-        """Sleep so the average busy fraction stays at the configured target."""
+        """Sleep so the average busy fraction stays at the configured target
+        (counting what the in-iteration pacer already slept)."""
         if self._iter_start is None:
             return
-        busy = time.time() - self._iter_start
+        elapsed = time.time() - self._iter_start
+        busy = elapsed - self.paced_s
         f = self.cfg["throttle"]["busy_fraction"]
         if 0 < f < 1:
-            time.sleep(min(busy * (1 - f) / f, 30))
+            time.sleep(max(0.0, min(busy * (1 - f) / f - self.paced_s, 30)))
         self._iter_start = None
+        self.paced_s = 0.0
 
     def between_experiments(self):
         if self.dev:
@@ -331,6 +367,13 @@ class Guard:
 
 
 _GUARD = None
+
+
+def pace():
+    """Called from inner game loops; a no-op unless a guard is running (and not in dev mode)."""
+    g = _GUARD
+    if g is not None and g._thread is not None and not g.dev:
+        g.pace()
 
 
 def get_guard(start=True):

@@ -13,6 +13,8 @@ import time
 from dataclasses import dataclass, asdict
 
 import torch
+
+from .safety import pace
 import torch.nn as nn
 
 from .env_batched import BatchedSnake
@@ -103,6 +105,8 @@ def train_ppo(n, features, arch, cfg: PPOConfig, device="cuda", ckpt_path=None, 
                 obs[t], acts[t], logps[t] = x, a, dist.log_prob(a)
                 vals[t] = val(x)[:, 0]
                 r, d = env.step(a)
+                if t % 16 == 15:
+                    pace()
                 rews[t], dones[t] = r, d.float()
                 if bool(d.any()):
                     ep_fill.append((env.length[d].float() / n ** 2).mean().item())

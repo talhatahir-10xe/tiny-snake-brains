@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import torch
 
+from .safety import pace
+
 from .env_batched import BatchedSnake
 from .env_reference import DEATH_WALL, DEATH_SELF, DEATH_STARVE
 from .features import compute_features
@@ -43,8 +45,10 @@ def rollout(env, act_fn, max_steps=None, check_every=16):
         a = act_fn(env)
         env.step(a)
         t += 1
-        if t % check_every == 0 and bool(env.done.all()):
-            break
+        if t % check_every == 0:
+            if bool(env.done.all()):
+                break
+            pace()
     return env
 
 

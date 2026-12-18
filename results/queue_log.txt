@@ -7,3 +7,6 @@
 2026-12-18 06:13:44 pause 2 min between experiments
 2026-12-18 06:15:44 step CORE6: start
 2026-12-18 06:43:33 step CORE6: laptop too hot (stop #1); waiting for it to cool fully
+2026-12-18 06:53:34 cooled down (GPU 41.0 C, CPU 41.0 C) after 10 min
+2026-12-18 06:53:34 step CORE6: start
+2026-12-18 06:55:00 step CORE6: stopped by request after 1.4 min; progress saved. Resume with: python3 scripts/run_queue.py
