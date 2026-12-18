@@ -172,4 +172,49 @@ But the dials didn't single out the decoys: one model kept all three. With evolu
 
 **Are the decoys secretly useful?** In one gated model a decoy had the 4th-largest weight. My first thought was that a fresh random number could help a memoryless player break out of loops. I tested that directly by fixing each decoy to a constant (a shuffle can't test this: shuffled noise is still noise). The score changed by at most 0.01. The large weights cancel out further along. **Weight size is a poor importance measure; behaviour tests are not.**
 
+### 3. How few inputs are enough? Remove them one batch at a time
+
+The elimination ladder: start from a trained model with all 55 inputs, rank its inputs with the scramble test, keep the top *k*, retrain (starting from the previous model, two seeds), and repeat with smaller *k*.
+
+![The elimination ladder on 6×6](../figures/F7_ladder.svg)
+
+| inputs kept | mean fill | win rate | which ones (from 6 down) |
+|---|---|---|---|
+| 55 | 98.8% | 92.7% | all |
+| 24 | 99.7% | 98.8% | |
+| 16 | 99.6% | 97.9% | |
+| 10 | 99.7% | 98.5% | |
+| **6** | **99.3%** | **93.5%** | danger on the right, food is ahead, hunger, can I still reach my tail if I go ahead / left / right |
+| 4 | 87.3% | 52.7% | food is ahead + tail reachable ahead / left / right |
+| 3 | 87.3% | 52.7% | food is ahead + tail reachable ahead / right |
+| 2 | 9.8% | 0% | food is ahead + tail reachable right |
+| 1 | 9.8% | 0% | food is ahead |
+
+**Six inputs are enough to win 93.5% of 6×6 games.** Three of the six are the flood fills that ask "if I move this way, can I still reach my own tail?". That one question carries most of the intelligence: following your tail is a known safe strategy (the tail always moves out of the way), and it also covers "danger" for free, because moving into a wall leaves the tail unreachable.
+
+Then the ladder does two odd things. The 4- and 3-input models score *exactly* the same, to the decimal. And at 2 inputs the score collapses to 9.8%, the level of random play.
+
+### 4. When the network is just a lookup table, try every lookup table
+
+With three yes/no inputs there are only 2³ = 8 possible situations, and the network chooses one of 3 moves in each. So however many neurons it has, it can only ever be one of 3⁸ = **6,561 possible players**. That's few enough to play *every one of them*, at the same time, on the GPU, which took 13 seconds.
+
+![Every possible player for tiny input sets](../figures/F7b_exhaustive_n6.svg)
+
+*Blue: the best of all possible players for that input set. Orange ring: what evolution strategies found.*
+
+- **For the 3-input set, ES found the exact optimum.** The best of all 6,561 players fills 87.3% and wins 52.7%, the same numbers on the same 1,000 test games as the trained network. It is the same player. That also explains the tie with 4 inputs: the 4-input model had already stopped using "tail reachable left".
+- **For 2 and 1 inputs, ES failed.** The best 2-input player fills 34.8% and ES got 9.8%; with 1 input, 22.0% vs 9.8%. With so few yes/no inputs, nudging the weights almost never changes any of the 4 or 8 decisions. Every jittered copy plays identically, so ES has nothing to follow. This isn't a lack of information. It's a flat landscape.
+- **No single kind of input works alone.** The best possible player using only the three danger inputs fills 11.7%: it survives but never finds food, so it starves. Only food direction: 29.2% (it eats, then traps itself). Only tail reachability: 11.7%. Combining *food* and *tail* is what works.
+
+The best 3-input player, written out in full:
+
+```text
+if the food is ahead and going ahead keeps my tail reachable:    go straight
+elif turning right keeps my tail reachable:                      turn right
+elif going ahead keeps my tail reachable:                        go straight
+else:                                                            turn left
+```
+
+Four lines, eight situations, no neural network needed, and it wins more than half of all 6×6 games.
+
 RESULTS_PENDING

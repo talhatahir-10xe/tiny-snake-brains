@@ -261,12 +261,12 @@ def fig_ladder():
         n = int(d.board.iloc[0])
         ax.plot(d["size"], d["fill"], marker="o", color=c, label=f"{n}×{n} fill")
         ax.plot(d["size"], d["win"], marker="s", ls="--", color=c, alpha=0.7, label=f"{n}×{n} win rate")
-        for _, r in d.iterrows():  # name what was dropped on the last few steps
-            gone = [x for x in str(r.removed_at_step).split("|") if x and x != "nan"]
-            if 0 < len(gone) <= 2 and r["size"] <= 6:
-                ax.annotate("drop " + " & ".join(PLAIN.get(x, x) for x in gone), (r["size"], r["fill"]),
-                            xytext=(0, 9), textcoords="offset points", ha="center", fontsize=8, color=MUTED,
-                            rotation=0)
+        ex = R / f"exhaustive_n{n}.csv"
+        if ex.exists():  # the true optimum for the tiny binary sets on the same ladder
+            e = pd.read_csv(ex)
+            e = e[e.set.str.startswith("ladder")].sort_values("k")
+            ax.scatter(e.k, e.best_fill, s=90, facecolor="none", edgecolor=c, lw=1.8, zorder=4,
+                       label=f"{n}×{n} best possible fill (every lookup table tried)")
     ax.set_xscale("log")
     ax.set_xticks([1, 2, 3, 4, 6, 10, 16, 24, 55]); ax.set_xticklabels([1, 2, 3, 4, 6, 10, 16, 24, 55])
     ax.invert_xaxis()
@@ -341,6 +341,37 @@ def fig_heatmap():
         ax.set_title(f"The map, {n}×{n}: best mean fill per cell (orange box = smallest reaching 90% fill, "
                      f"yellow dashed = 75%)", fontsize=10.5)
         save(fig, F / f"F8_heatmap_n{n}"); made.append(f"F8_heatmap_n{n}")
+
+
+def fig_exhaustive():
+    """Best possible (every lookup table tried) vs. what ES found, for tiny binary input sets."""
+    for p in sorted(R.glob("exhaustive_n*.csv")):
+        d = pd.read_csv(p)
+        n = int(d.board.iloc[0])
+        lad = R / f"elimination_n{n}.csv"
+        es = pd.read_csv(lad).set_index("size") if lad.exists() else None
+        d = d.sort_values("best_fill")
+        fig, ax = plt.subplots(figsize=(7.6, 0.55 * len(d) + 1.6))
+        for i, (_, r) in enumerate(d.iterrows()):
+            ax.scatter(r.best_fill, i, s=70, color=BLUE, zorder=3, edgecolor="white", lw=1.5,
+                       label="best possible (all tables tried)" if i == 0 else None)
+            if r.set.startswith("ladder") and es is not None and int(r.k) in es.index:
+                v = es.loc[int(r.k), "fill"]
+                ax.plot([v, r.best_fill], [i, i], color=MUTED, lw=1, zorder=2)
+                ax.scatter(v, i, s=150, facecolor="none", edgecolor=ORANGE, lw=2, zorder=4,
+                           label="found by evolution strategies")
+            ax.text(r.best_fill + 0.04, i, f"{r.best_fill:.0%} fill" + (f", {r.best_win:.0%} wins" if r.best_win > 0 else ""),
+                    va="center", fontsize=8.5, color=MUTED)
+        labels = [f"{r.set}: " + ", ".join(PLAIN.get(f, f) for f in r.inputs.split("|")) for _, r in d.iterrows()]
+        ax.set_yticks(range(len(d)), labels, fontsize=8.5)
+        ax.set_xlim(0, 1.12)
+        ax.set_xlabel("mean fill on the 1,000 test games")
+        ax.set_title(f"Tiny yes/no input sets on {n}×{n}: every possible player tried", loc="left")
+        h, l = ax.get_legend_handles_labels()
+        keep = dict(zip(l, h))
+        ax.legend(keep.values(), keep.keys(), loc="upper left", fontsize=8.5, bbox_to_anchor=(0, 0.93))
+        fig.tight_layout()
+        save(fig, F / f"F7b_exhaustive_n{n}"); made.append(f"F7b_exhaustive_n{n}")
 
 
 def frontier_table():
@@ -468,7 +499,7 @@ def fig_human():
 if __name__ == "__main__":
     setup()
     for f in [fig_throughput, fig_thermal, fig_baselines, fig_curves, fig_importance, fig_remove_retrain, fig_gated,
-              fig_ladder, fig_heatmap, frontier_table, fig_jump, fig_es_vs_ppo, fig_distill, fig_human]:
+              fig_ladder, fig_exhaustive, fig_heatmap, frontier_table, fig_jump, fig_es_vs_ppo, fig_distill, fig_human]:
         try:
             f()
         except Exception as e:  # keep going; report
