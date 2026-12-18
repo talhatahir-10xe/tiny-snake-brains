@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 
 import torch
 
+from .accel import Compiled
 from .feature_spec import FEATURE_NAMES, resolve
 
 LADDER = ["linear", "mlp_h2", "mlp_h4", "mlp_h8", "mlp_h16", "mlp_h32", "mlp_h64"]
@@ -122,13 +123,20 @@ class Layout:
     def forward(self, theta, x, imask, hmask, is_lin):
         """theta [M, D], x [M, K, I] -> logits [M, K, 3].
         imask [M, I], hmask [M, H], is_lin [M] (bool)."""
-        gate = self.view(theta, "gate").clamp(0, 1) * imask
-        x = x * gate[:, None, :]
-        h = torch.tanh(torch.baddbmm(self.view(theta, "b1")[:, None, :], x, self.view(theta, "W1")))
-        h = h * hmask[:, None, :]
-        mlp = torch.baddbmm(self.view(theta, "b2")[:, None, :], h, self.view(theta, "W2"))
-        lin = torch.baddbmm(self.view(theta, "bl")[:, None, :], x, self.view(theta, "Wl"))
-        return torch.where(is_lin[:, None, None], lin, mlp)
+        v = [self.view(theta, k) for k in ("W1", "b1", "W2", "b2", "Wl", "bl", "gate")]
+        return _pop_forward_c(theta.device, *v, x, imask, hmask, is_lin)
+
+
+def _pop_forward(W1, b1, W2, b2, Wl, bl, gate, x, imask, hmask, is_lin):
+    gate = gate.clamp(0, 1) * imask
+    x = x * gate[:, None, :]
+    h = torch.tanh(torch.baddbmm(b1[:, None, :], x, W1)) * hmask[:, None, :]
+    mlp = torch.baddbmm(b2[:, None, :], h, W2)
+    lin = torch.baddbmm(bl[:, None, :], x, Wl)
+    return torch.where(is_lin[:, None, None], lin, mlp)
+
+
+_pop_forward_c = Compiled(_pop_forward)
 
 
 @dataclass
