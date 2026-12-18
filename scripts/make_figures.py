@@ -426,7 +426,8 @@ def fig_long():
                 ax.scatter(r.params, r[col], marker="*", s=180, color=YELLOW, edgecolor=TEXT, lw=0.6, zorder=6,
                            label=f"smallest winner with flood fills ({int(r.params)} params)")
         axes[0].legend(fontsize=7.8, loc="lower right")
-        fig.suptitle(f"Without flood fills, {n}×{n}: more training closes the gap (dots = seeds, line = median)",
+        fig.suptitle(f"Without flood fills, {n}×{n}: longer training rescues 49 inputs, not the classic 6 "
+                     f"(dots = seeds, line = median)",
                      x=0.01, ha="left", fontweight="bold", fontsize=11.5)
         fig.tight_layout(rect=(0, 0, 1, 0.985))
         save(fig, F / f"F8b_long_training_n{n}"); made.append(f"F8b_long_training_n{n}")

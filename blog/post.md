@@ -261,7 +261,7 @@ I also retrained every model size from scratch on each of the ladder's input set
 
 ![Short vs long training without flood fills](../figures/F8b_long_training_n6.svg)
 
-*Hollow: the map's short training. Filled: the long rerun. Star: the smallest model with flood-fill inputs that wins at least 90%.*
+*Hollow: the map's short training. Filled: the long rerun with eight times the budget. Blue: 49 inputs without flood fills. Orange: the classic 6 inputs. Star: the smallest model with flood-fill inputs that wins at least 90%.*
 
 **All 15 long-trained models fill at least 99% of the board and win 96 to 99.8% of games.** That includes the plain linear model: **150 parameters, no search of any kind, 96 to 98% wins** across its three seeds. They are also quicker. The no-search winners need about 8 to 9.5 steps per food, slightly faster than the Hamiltonian cycle (9.0), while the tiny flood-fill models dawdle at 16 to 19.
 
@@ -269,7 +269,7 @@ So the flood fill is not where the intelligence has to live. A network can learn
 
 SCRAMBLE_NS_PENDING
 
-**Classic inputs hit a wall that size can't fix.** From 21 parameters (linear) to 643 (h64), every classic model ends at 54 to 65% fill and none ever wins. CLASSIC_LONG_PENDING It still beats the greedy baseline (43%), but it dies the same way, by trapping itself (93 to 99% of deaths). Six yes/no inputs simply don't contain the information needed to avoid traps, and more neurons don't help.
+**Classic inputs hit a wall that size can't fix.** From 21 parameters (linear) to 643 (h64), every classic model ends at 54 to 65% fill and none ever wins. And here, unlike the no-flood-fill set, longer training changes nothing: with the same eight-times budget, all 15 classic models end between 59% and 65% fill, and none wins more than 0.2% of games. Seven of them, from the linear model to h64, end on *identical* numbers: with six yes/no inputs there are only 64 situations, so very different networks converge to the same lookup table. It still beats the greedy baseline (43%), but it dies the same way, by trapping itself (93 to 99% of deaths). Six yes/no inputs simply don't contain the information needed to avoid traps, and more neurons don't help.
 
 ### 6. Inside the 31-parameter winner
 

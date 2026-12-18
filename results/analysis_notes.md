@@ -190,3 +190,11 @@ vs 300 × 64), all 15 runs fill >= 99.1% and win 95.8–99.8% of test games:
   16 leaves 99.8% / 91%; **20 leaves agree 99.8%, eval (1,000 games) fill 0.990, win 0.966** (net 0.980). 59 lines.
 - First split: tail not reachable ahead -> right if tail reachable right else left. Rest: hunger gates food-seeking;
   hungry + food not ahead -> turn right if clear (circle until food is ahead).
+
+## 09:51–10:06 CLASSIC6 (classic 6 inputs, same long budget: pop 128, 1,200 gens)
+- All 15 runs: fill 0.587–0.648, wins <= 0.2%, 91–99% of deaths are self-collisions. Same as the short map run
+  (0.54–0.65). **For classic inputs the wall is information, not training.**
+- 7 of 15 runs (linear, h8, h16, h32, h64) end on identical numbers (fill 0.642, 7.605 steps/food): with 6 yes/no
+  inputs there are only 64 situations, so different networks converge to the same lookup table.
+- Contrast: no-search (49 inputs, includes 5x5 view + tail direction + hunger) wins 96–99.8% with the same budget.
+  What classic lacks is any view of the body's shape beyond the 3 adjacent cells.

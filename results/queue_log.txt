@@ -61,3 +61,5 @@
 2026-12-18 09:50:52 step E8_6_b: start
 2026-12-18 09:51:38 step E8_6_b: finished in 0.8 min
 2026-12-18 09:51:38 step CLASSIC6: start
+2026-12-18 10:05:57 step CLASSIC6: finished in 14.3 min
+2026-12-18 10:05:57 pause 2 min between experiments
