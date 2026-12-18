@@ -8,7 +8,25 @@
 |   |   |--- view_r-1_c+0 <= 0.500
 |   |   |   |--- class: straight
 |   |   |--- view_r-1_c+0 >  0.500
-|   |   |   |--- class: straight
+|   |   |   |--- tail_reach_L <= 0.500
+|   |   |   |   |--- view_r-1_c+2 <= 0.500
+|   |   |   |   |   |--- food_is_F <= 0.500
+|   |   |   |   |   |   |--- danger_R <= 0.500
+|   |   |   |   |   |   |   |--- class: right
+|   |   |   |   |   |   |--- danger_R >  0.500
+|   |   |   |   |   |   |   |--- class: straight
+|   |   |   |   |   |--- food_is_F >  0.500
+|   |   |   |   |   |   |--- class: straight
+|   |   |   |   |--- view_r-1_c+2 >  0.500
+|   |   |   |   |   |--- class: straight
+|   |   |   |--- tail_reach_L >  0.500
+|   |   |   |   |--- tail_reach_R <= 0.500
+|   |   |   |   |   |--- class: left
+|   |   |   |   |--- tail_reach_R >  0.500
+|   |   |   |   |   |--- view_r-1_c+2 <= 0.500
+|   |   |   |   |   |   |--- class: right
+|   |   |   |   |   |--- view_r-1_c+2 >  0.500
+|   |   |   |   |   |   |--- class: straight
 |   |--- hunger >  0.285
 |   |   |--- food_is_F <= 0.500
 |   |   |   |--- view_r-1_c+2 <= 0.500
@@ -17,6 +35,24 @@
 |   |   |   |   |--- danger_R >  0.500
 |   |   |   |   |   |--- class: straight
 |   |   |   |--- view_r-1_c+2 >  0.500
-|   |   |   |   |--- class: straight
+|   |   |   |   |--- hunger <= 0.535
+|   |   |   |   |   |--- view_r-1_c+0 <= 0.500
+|   |   |   |   |   |   |--- class: straight
+|   |   |   |   |   |--- view_r-1_c+0 >  0.500
+|   |   |   |   |   |   |--- view_r-1_c+1 <= 0.500
+|   |   |   |   |   |   |   |--- class: right
+|   |   |   |   |   |   |--- view_r-1_c+1 >  0.500
+|   |   |   |   |   |   |   |--- tail_reach_L <= 0.500
+|   |   |   |   |   |   |   |   |--- class: straight
+|   |   |   |   |   |   |   |--- tail_reach_L >  0.500
+|   |   |   |   |   |   |   |   |--- class: left
+|   |   |   |   |--- hunger >  0.535
+|   |   |   |   |   |--- view_r-1_c+1 <= 0.500
+|   |   |   |   |   |   |--- tail_reach_R <= 0.500
+|   |   |   |   |   |   |   |--- class: straight
+|   |   |   |   |   |   |--- tail_reach_R >  0.500
+|   |   |   |   |   |   |   |--- class: right
+|   |   |   |   |   |--- view_r-1_c+1 >  0.500
+|   |   |   |   |   |   |--- class: straight
 |   |   |--- food_is_F >  0.500
 |   |   |   |--- class: straight

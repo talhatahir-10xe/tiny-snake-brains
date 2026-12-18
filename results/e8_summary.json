@@ -19,22 +19,102 @@
   "visited_states": 525789,
   "decision_map": false,
   "tree": {
-   "leaves": 8,
-   "depth": 5,
-   "agreement": 0.990924115947652,
+   "leaves": 20,
+   "depth": 8,
+   "agreement": 0.998246444866667,
    "tree_eval": {
     "games": 1000,
-    "win_rate": 0.4960000216960907,
-    "mean_fill": 0.780750036239624,
-    "median_length": 30.0,
-    "mean_length": 28.10700225830078,
-    "mean_steps": 456.7950134277344,
-    "steps_per_food": 18.19392967224121,
+    "win_rate": 0.9660000205039978,
+    "mean_fill": 0.9899445176124573,
+    "median_length": 36.0,
+    "mean_length": 35.63800048828125,
+    "mean_steps": 524.5480346679688,
+    "steps_per_food": 16.07169532775879,
+    "death_wall": 0.0,
+    "death_self": 0.007000000216066837,
+    "death_starve": 0.027000000700354576
+   },
+   "lines_of_code": 59,
+   "model_on_selection_games": {
+    "games": 300,
+    "win_rate": 0.9800000190734863,
+    "mean_fill": 0.9980555176734924,
+    "median_length": 36.0,
+    "mean_length": 35.93000030517578,
+    "mean_steps": 527.3099975585938,
+    "steps_per_food": 16.013057708740234,
     "death_wall": 0.0,
     "death_self": 0.0,
-    "death_starve": 0.5040000081062317
+    "death_starve": 0.019999999552965164
    },
-   "lines_of_code": 23
+   "curve": [
+    {
+     "leaves": 2,
+     "agreement": 0.9142260488522963,
+     "fill": 0.11824074387550354,
+     "win": 0.0
+    },
+    {
+     "leaves": 3,
+     "agreement": 0.9602235877890181,
+     "fill": 0.11824074387550354,
+     "win": 0.0
+    },
+    {
+     "leaves": 4,
+     "agreement": 0.9602235877890181,
+     "fill": 0.11824074387550354,
+     "win": 0.0
+    },
+    {
+     "leaves": 5,
+     "agreement": 0.9700145876007296,
+     "fill": 0.7299074530601501,
+     "win": 0.06666667014360428
+    },
+    {
+     "leaves": 6,
+     "agreement": 0.9879153044282022,
+     "fill": 0.7050926089286804,
+     "win": 0.23333333432674408
+    },
+    {
+     "leaves": 8,
+     "agreement": 0.990924115947652,
+     "fill": 0.7775925993919373,
+     "win": 0.4833333492279053
+    },
+    {
+     "leaves": 10,
+     "agreement": 0.9947317269855398,
+     "fill": 0.7958333492279053,
+     "win": 0.5333333611488342
+    },
+    {
+     "leaves": 12,
+     "agreement": 0.9967800771792487,
+     "fill": 0.785370409488678,
+     "win": 0.4933333396911621
+    },
+    {
+     "leaves": 16,
+     "agreement": 0.9977956937098341,
+     "fill": 0.9751851558685303,
+     "win": 0.9066666960716248
+    },
+    {
+     "leaves": 20,
+     "agreement": 0.998246444866667,
+     "fill": 0.994259238243103,
+     "win": 0.9766666889190674
+    }
+   ],
+   "first_tree_with_99pct_agreement": {
+    "leaves": 8,
+    "agreement": 0.990924115947652,
+    "fill": 0.7775925993919373,
+    "win": 0.4833333492279053
+   }
   },
   "gif": "/home/talha/Downloads/snake/tiny-snake-brains/figures/F2_gameplay_n6.gif"
  }
