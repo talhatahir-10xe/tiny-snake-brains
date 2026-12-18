@@ -138,3 +138,10 @@ def run_es_job(job_id, n, runs, cfg: ESConfig, experiment_of=None, device="cuda"
     log(f"[runner] {job_id} done. best: {best[0]} fill {best[1]['metrics']['mean_fill']:.3f} "
         f"win {best[1]['metrics']['win_rate']:.3f}")
     return summary
+
+
+def run_set(df):
+    """Input-set name of each row of a runs table: run names are ``{set}_{arch}_s{seed}``
+    (arch itself may contain underscores, e.g. ``mlp_h32``)."""
+    return df.apply(lambda r: r.run[: -len(f"_{r.arch}_s{int(r.seed)}")]
+                    if r.run.endswith(f"_{r.arch}_s{int(r.seed)}") else r.run, axis=1)

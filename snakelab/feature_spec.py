@@ -48,8 +48,17 @@ PLAIN = {
     "length_frac": "my length", "hunger": "hunger", "head_row": "my row", "head_col": "my column",
     "decoy_noise": "decoy: noise", "decoy_gauss": "decoy: gaussian noise", "decoy_episode": "decoy: per-game constant",
 }
-for f in GROUPS["view"]:
-    PLAIN[f] = f"blocked at {f[5:]}"
+def _view_label(r, c):
+    # r < 0 is ahead of the head, c > 0 is to its right (relative frame)
+    parts = ([f"{-r} ahead"] if r < 0 else [f"{r} behind"] if r > 0 else []) + \
+            ([f"{c} right"] if c > 0 else [f"{-c} left"] if c < 0 else [])
+    return "cell " + ", ".join(parts) + " blocked"
+
+
+for _r in range(-2, 3):
+    for _c in range(-2, 3):
+        if (_r, _c) != (0, 0):
+            PLAIN[f"view_r{_r:+d}_c{_c:+d}"] = _view_label(_r, _c)
 
 NAMED_SETS = {
     "ALL": FEATURE_NAMES,

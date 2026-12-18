@@ -32,7 +32,12 @@ export const PLAIN = {
   length_frac: "my length", hunger: "hunger", head_row: "my row", head_col: "my column",
   decoy_noise: "decoy: noise", decoy_gauss: "decoy: gaussian", decoy_episode: "decoy: per-game constant",
 };
-for (const [r, c] of VIEW) PLAIN[`view_r${sgn(r)}_c${sgn(c)}`] = `blocked at ${-r >= 0 ? -r + " ahead" : r + " behind"}, ${c >= 0 ? c + " right" : -c + " left"}`;
+// r < 0 is ahead of the head, c > 0 is to its right (relative frame); same text as feature_spec.py
+for (const [r, c] of VIEW) {
+  const parts = [...(r < 0 ? [`${-r} ahead`] : r > 0 ? [`${r} behind`] : []),
+                 ...(c > 0 ? [`${c} right`] : c < 0 ? [`${-c} left`] : [])];
+  PLAIN[`view_r${sgn(r)}_c${sgn(c)}`] = `cell ${parts.join(", ")} blocked`;
+}
 
 // Returns an object {name: value} with all 55 features for the game's current state.
 export function allFeatures(g) {

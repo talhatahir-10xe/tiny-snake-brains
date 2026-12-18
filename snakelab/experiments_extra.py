@@ -13,7 +13,7 @@ from .experiments import DEV, best_run, log, score, ladder_set
 from .feature_spec import NAMED_SETS, FEATURE_NAMES
 from .models import RunSpec
 from .ppo import PPOConfig, train_ppo
-from .runner import (CKPT, RESULTS, append_runs, deadline_passed, job_done, load_job, load_policy, run_es_job,
+from .runner import (run_set, CKPT, RESULTS, append_runs, deadline_passed, job_done, load_job, load_policy, run_es_job,
                      run_row, save_policy)
 
 SMOKE = bool(os.environ.get("SNAKE_SMOKE"))
@@ -69,7 +69,7 @@ def E9(n=6):
     tscore = score(load_job(f"core_n{n}")["runs"][tname]["metrics"])
     df = pd.read_csv(RESULTS / "runs.csv")
     df = df[(df.board == n) & (df.experiment == "E4") & df.job_id.str.startswith(f"map_n{n}_")]
-    df = df.assign(score=df.mean_fill + df.win_rate, set=df.run.str.rsplit("_", n=2).str[0])
+    df = df.assign(score=df.mean_fill + df.win_rate, set=run_set(df))
     cands = []
     for (set_name, arch), g in df.groupby(["set", "arch"]):
         if arch not in ("mlp_h4", "mlp_h8", "mlp_h16") or set_name == "NO_SEARCH":

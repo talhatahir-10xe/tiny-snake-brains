@@ -1,0 +1,57 @@
+# Analysis notes (written while the queue runs)
+
+Running notes for the blog, written as each job finished. Every number here comes from
+`results/` (runs.csv, jobs/*.json, importance_*.csv). Newest at the bottom.
+
+## 06:15–07:02 CORE6 (6×6, 43 runs in one ES job, 168 generations, 15 busy-min)
+
+- **Thermals changed the plan.** The GPU heats from ~64 °C to ~80 °C in about 5 s at full load. Pausing only
+  between generations (each takes several seconds) overshot. One hard stop at 82 °C (06:43, no work lost:
+  checkpoint every 4 min plus at the stop), and 53% of the time was spent paused. Fix: a temperature-aware
+  pacer inside the game loop (`Guard.pace`, `configs/safety.yaml: pacing`). It reads the GPU temperature every
+  0.5 s and lowers the duty cycle as the temperature rises. Afterwards the GPU held 66–72 °C with zero hot pauses,
+  and 10 generations took 2.3 min instead of ~3.
+- **Lesson:** never run my own CPU-heavy checks next to training. A 2-thread CPU eval pushed the CPU to 96 °C
+  (shared heat pipes); it dropped to 53 °C as soon as I stopped it.
+- **With all 55 inputs, 6×6 is easy, even for a linear model.** Per size, all inputs (eval: 1000 games):
+
+  | model | params | best fill | median fill (3 seeds) | seeds ≥ 90% fill | best win |
+  |---|---|---|---|---|---|
+  | h2 | 121 | 0.951 | 0.795 | 1/3 | 0.510 |
+  | linear | 168 | 0.995 | 0.988 | 3/3 | 0.981 |
+  | h4 | 239 | 0.919 | 0.892 | 1/3 | 0.504 |
+  | h8 | 475 | 0.991 | 0.980 | 2/3 | 0.970 |
+  | h16 | 947 | 0.970 | 0.946 | 2/3 | 0.869 |
+  | h32 | 1,891 | 0.988 | 0.978 | 3/3 | 0.927 |
+  | h64 | 3,779 | 0.994 | 0.992 | 3/3 | 0.973 |
+
+  So model size is not the bottleneck when the inputs include flood fills. The inputs are doing the thinking.
+  That makes the restricted sets (NO_SEARCH, CLASSIC, the elimination ladder) the real test.
+- **Seed failures are optimisation traps, not capacity.** h2 s2, h8 s1 and h16 s0 plateau at ~0.5 fill
+  (dying by self-collision ~95%), while other seeds of the *same* size win. Report "share of seeds reaching a
+  level", not just the best seed.
+- **Note:** h2 (121 params) is smaller than linear (168) with 55 inputs. The "ladder" isn't monotonic in
+  parameters, so the frontier uses parameter counts, not ladder position.
+- **Remove-and-retrain (h32, 2 seeds per group): only food and tail are clearly needed.** Without food: 0.29
+  fill. Without tail: 0.83–0.86 fill, ~0 wins. The "without decoy" control gave 0.987 and 0.813. Removing
+  inputs that carry *nothing* still moved one seed by 0.17, so with 2 seeds anything below about ±0.15 is noise.
+  Without the 5×5 view, both seeds did *better* (0.994/0.995): fewer inputs, easier search.
+- **Gating (learned on/off switch per input) is weak with ES.** λ=1.0 kept 17–18 inputs at 0.94–0.96 fill, but
+  one of those models kept all 3 decoys. The penalty's gradient is small next to the noise from game outcomes,
+  so the gates drift instead of converging to zero. In one model a decoy had the 4th-largest first-layer weight.
+- **Checked: the models do not use decoys as a randomness source.** Hypothesis: a memoryless deterministic policy can
+  loop, and noise breaks ties. Test: fix each decoy to its mean (fix-to-constant, which a shuffle can't do). The
+  change was at most 0.01 fill, so the hypothesis is rejected. Large weights on decoys cancel out downstream.
+  **Weight size is a misleading importance measure; behavioural tests aren't.**
+  (`scripts/decoy_check.py` reproduces this. It was stopped mid-run to protect the CPU and will be rerun when idle.)
+
+## 07:04–07:11 SCRAMBLE6 (3 × h64, 2 reps, 500 games)
+
+- **Sanity check passes:** decoys rank 49, 51 and 54 of 55. The decoy group is last (−0.005 ± 0.009 = noise).
+- Group ranking (drop in score when scrambled): tail 1.69, food 1.52, view 1.25, danger 1.08, self 0.25,
+  rays 0.19, space 0.12, decoy −0.005.
+- Top single inputs: tail reachable ahead (1.23), food is ahead (1.16), tail reachable left (1.13), cell 1 ahead
+  blocked (0.72), tail reachable right (0.68).
+- The key *search* input is **tail reachability**, not free space. Free space (also a flood fill) matters little.
+- `food_is_F` has a huge spread across seeds (1.16 ± 0.87): models lean on different copies of redundant
+  information. That's why per-input scores need several models.

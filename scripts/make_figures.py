@@ -16,6 +16,7 @@ from snakelab.plotstyle import (setup, save, plt, BLUE, ORANGE, AQUA, YELLOW, MA
                                 MUTED, TEXT, GRID, SEQ_BLUES)
 from snakelab.feature_spec import GROUP_OF, TIER, PLAIN, GROUPS
 from snakelab.models import LADDER, param_count
+from snakelab.runner import run_set
 
 R = ROOT / "results"
 F = ROOT / "figures"
@@ -116,23 +117,28 @@ def fig_baselines():
 
 
 def fig_curves():
+    """Small multiples: one panel per model size, one line per seed (seed spread is a finding)."""
     for job in ["core_n6", "core_n8", "core_n10"]:
         p = R / "curves" / f"{job}.csv"
         if not p.exists():
             continue
+        n = int(job.split("_n")[1])
         df = pd.read_csv(p)
-        df = df[df.run.str.startswith("ALL_")]
-        df["arch"] = df.run.str.split("_").str[1]
-        fig, ax = plt.subplots(figsize=(7, 3.6))
+        df = df[df.run.str.startswith("ALL_")].copy()
+        df["arch"] = df.run.str.replace(r"^ALL_", "", regex=True).str.replace(r"_s\d+$", "", regex=True)
         archs = [a for a in LADDER if a in set(df.arch)]
-        for a, c in zip(archs, SERIES):
-            g = df[df.arch == a].groupby("gen").val_fill.agg(["mean", "min", "max"]).reset_index()
-            ax.plot(g.gen, g["mean"], color=c, label=ARCH_LABEL[a])
-            ax.fill_between(g.gen, g["min"], g["max"], color=c, alpha=0.12, lw=0)
-        ax.set_xlabel("generation"); ax.set_ylabel("validation fill")
-        ax.set_title(f"Learning curves on {job[-1] if job[-2] == 'n' else job[-2:]}×{job[-1] if job[-2] == 'n' else job[-2:]}, all 55 inputs (band = seeds)")
-        ax.set_ylim(0, 1)
-        ax.legend(ncol=4, loc="lower right")
+        fig, axes = plt.subplots(1, len(archs), figsize=(1.75 * len(archs) + 0.6, 2.9), sharey=True)
+        axes = np.atleast_1d(axes)
+        for ax, a in zip(axes, archs):
+            for run, g in df[df.arch == a].groupby("run"):
+                ax.plot(g.gen, g.val_fill, color=BLUE, lw=1.6, alpha=0.9)
+            ax.set_title(f"{ARCH_LABEL[a]}\n{param_count(a, 55):,} params", fontsize=10)
+            ax.set_ylim(0, 1.02)
+            ax.axhline(1.0, color="#c9c7bf", lw=0.8, zorder=0)
+            ax.set_xlabel("generation", fontsize=9)
+        axes[0].set_ylabel("validation fill")
+        fig.suptitle(f"Learning on {n}×{n} with all 55 inputs: one line per seed", fontsize=12, fontweight="bold", x=0.01, ha="left")
+        fig.tight_layout()
         save(fig, F / f"curves_{job}"); made.append(f"curves_{job}")
 
 
@@ -173,24 +179,39 @@ def fig_importance():
 
 
 def fig_remove_retrain():
+    """Each retrained seed as a dot, against the spread of all-input seeds (the noise floor).
+    With only 2 seeds per group a bar of means would overstate small differences."""
     df = runs()
     if df.empty:
         return
     d = df[df.experiment == "E2-remove"].copy()
     if d.empty:
         return
-    d["group"] = d.run.str.split("_").str[0].str.replace("minus-", "")
-    base = df[(df.experiment.isin(["E4", "E1"])) & df.run.str.startswith("ALL_mlp_h32")]
+    d["group"] = run_set(d).str.replace("minus-", "")
+    d["s"] = score(d)
+    base = df[(df.experiment.isin(["E4", "E1"])) & df.run.str.startswith("ALL_mlp_h32_")].copy()
+    base["s"] = score(base)
     boards = sorted(d.board.unique())
-    fig, axes = plt.subplots(1, len(boards), figsize=(5.2 * len(boards), 3.8), squeeze=False)
+    fig, axes = plt.subplots(1, len(boards), figsize=(5.6 * len(boards), 4.0), squeeze=False)
     for ax, n in zip(axes[0], boards):
-        b = score(base[base.board == n]).mean()
-        g = d[d.board == n].assign(s=lambda x: x.mean_fill + x.win_rate).groupby("group").s.agg(["mean", "min", "max"])
-        g = (b - g).sort_values("mean")
-        ax.barh(g.index, g["mean"], color=[ORANGE if i == "decoy" else VIOLET for i in g.index], height=0.65)
-        ax.axvline(0, color=MUTED, lw=0.8)
-        ax.set_title(f"Retrain without a group, {n}×{n}")
-        ax.set_xlabel("score lost vs. all inputs (h32)")
+        bb = base[base.board == n].s
+        dn = d[d.board == n]
+        order = dn.groupby("group").s.mean().sort_values(ascending=False).index.tolist()
+        y = {g: i for i, g in enumerate(order)}
+        ax.axvspan(bb.min(), bb.max(), color="#e8e6dc", lw=0, zorder=0)
+        ax.axvline(bb.mean(), color=MUTED, lw=1, ls="--", zorder=1)
+        ax.text(bb.mean(), len(order) - 0.35, f"all inputs\n({len(bb)} seeds)", ha="center", va="bottom",
+                fontsize=8.5, color=MUTED)
+        for g in order:
+            v = dn[dn.group == g].s
+            c = ORANGE if g == "decoy" else VIOLET
+            ax.plot([v.min(), v.max()], [y[g]] * 2, color=c, lw=1.2, alpha=0.6, zorder=2)
+            ax.scatter(v, [y[g]] * len(v), s=46, color=c, edgecolor="white", linewidth=1.5, zorder=3)
+        ax.set_yticks(range(len(order)), [f"without {g}" for g in order])
+        ax.set_ylim(len(order) - 0.4 + 0.9, -0.6)
+        ax.set_xlim(0, 2.05)
+        ax.set_title(f"Retrain without one group, {n}×{n} (h32)")
+        ax.set_xlabel("score = mean fill + win rate (max 2)")
     fig.tight_layout()
     save(fig, F / "F6b_remove_retrain"); made.append("F6b_remove_retrain")
 
@@ -209,14 +230,22 @@ def fig_gated():
     out.to_csv(R / "gated_summary.csv", index=False)
     boards = sorted(s.board.unique())
     fig, axes = plt.subplots(1, len(boards), figsize=(5.5 * len(boards), 4.2), squeeze=False)
+    out = out.assign(decoys_kept=[sum(GROUP_OF.get(f) == "decoy" for f in str(x).split("|")) for x in d.features])
+    out.to_csv(R / "gated_summary.csv", index=False)
     for ax, n in zip(axes[0], boards):
-        dd = d[d.board == n]
-        for pen, c in zip(sorted(dd.gate_penalty.unique()), [BLUE, ORANGE, AQUA]):
+        dd = out[out.board == n]
+        pens = sorted(dd.gate_penalty.unique())
+        cols = [SEQ_BLUES[i] for i in np.linspace(2, len(SEQ_BLUES) - 1, len(pens)).round().astype(int)]
+        for pen, c in zip(pens, cols):  # ordered quantity -> one hue, light to dark
             x = dd[dd.gate_penalty == pen]
-            ax.scatter(x.n_inputs, x.mean_fill, s=60, color=c, label=f"penalty {pen}", edgecolor="white", lw=1.5)
-        ax.set_xlabel("inputs the model kept switched on")
+            ax.scatter(x.n_inputs, x.mean_fill, s=70, color=c, label=f"penalty {pen}", edgecolor="white", lw=1.5, zorder=3)
+            for _, r in x.iterrows():
+                ax.annotate(f"{r.decoys_kept}/3", (r.n_inputs, r.mean_fill), xytext=(7, -3),
+                            textcoords="offset points", fontsize=8.5, color=MUTED)
+        ax.set_xlim(0, 58)
+        ax.set_xlabel("inputs the model kept switched on (of 55)")
         ax.set_ylabel("mean fill")
-        ax.set_title(f"Let the AI choose its inputs, {n}×{n}")
+        ax.set_title(f"Let the AI choose its inputs, {n}×{n}\n(label: decoys it kept switched on, of 3)", fontsize=11)
         ax.legend()
     fig.tight_layout()
     save(fig, F / "F6c_gated"); made.append("F6c_gated")
@@ -249,7 +278,7 @@ def map_table(n):
     d = df[(df.board == n) & (df.method == "es") & (df.experiment.isin(["E4", "E1"]))].copy()
     if d.empty:
         return None
-    d["set"] = d.run.str.rsplit("_", n=2).str[0]
+    d["set"] = run_set(d)
     d["score"] = score(d)
     agg = d.groupby(["set", "arch"]).agg(n_inputs=("n_inputs", "first"), params=("params", "first"),
                                           fill_mean=("mean_fill", "mean"), fill_best=("mean_fill", "max"),
