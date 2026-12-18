@@ -104,3 +104,5 @@
 2026-12-18 13:00:06 step E8_8: finished in 2.1 min
 2026-12-18 13:00:06 pause 2 min between experiments
 2026-12-18 13:02:06 step JUMP6: start
+2026-12-18 13:30:50 step JUMP6: finished in 28.7 min
+2026-12-18 13:30:50 pause 2 min between experiments

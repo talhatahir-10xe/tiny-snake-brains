@@ -1,0 +1,849 @@
+{
+ "job_id": "jump_n6",
+ "board": 6,
+ "gens": 148,
+ "busy_s": 901.0570885779321,
+ "wall_s": 1721.6149847507477,
+ "cfg": {
+  "pop": 128,
+  "episodes": 4,
+  "sigma": 0.1,
+  "lr": 0.03,
+  "weight_decay": 0.005,
+  "max_gens": 400,
+  "max_busy_minutes": 15,
+  "max_steps_factor": 6.0,
+  "val_every": 10,
+  "val_games": 256,
+  "eval_games": 1000,
+  "early_stop_score": 1.97,
+  "job_seed": 0
+ },
+ "runs": {
+  "jump_h1_s0": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.0,
+    "mean_fill": 0.29313889145851135,
+    "median_length": 10.0,
+    "mean_length": 10.553000450134277,
+    "mean_steps": 42.58100128173828,
+    "steps_per_food": 5.637627601623535,
+    "death_wall": 0.007000000216066837,
+    "death_self": 0.9930000305175781,
+    "death_starve": 0.0
+   },
+   "params": 13,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h1"
+  },
+  "jump_h1_s1": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.0,
+    "mean_fill": 0.21972224116325378,
+    "median_length": 7.0,
+    "mean_length": 7.910000324249268,
+    "mean_steps": 25.999000549316406,
+    "steps_per_food": 5.295112133026123,
+    "death_wall": 0.0,
+    "death_self": 1.0,
+    "death_starve": 0.0
+   },
+   "params": 13,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h1"
+  },
+  "jump_h1_s2": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.0,
+    "mean_fill": 0.38011109828948975,
+    "median_length": 14.0,
+    "mean_length": 13.684000968933105,
+    "mean_steps": 81.92500305175781,
+    "steps_per_food": 7.668008327484131,
+    "death_wall": 0.0,
+    "death_self": 1.0,
+    "death_starve": 0.0
+   },
+   "params": 13,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h1"
+  },
+  "jump_h2_s0": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.0,
+    "mean_fill": 0.3782777786254883,
+    "median_length": 14.0,
+    "mean_length": 13.618000984191895,
+    "mean_steps": 81.48500061035156,
+    "steps_per_food": 7.674232482910156,
+    "death_wall": 0.0010000000474974513,
+    "death_self": 0.999000072479248,
+    "death_starve": 0.0
+   },
+   "params": 23,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h2"
+  },
+  "jump_h2_s1": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.0,
+    "mean_fill": 0.2933333218097687,
+    "median_length": 10.0,
+    "mean_length": 10.5600004196167,
+    "mean_steps": 42.21500015258789,
+    "steps_per_food": 5.5839948654174805,
+    "death_wall": 0.0010000000474974513,
+    "death_self": 0.999000072479248,
+    "death_starve": 0.0
+   },
+   "params": 23,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h2"
+  },
+  "jump_h2_s2": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.10000000149011612,
+    "mean_fill": 0.6734445095062256,
+    "median_length": 23.0,
+    "mean_length": 24.244001388549805,
+    "mean_steps": 392.1090087890625,
+    "steps_per_food": 18.457399368286133,
+    "death_wall": 0.02800000086426735,
+    "death_self": 0.8720000386238098,
+    "death_starve": 0.0
+   },
+   "params": 23,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h2"
+  },
+  "jump_h3_s0": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.6510000228881836,
+    "mean_fill": 0.9471111297607422,
+    "median_length": 36.0,
+    "mean_length": 34.09600067138672,
+    "mean_steps": 302.3760070800781,
+    "steps_per_food": 9.72395133972168,
+    "death_wall": 0.0,
+    "death_self": 0.0,
+    "death_starve": 0.3490000069141388
+   },
+   "params": 33,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h3"
+  },
+  "jump_h3_s1": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.0,
+    "mean_fill": 0.2933333218097687,
+    "median_length": 10.0,
+    "mean_length": 10.5600004196167,
+    "mean_steps": 42.21500015258789,
+    "steps_per_food": 5.5839948654174805,
+    "death_wall": 0.0010000000474974513,
+    "death_self": 0.999000072479248,
+    "death_starve": 0.0
+   },
+   "params": 33,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h3"
+  },
+  "jump_h3_s2": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.0,
+    "mean_fill": 0.4414167106151581,
+    "median_length": 16.0,
+    "mean_length": 15.891000747680664,
+    "mean_steps": 328.4520263671875,
+    "steps_per_food": 25.479171752929688,
+    "death_wall": 0.0,
+    "death_self": 1.0,
+    "death_starve": 0.0
+   },
+   "params": 33,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h3"
+  },
+  "jump_h4_s0": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.0,
+    "mean_fill": 0.44361114501953125,
+    "median_length": 16.0,
+    "mean_length": 15.970001220703125,
+    "mean_steps": 259.7250061035156,
+    "steps_per_food": 20.02505874633789,
+    "death_wall": 0.0,
+    "death_self": 1.0,
+    "death_starve": 0.0
+   },
+   "params": 43,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h4"
+  },
+  "jump_h4_s1": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.6710000038146973,
+    "mean_fill": 0.9528611302375793,
+    "median_length": 36.0,
+    "mean_length": 34.303001403808594,
+    "mean_steps": 302.9560241699219,
+    "steps_per_food": 9.678177833557129,
+    "death_wall": 0.0020000000949949026,
+    "death_self": 0.14900000393390656,
+    "death_starve": 0.17800000309944153
+   },
+   "params": 43,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h4"
+  },
+  "jump_h4_s2": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.8940000534057617,
+    "mean_fill": 0.9880555868148804,
+    "median_length": 36.0,
+    "mean_length": 35.570003509521484,
+    "mean_steps": 626.4580078125,
+    "steps_per_food": 19.234203338623047,
+    "death_wall": 0.0,
+    "death_self": 0.0,
+    "death_starve": 0.10600000619888306
+   },
+   "params": 43,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h4"
+  },
+  "jump_h5_s0": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.6340000033378601,
+    "mean_fill": 0.9365555644035339,
+    "median_length": 36.0,
+    "mean_length": 33.71600341796875,
+    "mean_steps": 294.87701416015625,
+    "steps_per_food": 9.60011100769043,
+    "death_wall": 0.039000000804662704,
+    "death_self": 0.04500000178813934,
+    "death_starve": 0.28200000524520874
+   },
+   "params": 53,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h5"
+  },
+  "jump_h5_s1": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.6180000305175781,
+    "mean_fill": 0.9374722838401794,
+    "median_length": 36.0,
+    "mean_length": 33.749000549316406,
+    "mean_steps": 294.0830078125,
+    "steps_per_food": 9.563985824584961,
+    "death_wall": 0.0,
+    "death_self": 0.0,
+    "death_starve": 0.38200002908706665
+   },
+   "params": 53,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h5"
+  },
+  "jump_h5_s2": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.0,
+    "mean_fill": 0.4416944682598114,
+    "median_length": 16.0,
+    "mean_length": 15.9010009765625,
+    "mean_steps": 323.926025390625,
+    "steps_per_food": 25.108596801757812,
+    "death_wall": 0.0,
+    "death_self": 1.0,
+    "death_starve": 0.0
+   },
+   "params": 53,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h5"
+  },
+  "jump_h6_s0": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.9610000252723694,
+    "mean_fill": 0.9913055896759033,
+    "median_length": 36.0,
+    "mean_length": 35.6870002746582,
+    "mean_steps": 715.8140258789062,
+    "steps_per_food": 21.8990421295166,
+    "death_wall": 0.0,
+    "death_self": 0.0,
+    "death_starve": 0.039000000804662704
+   },
+   "params": 63,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h6"
+  },
+  "jump_h6_s1": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.6000000238418579,
+    "mean_fill": 0.9260834455490112,
+    "median_length": 36.0,
+    "mean_length": 33.3390007019043,
+    "mean_steps": 286.05401611328125,
+    "steps_per_food": 9.428589820861816,
+    "death_wall": 0.05700000375509262,
+    "death_self": 0.20200000703334808,
+    "death_starve": 0.14100000262260437
+   },
+   "params": 63,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h6"
+  },
+  "jump_h6_s2": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.921000063419342,
+    "mean_fill": 0.9906111359596252,
+    "median_length": 36.0,
+    "mean_length": 35.66200256347656,
+    "mean_steps": 641.3270263671875,
+    "steps_per_food": 19.635263442993164,
+    "death_wall": 0.0,
+    "death_self": 0.0,
+    "death_starve": 0.07900000363588333
+   },
+   "params": 63,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h6"
+  },
+  "jump_h8_s0": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.0,
+    "mean_fill": 0.44138890504837036,
+    "median_length": 16.0,
+    "mean_length": 15.890000343322754,
+    "mean_steps": 328.4580078125,
+    "steps_per_food": 25.481613159179688,
+    "death_wall": 0.0,
+    "death_self": 1.0,
+    "death_starve": 0.0
+   },
+   "params": 83,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h8"
+  },
+  "jump_h8_s1": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.0010000000474974513,
+    "mean_fill": 0.4663333594799042,
+    "median_length": 17.0,
+    "mean_length": 16.788000106811523,
+    "mean_steps": 115.9050064086914,
+    "steps_per_food": 8.406222343444824,
+    "death_wall": 0.004000000189989805,
+    "death_self": 0.9860000610351562,
+    "death_starve": 0.009000000543892384
+   },
+   "params": 83,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h8"
+  },
+  "jump_h8_s2": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.9860000610351562,
+    "mean_fill": 0.9985000491142273,
+    "median_length": 36.0,
+    "mean_length": 35.94600296020508,
+    "mean_steps": 696.1370239257812,
+    "steps_per_food": 21.129636764526367,
+    "death_wall": 0.0,
+    "death_self": 0.0,
+    "death_starve": 0.014000000432133675
+   },
+   "params": 83,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h8"
+  },
+  "jump_h12_s0": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.0,
+    "mean_fill": 0.44255557656288147,
+    "median_length": 16.0,
+    "mean_length": 15.932001113891602,
+    "mean_steps": 323.9640197753906,
+    "steps_per_food": 25.051345825195312,
+    "death_wall": 0.0,
+    "death_self": 1.0,
+    "death_starve": 0.0
+   },
+   "params": 123,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h12"
+  },
+  "jump_h12_s1": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.6000000238418579,
+    "mean_fill": 0.9322222471237183,
+    "median_length": 36.0,
+    "mean_length": 33.560001373291016,
+    "mean_steps": 293.885009765625,
+    "steps_per_food": 9.616655349731445,
+    "death_wall": 0.0,
+    "death_self": 0.33000001311302185,
+    "death_starve": 0.07000000029802322
+   },
+   "params": 123,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h12"
+  },
+  "jump_h12_s2": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.6600000262260437,
+    "mean_fill": 0.9468055963516235,
+    "median_length": 36.0,
+    "mean_length": 34.08500289916992,
+    "mean_steps": 296.2690124511719,
+    "steps_per_food": 9.53093147277832,
+    "death_wall": 0.23400001227855682,
+    "death_self": 0.08700000494718552,
+    "death_starve": 0.01900000125169754
+   },
+   "params": 123,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h12"
+  },
+  "jump_h16_s0": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.9830000400543213,
+    "mean_fill": 0.9979167580604553,
+    "median_length": 36.0,
+    "mean_length": 35.92500305175781,
+    "mean_steps": 717.3580322265625,
+    "steps_per_food": 21.78763771057129,
+    "death_wall": 0.0,
+    "death_self": 0.0,
+    "death_starve": 0.017000000923871994
+   },
+   "params": 163,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h16"
+  },
+  "jump_h16_s1": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.6360000371932983,
+    "mean_fill": 0.9397500157356262,
+    "median_length": 36.0,
+    "mean_length": 33.83100128173828,
+    "mean_steps": 296.09100341796875,
+    "steps_per_food": 9.603677749633789,
+    "death_wall": 0.0860000029206276,
+    "death_self": 0.06700000166893005,
+    "death_starve": 0.2110000103712082
+   },
+   "params": 163,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h16"
+  },
+  "jump_h16_s2": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.6710000038146973,
+    "mean_fill": 0.9525555968284607,
+    "median_length": 36.0,
+    "mean_length": 34.29199981689453,
+    "mean_steps": 304.4440002441406,
+    "steps_per_food": 9.729131698608398,
+    "death_wall": 0.01600000075995922,
+    "death_self": 0.01900000125169754,
+    "death_starve": 0.2939999997615814
+   },
+   "params": 163,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h16"
+  },
+  "jump_h24_s0": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.9440000653266907,
+    "mean_fill": 0.9940000176429749,
+    "median_length": 36.0,
+    "mean_length": 35.784000396728516,
+    "mean_steps": 659.5220336914062,
+    "steps_per_food": 20.117191314697266,
+    "death_wall": 0.0,
+    "death_self": 0.0,
+    "death_starve": 0.0560000017285347
+   },
+   "params": 243,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h24"
+  },
+  "jump_h24_s1": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.9720000624656677,
+    "mean_fill": 0.9975834488868713,
+    "median_length": 36.0,
+    "mean_length": 35.913002014160156,
+    "mean_steps": 677.1470336914062,
+    "steps_per_food": 20.5738468170166,
+    "death_wall": 0.0,
+    "death_self": 0.0,
+    "death_starve": 0.02800000086426735
+   },
+   "params": 243,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h24"
+  },
+  "jump_h24_s2": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.9760000705718994,
+    "mean_fill": 0.9956111311912537,
+    "median_length": 36.0,
+    "mean_length": 35.842002868652344,
+    "mean_steps": 648.7970581054688,
+    "steps_per_food": 19.75510025024414,
+    "death_wall": 0.0,
+    "death_self": 0.0,
+    "death_starve": 0.024000000208616257
+   },
+   "params": 243,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h24"
+  },
+  "jump_linear_s0": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.625,
+    "mean_fill": 0.9339722990989685,
+    "median_length": 36.0,
+    "mean_length": 33.62300109863281,
+    "mean_steps": 295.8500061035156,
+    "steps_per_food": 9.661039352416992,
+    "death_wall": 0.0,
+    "death_self": 0.0,
+    "death_starve": 0.3750000298023224
+   },
+   "params": 21,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "linear"
+  },
+  "jump_linear_s1": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.597000002861023,
+    "mean_fill": 0.9331111907958984,
+    "median_length": 36.0,
+    "mean_length": 33.592002868652344,
+    "mean_steps": 295.8360290527344,
+    "steps_per_food": 9.670371055603027,
+    "death_wall": 0.0010000000474974513,
+    "death_self": 0.09300000220537186,
+    "death_starve": 0.30900001525878906
+   },
+   "params": 21,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "linear"
+  },
+  "jump_linear_s2": {
+   "experiment": "E6",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.5920000076293945,
+    "mean_fill": 0.9182777404785156,
+    "median_length": 36.0,
+    "mean_length": 33.05800247192383,
+    "mean_steps": 290.47100830078125,
+    "steps_per_food": 9.663683891296387,
+    "death_wall": 0.0,
+    "death_self": 0.013000000268220901,
+    "death_starve": 0.39500001072883606
+   },
+   "params": 21,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "linear"
+  }
+ }
+}

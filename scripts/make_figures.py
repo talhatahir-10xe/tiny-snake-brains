@@ -511,25 +511,35 @@ def frontier_table():
 
 
 def fig_jump():
+    """Fine-grained sizes on one small input set: each seed as a dot, sizes as categories."""
     df = runs()
     if df.empty or "E6" not in set(df.experiment):
         return
-    boards = sorted(df[df.experiment == "E6"].board.unique())
-    fig, axes = plt.subplots(1, len(boards), figsize=(5.5 * len(boards), 3.8), squeeze=False)
-    for ax, n in zip(axes[0], boards):
-        d = df[(df.experiment == "E6") & (df.board == n)]
-        ax.scatter(d.params, d.mean_fill, color=BLUE, s=36, label="fill (each seed)", edgecolor="white", lw=1)
-        ax.scatter(d.params, d.win_rate, color=ORANGE, s=36, marker="s", label="win rate (each seed)",
-                   edgecolor="white", lw=1)
-        g = d.groupby("params")[["mean_fill", "win_rate"]].max().reset_index()
-        ax.plot(g.params, g.mean_fill, color=BLUE, lw=1.2, alpha=0.6)
-        ax.plot(g.params, g.win_rate, color=ORANGE, lw=1.2, alpha=0.6)
-        ax.set_xscale("log"); ax.set_ylim(-0.02, 1.02)
-        ax.set_xlabel("parameters (log scale)")
-        ax.set_title(f"Gradual or sudden? {n}×{n}, {int(d.n_inputs.iloc[0])} inputs")
-        ax.legend(loc="upper left", fontsize=9)
-    fig.tight_layout()
-    save(fig, F / "F10_jump"); made.append("F10_jump")
+    for n in sorted(df[df.experiment == "E6"].board.unique()):
+        d = df[(df.experiment == "E6") & (df.board == n)].copy()
+        order = d.groupby("arch").params.first().sort_values()
+        xs = {a: i for i, a in enumerate(order.index)}
+        d["x"] = d.arch.map(xs)
+        fig, axes = plt.subplots(1, 2, figsize=(11, 3.9), sharex=True)
+        for ax, col, title in [(axes[0], "mean_fill", "board filled"), (axes[1], "win_rate", "games won")]:
+            for _, r in d.iterrows():
+                c = BLUE if r.win_rate >= 0.85 else (MUTED if r.mean_fill < 0.6 else YELLOW)
+                ax.scatter(r.x, r[col], s=46, color=c, edgecolor="white", lw=1, zorder=3)
+            ax.plot(range(len(order)), d.groupby("x")[col].max().reindex(range(len(order))).values,
+                    color=BLUE, lw=1, alpha=0.5, zorder=2)
+            ax.set_ylim(-0.03, 1.05)
+            ax.set_title(title, loc="left", fontsize=10.5)
+            ax.set_xticks(range(len(order)), [f"{ARCH_LABEL[a]}\n{p}" for a, p in order.items()], fontsize=8)
+            ax.set_xlabel("model (hidden neurons) and parameter count")
+        from matplotlib.lines import Line2D
+        hs = [Line2D([], [], marker="o", ls="", color=c, label=l) for c, l in
+              [(BLUE, "wins 85%+ of games"), (YELLOW, "survives a long time, but wins far less"),
+               (MUTED, "trapped itself early")]]
+        axes[0].legend(handles=hs, fontsize=8, loc="lower right")
+        fig.suptitle(f"{n}×{n}, the ladder's {int(d.n_inputs.iloc[0])} inputs: one dot per seed "
+                     f"(line = best seed)", x=0.01, ha="left", fontweight="bold", fontsize=11.5)
+        fig.tight_layout(rect=(0, 0, 1, 0.97))
+        save(fig, F / f"F10_jump_n{n}"); made.append(f"F10_jump_n{n}")
 
 
 def fig_es_vs_ppo():

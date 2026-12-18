@@ -591,6 +591,12 @@ else:                                                            turn left
 <p><img alt="The 33-parameter model on 8×8" src="assets/fig/F2_gameplay_n8.gif" /></p>
 <p class="caption">The 33-parameter linear model (left), greedy (middle) and the Hamiltonian cycle (right) on the same 8×8 game, every 6th step shown.</p>
 <p>Turning it into rules teaches the same lesson as on 6×6, more sharply. A 6-rule tree agrees with it on 99% of moves and wins only 61% of games. A 32-rule tree (agreeing on more than 99.9% of moves) plays at 98.6% fill and wins 95.0%, against the network's 97.5%.</p>
+<h3 id="8-is-there-a-size-threshold">8. Is there a size threshold?</h3>
+<p>The map's columns jump from 2 to 4 to 8 neurons. To look for a sharp "now it can do it" point, I took the 6 inputs from the 6×6 ladder and trained every size from 1 to 24 hidden neurons, plus the linear model, three seeds each.</p>
+<p><img alt="Fine-grained model sizes on the 6 inputs" src="assets/fig/F10_jump_n6.svg" /></p>
+<p class="caption">One dot per seed. Grey: trapped itself early. Yellow: survives a long time but wins far less. Blue: wins at least 85% of games.</p>
+<p>There's no sharp threshold. One hidden neuron (13 parameters) never gets past 38% fill. The linear model (21 parameters) is the most <em>reliable</em> small model: all three seeds fill 92 to 93% and win about 60%, losing almost entirely to starvation. From 4 hidden neurons up, the best seed reaches about 90% wins (43 parameters: 89%; 63: 96%; 83: 99%), and more neurons don't raise that ceiling.</p>
+<p>What more neurons <em>do</em> buy is reliability. Every size up to 16 neurons has at least one seed stuck in the early self-trap or in the "survives but rarely finishes" mode; only at 24 neurons (243 parameters) do all three seeds win more than 90%. On this evidence, bigger networks aren't more <em>capable</em> at this task, they're easier to <em>train</em>.</p>
 <p>RESULTS_PENDING</p>
 <h2 id="what-id-be-careful-about">What I'd be careful about</h2>
 <ul>

@@ -250,3 +250,22 @@ vs 300 × 64), all 15 runs fill >= 99.1% and win 95.8–99.8% of test games:
 - 6-leaf tree agrees 99% -> wins 61% (selection games); 32-leaf tree agrees 99.98% -> eval fill 0.986, wins 0.950
   (network 0.975). GIFs now always draw the final position (bug: the last frame was skipped) and sample every 6th
   step on 8×8 so the win is visible.
+
+## 13:02–13:31 JUMP6 (6×6, the ladder's 6 inputs, hidden sizes 1..24 + linear, 3 seeds, 15 busy-min)
+| model | params | fill (3 seeds) | wins (3 seeds) |
+|---|---|---|---|
+| h1 | 13 | .29/.22/.38 | 0/0/0 |
+| linear | 21 | .93/.93/.92 | .62/.60/.59 (starves ~36%) |
+| h2 | 23 | .38/.29/.67 | 0/0/.10 |
+| h3 | 33 | .95/.29/.44 | .65/0/0 |
+| h4 | 43 | .44/.95/.99 | 0/.67/.89 |
+| h5 | 53 | .94/.94/.44 | .63/.62/0 |
+| h6 | 63 | .99/.93/.99 | .96/.60/.92 |
+| h8 | 83 | .44/.47/1.00 | 0/0/.99 |
+| h12 | 123 | .44/.93/.95 | 0/.60/.66 |
+| h16 | 163 | 1.00/.94/.95 | .98/.64/.67 |
+| h24 | 243 | .99/1.00/1.00 | .94/.97/.98 |
+- No sharp capability jump: best seed reaches ~90%+ wins from h4–h6 (43–63 params) on, and doesn't improve much after.
+- Reliability grows with size: only h24 has all 3 seeds >= 94% wins; every smaller size has a seed in the ~0.3–0.45
+  self-trap or the ~0.93-fill / 60%-win "safe loop, starves" mode. Bigger = easier to train, not more capable.
+- Two failure modes are distinct: self-trap (~0.4 fill, dies by collision) vs safe loop (~0.93 fill, starves).
