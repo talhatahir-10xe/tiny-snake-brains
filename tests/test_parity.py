@@ -29,14 +29,18 @@ def _greedy_safe(g, rng):
     return rng.choice(safe) if safe and rng.random() < 0.95 else rng.randrange(3)
 
 
+DEVICES = ["cpu"] + (["cuda"] if torch.cuda.is_available() else [])
+
+
+@pytest.mark.parametrize("device", DEVICES)  # cuda also exercises the torch.compile path
 @pytest.mark.parametrize("n", [4, 6, 8])
 @pytest.mark.parametrize("policy", ["random", "safe"])
-def test_env_and_feature_parity(n, policy):
+def test_env_and_feature_parity(n, policy, device):
     B = 24
     rng = random.Random(n * 7 + (policy == "safe"))
     seeds = [episode_seed(123 + n, i) for i in range(B)]
     games = [SnakeGame(n, s) for s in seeds]
-    env = BatchedSnake(n, seeds)
+    env = BatchedSnake(n, seeds, device=device)
     steps = 400 if n > 4 else 200
     for t in range(steps):
         # Compare state.
@@ -54,7 +58,7 @@ def test_env_and_feature_parity(n, policy):
         live = [b for b, g in enumerate(games) if not g.done]
         if not live:
             break
-        feats = compute_features(env)
+        feats = compute_features(env).cpu()
         for b in live[:8]:
             ref = torch.tensor(ref_features(games[b]), dtype=torch.float64)
             assert torch.allclose(feats[b].double(), ref, atol=1e-6), (t, b, (feats[b].double() - ref).abs().argmax())
@@ -63,7 +67,7 @@ def test_env_and_feature_parity(n, policy):
             acts = _biased_actions(rng, games, B)
         else:
             acts = [_greedy_safe(g, rng) if not g.done else 1 for g in games]
-        rew, done = env.step(torch.tensor(acts))
+        rew, done = env.step(torch.tensor(acts, device=device))
         for b, g in enumerate(games):
             if g.done:
                 assert float(rew[b]) == 0.0

@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import torch
 
+from .accel import Compiled
 from .rng import hash32_torch
 from .env_reference import DEATH_NONE, DEATH_WALL, DEATH_SELF, DEATH_STARVE, REWARD_EAT, REWARD_DIE, REWARD_WIN
 
@@ -83,14 +84,7 @@ class BatchedSnake:
 
     def _spawn_food(self, mask):
         """Place food on the k-th empty cell (row-major) for games in ``mask``."""
-        N = self.n
-        flat = self.grid.view(self.B, N * N)
-        empty = flat == 0
-        num_empty = (N * N - self.length).clamp(min=1)
-        k = hash32_torch(self.seed, self.food_counter) % num_empty
-        csum = empty.to(torch.int64).cumsum(1)
-        hit = empty & (csum == (k + 1)[:, None])
-        idx = hit.to(torch.int8).argmax(1)
+        idx = _spawn(self.grid, self.length, self.seed, self.food_counter, self.n)
         self.food = torch.where(mask, idx, self.food)
         self.food_counter = torch.where(mask, self.food_counter + 1, self.food_counter)
 
@@ -101,61 +95,18 @@ class BatchedSnake:
         Returns ``(reward [B] float, done [B] bool)``; finished games stay frozen
         and get reward 0.
         """
-        N, B = self.n, self.B
-        alive = ~self.done
-        actions = actions.to(torch.int64)
-        heading = torch.where(alive, (self.heading + actions + 3) % 4, self.heading)
-        nr = self.head_r + self.dr[heading]
-        nc = self.head_c + self.dc[heading]
-        wall = (nr < 0) | (nr >= N) | (nc < 0) | (nc >= N)
-        idx = nr.clamp(0, N - 1) * N + nc.clamp(0, N - 1)
-        flat = self.grid.view(B, N * N)
-        cell = flat.gather(1, idx[:, None])[:, 0]
-        eat = alive & ~wall & (idx == self.food)
-        self_hit = ~wall & (cell >= 2)
-        die = alive & (wall | self_hit)
-        move = alive & ~die
-        grow = move & eat
-        slide = move & ~eat
-
-        # Body update: decrement (sliding games only), then write the new head.
-        flat = flat - (slide[:, None] & (flat > 0)).to(flat.dtype)
-        length = self.length + grow.to(torch.int64)
-        cur = flat.gather(1, idx[:, None])[:, 0]
-        val = torch.where(move, length.to(flat.dtype), cur)
-        flat = flat.scatter(1, idx[:, None], val[:, None])
-        self.grid = flat.view(B, N, N)
-        self.length = length
-        self.heading = heading
-        self.head_r = torch.where(move, nr, self.head_r)
-        self.head_c = torch.where(move, nc, self.head_c)
-        self.steps = self.steps + alive.to(torch.int64)
-
-        ssf = torch.where(grow, torch.zeros_like(self.steps_since_food),
-                          self.steps_since_food + slide.to(torch.int64))
-        self.steps_since_food = ssf
-        starve = slide & (ssf >= 2 * N * N)
-        win = grow & (length == N * N)
-
-        # New food for eaters that didn't win; no food on a full board.
-        self._spawn_food(grow & ~win)
-        self.food = torch.where(win, torch.full_like(self.food, -1), self.food)
-
-        reward = (grow.float() * REWARD_EAT + win.float() * REWARD_WIN
-                  + (die | starve).float() * REWARD_DIE)
-        death = torch.where(wall & die, DEATH_WALL, DEATH_NONE)
-        death = torch.where(self_hit & die, DEATH_SELF, death)
-        death = torch.where(starve, DEATH_STARVE, death)
-        self.death = torch.where(alive, death, self.death)
-        self.won = self.won | win
-        self.done = self.done | die | starve | win
-        return reward, self.done.clone()
+        out = _step_c(self.device, self.grid, self.head_r, self.head_c, self.heading, self.length,
+                      self.food, self.food_counter, self.steps_since_food, self.steps, self.seed,
+                      self.done, self.won, self.death, actions.to(torch.int64), self.dr, self.dc, self.n)
+        (self.grid, self.head_r, self.head_c, self.heading, self.length, self.food, self.food_counter,
+         self.steps_since_food, self.steps, self.done, self.won, self.death, reward) = out
+        return reward, self.done
 
     # ------------------------------------------------------------------
     @property
     def tail_idx(self):
         N = self.n
-        return (self.grid.view(self.B, N * N) == 1).to(torch.int8).argmax(1)
+        return (self.grid.reshape(self.B, N * N) == 1).to(torch.uint8).argmax(1)
 
     def fill_fraction(self):
         return self.length.float() / (self.n * self.n)
@@ -168,3 +119,68 @@ class BatchedSnake:
     def load_state_dict(self, d):
         for k, v in d.items():
             setattr(self, k, v.to(self.device))
+
+
+def _spawn(grid, length, seed, food_counter, n):
+    """Index of the k-th empty cell (row-major), k = hash32(seed, food_counter) mod #empty."""
+    B = grid.shape[0]
+    flat = grid.reshape(B, n * n)
+    empty = flat == 0
+    num_empty = (n * n - length).clamp(min=1)
+    k = hash32_torch(seed, food_counter) % num_empty
+    csum = empty.to(torch.int64).cumsum(1)
+    hit = empty & (csum == (k + 1)[:, None])
+    return hit.to(torch.uint8).argmax(1)
+
+
+def _step_impl(grid, head_r, head_c, heading, length, food, food_counter, ssf, steps, seed,
+               done, won, death, actions, dr, dc, n: int):
+    B = grid.shape[0]
+    alive = ~done
+    heading = torch.where(alive, (heading + actions + 3) % 4, heading)
+    nr = head_r + dr[heading]
+    nc = head_c + dc[heading]
+    wall = (nr < 0) | (nr >= n) | (nc < 0) | (nc >= n)
+    idx = nr.clamp(0, n - 1) * n + nc.clamp(0, n - 1)
+    flat = grid.reshape(B, n * n)
+    cell = flat.gather(1, idx[:, None])[:, 0]
+    eat = alive & ~wall & (idx == food)
+    self_hit = ~wall & (cell >= 2)
+    die = alive & (wall | self_hit)
+    move = alive & ~die
+    grow = move & eat
+    slide = move & ~eat
+
+    # Body update: decrement (sliding games only), then write the new head.
+    flat = flat - (slide[:, None] & (flat > 0)).to(flat.dtype)
+    length = length + grow.to(torch.int64)
+    cur = flat.gather(1, idx[:, None])[:, 0]
+    val = torch.where(move, length.to(flat.dtype), cur)
+    flat = flat.scatter(1, idx[:, None], val[:, None])
+    grid = flat.reshape(B, n, n)
+    head_r = torch.where(move, nr, head_r)
+    head_c = torch.where(move, nc, head_c)
+    steps = steps + alive.to(torch.int64)
+    ssf = torch.where(grow, torch.zeros_like(ssf), ssf + slide.to(torch.int64))
+    starve = slide & (ssf >= 2 * n * n)
+    win = grow & (length == n * n)
+
+    # New food for eaters that didn't win; no food on a full board.
+    spawn = grow & ~win
+    new_food = _spawn(grid, length, seed, food_counter, n)
+    food = torch.where(spawn, new_food, food)
+    food_counter = food_counter + spawn.to(torch.int64)
+    food = torch.where(win, torch.full_like(food, -1), food)
+
+    reward = (grow.float() * REWARD_EAT + win.float() * REWARD_WIN
+              + (die | starve).float() * REWARD_DIE)
+    dcode = torch.where(wall & die, DEATH_WALL, DEATH_NONE)
+    dcode = torch.where(self_hit & die, DEATH_SELF, dcode)
+    dcode = torch.where(starve, DEATH_STARVE, dcode)
+    death = torch.where(alive, dcode, death)
+    won = won | win
+    done = done | die | starve | win
+    return grid, head_r, head_c, heading, length, food, food_counter, ssf, steps, done, won, death, reward
+
+
+_step_c = Compiled(_step_impl)
