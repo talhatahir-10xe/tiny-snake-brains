@@ -31,3 +31,4 @@
 2026-12-18 07:40:10 step EXHAUST6: start
 2026-12-18 07:40:52 step EXHAUST6: finished in 0.7 min
 2026-12-18 07:40:52 step MAP6: start
+2026-12-18 07:59:24 step MAP6: stopped by request after 18.5 min; progress saved. Resume with: python3 scripts/run_queue.py

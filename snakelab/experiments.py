@@ -224,7 +224,7 @@ def MAP(n):
                 for a in LADDER for s in seeds]
         log(f"E4 N={n} {gname} job: sets {list(gsets)}")
         # population 64 (enough for models this small) keeps the flood-fill job affordable
-        cfg = es_cfg(n, pop=64, max_gens=300, max_busy_minutes={"cheap": 10, "search": 18}[gname] * (1 if n <= 6 else 1.6))
+        cfg = es_cfg(n, pop=64, max_gens=300, max_busy_minutes={"cheap": 10, "search": 24}[gname] * (1 if n <= 6 else 1.6))
         run_es_job(f"map_n{n}_{gname}", n, runs, cfg, experiment_of=lambda s: "E4", log=log)
 
 
