@@ -7,3 +7,5 @@ checkpoints/*
 .venv/
 node_modules/
 results/logs/
+results/thermal_log.csv
+results/thermal_summary.json

@@ -622,7 +622,7 @@ def fig_human():
 
 if __name__ == "__main__":
     setup()
-    for f in [fig_throughput, fig_thermal, fig_baselines, fig_curves, fig_importance, fig_remove_retrain, fig_gated,
+    for f in [fig_throughput, fig_baselines, fig_curves, fig_importance, fig_remove_retrain, fig_gated,
               fig_ladder, fig_exhaustive, fig_heatmap, fig_long, frontier_table, fig_jump, fig_es_vs_ppo, fig_distill, fig_human]:
         try:
             f()
