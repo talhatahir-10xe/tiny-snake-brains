@@ -324,15 +324,23 @@ class Guard:
             return
         if now - self._pace_temp_t > 0.5:
             self._pace_temp = self.sensors.gpu()[0]
+            try:
+                self._pace_cpu = self.sensors._cpu_raw()
+            except Exception:
+                self._pace_cpu = None
             self._pace_temp_t = now
-        t = self._pace_temp
-        if t is None:
+        t, tc = self._pace_temp, getattr(self, "_pace_cpu", None)
+        if t is None and tc is None:
             self._pace_t = now
             return
         f = 1.0
-        for thr, frac in self.cfg.get("pacing", {}).get("gpu_busy_fraction", []):
-            if t >= thr:
-                f = frac
+        pc = self.cfg.get("pacing", {})
+        for temp, table in ((t, pc.get("gpu_busy_fraction", [])), (tc, pc.get("cpu_busy_fraction", []))):
+            if temp is None:
+                continue
+            for thr, frac in table:  # the hotter of the two sets the duty cycle
+                if temp >= thr:
+                    f = min(f, frac)
         if f < 1:
             busy = now - self._pace_t
             nap = min(busy * (1 - f) / f, 1.0)

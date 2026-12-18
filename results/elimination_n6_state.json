@@ -1,7 +1,7 @@
 {
  "current": [
-  "core_n6",
-  "ALL_mlp_h32_s2"
+  "ladder_n6_k16",
+  "k16_mlp_h32_s1"
  ],
  "steps": [
   {
@@ -69,6 +69,111 @@
    "win": 0.9270000457763672,
    "score": 1.914833426475525,
    "removed": []
+  },
+  {
+   "size": 24,
+   "features": [
+    "danger_F",
+    "danger_L",
+    "danger_R",
+    "wall_dist_L",
+    "body_dist_F",
+    "food_is_F",
+    "food_is_R",
+    "space_F",
+    "space_L",
+    "space_R",
+    "tail_side",
+    "tail_dist",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger",
+    "view_r-2_c+0",
+    "view_r-2_c+2",
+    "view_r-1_c-1",
+    "view_r-1_c+0",
+    "view_r-1_c+1",
+    "view_r-1_c+2",
+    "view_r+0_c-2",
+    "view_r+0_c-1"
+   ],
+   "job": "ladder_n6_k24",
+   "best": "k24_mlp_h32_s0",
+   "fill": 0.9967222809791565,
+   "win": 0.9880000352859497,
+   "score": 1.9847223162651062,
+   "removed": [
+    "tail_fwd",
+    "body_dist_R",
+    "view_r+1_c+1",
+    "view_r+0_c+2",
+    "wall_dist_R",
+    "decoy_episode",
+    "view_r-1_c-2",
+    "view_r+1_c+0",
+    "view_r+1_c+2",
+    "food_side",
+    "view_r+2_c-1",
+    "food_is_L",
+    "length_frac",
+    "view_r-2_c-1",
+    "head_col",
+    "view_r+1_c-2",
+    "view_r+1_c-1",
+    "view_r+2_c+0",
+    "view_r-2_c+1",
+    "view_r-2_c-2",
+    "decoy_noise",
+    "view_r+0_c+1",
+    "head_row",
+    "view_r+2_c-2",
+    "wall_dist_F",
+    "food_fwd",
+    "view_r+2_c+2",
+    "decoy_gauss",
+    "food_dist",
+    "body_dist_L",
+    "view_r+2_c+1"
+   ],
+   "mean_score_seeds": 1.9844306707382202
+  },
+  {
+   "size": 16,
+   "features": [
+    "danger_F",
+    "danger_R",
+    "food_is_F",
+    "food_is_R",
+    "space_F",
+    "space_L",
+    "space_R",
+    "tail_dist",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger",
+    "view_r-1_c+0",
+    "view_r-1_c+1",
+    "view_r-1_c+2",
+    "view_r+0_c-1"
+   ],
+   "job": "ladder_n6_k16",
+   "best": "k16_mlp_h32_s1",
+   "fill": 0.9962778091430664,
+   "win": 0.9790000319480896,
+   "score": 1.975277841091156,
+   "removed": [
+    "view_r+0_c-2",
+    "view_r-2_c+0",
+    "view_r-2_c+2",
+    "danger_L",
+    "tail_side",
+    "view_r-1_c-1",
+    "body_dist_F",
+    "wall_dist_L"
+   ],
+   "mean_score_seeds": 1.9670833945274353
   }
  ]
 }

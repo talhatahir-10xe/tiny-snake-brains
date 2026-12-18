@@ -28,7 +28,7 @@ def pick(df, n):
     for col, thr, desc in LEVELS:
         ok = d[d[col] >= thr]
         if len(ok):
-            r = ok.sort_values(["params", "n_inputs"]).iloc[0]
+            r = ok.assign(s=-(ok.mean_fill + ok.win_rate)).sort_values(["params", "n_inputs", "s"]).iloc[0]
             picks.append((r, f"Smallest that {desc} on {n}×{n}", "smallest"))
             break
     classic = d[d.run.str.startswith("CLASSIC_")]

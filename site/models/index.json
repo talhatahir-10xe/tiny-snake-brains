@@ -1,0 +1,38 @@
+[
+ {
+  "file": "n6_smallest_ALL_linear_s1.json",
+  "name": "n6_smallest_ALL_linear_s1",
+  "label": "Smallest that wins 90%+ of games on 6\u00d76 \u00b7 168 params \u00b7 55 inputs",
+  "board_sizes": [
+   6
+  ],
+  "param_count": 168,
+  "weight_bytes": 672,
+  "n_inputs": 55,
+  "metrics": {
+   "win_rate": 0.9490000605583192,
+   "mean_fill": 0.9853611588478088,
+   "steps_per_food": 13.63813018798828,
+   "median_length": 36.0
+  },
+  "kind": "smallest"
+ },
+ {
+  "file": "n6_reference_ALL_mlp_h64_s0.json",
+  "name": "n6_reference_ALL_mlp_h64_s0",
+  "label": "Big reference (all 55 inputs) on 6\u00d76 \u00b7 3779 params \u00b7 55 inputs",
+  "board_sizes": [
+   6
+  ],
+  "param_count": 3779,
+  "weight_bytes": 15116,
+  "n_inputs": 55,
+  "metrics": {
+   "win_rate": 0.9730000495910645,
+   "mean_fill": 0.9941389560699464,
+   "steps_per_food": 15.62365436553955,
+   "median_length": 36.0
+  },
+  "kind": "reference"
+ }
+]

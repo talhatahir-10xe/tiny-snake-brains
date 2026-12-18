@@ -21,6 +21,8 @@ let you, ai, queuedDir = null, running = false, paused = false, finished = false
 let tYou = 0, tAi = 0, lastT = 0;
 let lastProbs = [1 / 3, 1 / 3, 1 / 3], lastX = [], lastAction = 1;
 let studyIndex = 0;
+let watch = false;          // AI plays alone (button or ?watch=1)
+const params = new URLSearchParams(location.search);
 
 // ---------------------------------------------------------------------------
 async function loadModels() {
@@ -39,8 +41,13 @@ async function loadModels() {
     sel.appendChild(o);
   });
   const saved = store.get("tsb.model", 0);
-  sel.value = saved < models.length ? saved : 0;
+  const byName = models.findIndex((m) => m.name === params.get("model"));
+  sel.value = byName >= 0 ? byName : saved < models.length ? saved : 0;
+  if (params.get("n") && models[+sel.value].board_sizes.includes(+params.get("n"))) n = +params.get("n");
+  if (params.get("seed")) seed = +params.get("seed") >>> 0;
   await selectModel();
+  if (params.get("aispeed")) { $("aispeed").value = params.get("aispeed"); $("aispeed").dispatchEvent(new Event("input")); }
+  if (params.get("watch")) watchAI();
 }
 
 async function selectModel() {
@@ -84,7 +91,8 @@ function newGame(keepSeed = false) {
   you = new Game(n, seed);
   ai = new Game(n, seed);
   $("seed").textContent = seed;
-  queuedDir = null; running = false; paused = false; finished = false;
+  queuedDir = null; running = false; paused = false; finished = false; watch = false;
+  $("you").closest(".card").classList.remove("idle");
   tYou = tAi = 0;
   $("summary").hidden = true;
   setStatus("Press an arrow key, WASD, or swipe on your board to start. Space pauses.");
@@ -123,7 +131,7 @@ function tick(now) {
   if (running && !paused && !finished) {
     const hMs = +$("hspeed").value;
     const aMs = AI_SPEEDS[+$("aispeed").value] ?? hMs;
-    if (!you.done) {
+    if (!you.done && !watch) {
       tYou += dt;
       while (tYou >= hMs && !you.done) {
         tYou -= hMs;
@@ -141,7 +149,7 @@ function tick(now) {
         thinkAI();
       }
     }
-    if (you.done && ai.done) finish();
+    if ((you.done || watch) && ai.done) finish();
     drawAll();
   }
   requestAnimationFrame(tick);
@@ -154,6 +162,7 @@ function finish() {
   const yf = you.length / cells, af = ai.length / cells;
   let verdict = yf > af ? "You filled more of the board. Nice!" : yf < af ? "The tiny AI filled more of the board." : "A tie!";
   if (you.won) verdict = "You filled the whole board!";
+  if (watch) verdict = ai.won ? "The AI filled the whole board." : `The AI filled ${(100 * af).toFixed(0)}% of the board.`;
   const why = (g) => g.won ? "won" : ["", "hit a wall", "hit itself", "starved"][g.death];
   $("summary-body").innerHTML = `<p>${verdict}</p><table>
     <tr><th></th><th>You</th><th>AI</th></tr>
@@ -163,7 +172,7 @@ function finish() {
     <tr><td>Ended because</td><td>${why(you)}</td><td>${why(ai)}</td></tr></table>`;
   $("summary").hidden = false;
   $("again").focus();
-  if ($("study").checked) recordStudy();
+  if ($("study").checked && !watch) recordStudy();
 }
 
 function recordStudy() {
@@ -270,6 +279,14 @@ function start() {
   if (!running) { running = true; lastT = performance.now(); setStatus("Go! Eat the orange food. Don't hit the walls or yourself."); }
 }
 
+function watchAI() {
+  newGame(true);
+  watch = true;
+  $("you").closest(".card").classList.add("idle");
+  running = true; lastT = performance.now();
+  setStatus("Watching the AI play alone. Press New game to play yourself.");
+}
+
 function onDir(d) {
   queuedDir = d;
   start();
@@ -303,6 +320,7 @@ $("you").addEventListener("touchend", (e) => {
 $("model").addEventListener("change", selectModel);
 $("board").addEventListener("change", () => { n = +$("board").value; studyIndex = 0; newGame(true); });
 $("newgame").addEventListener("click", () => newGame(false));
+$("watch").addEventListener("click", watchAI);
 $("again").addEventListener("click", () => newGame($("study").checked));
 $("aispeed").addEventListener("input", () => { $("aispeed-label").textContent = AI_SPEED_LABELS[+$("aispeed").value]; });
 $("study").addEventListener("change", () => { studyIndex = 0; $("study-progress").textContent = ""; newGame(true); });

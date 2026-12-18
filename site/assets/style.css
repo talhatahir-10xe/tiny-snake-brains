@@ -100,3 +100,6 @@ canvas { width: 100%; height: auto; aspect-ratio: 1; display: block; border-radi
   nav a { margin: 0 16px 0 0; }
   .slider input { width: 130px; }
 }
+
+/* watch mode: the human board sits out */
+.card.idle { opacity: 0.4; transition: opacity 0.3s; }

@@ -1,0 +1,94 @@
+{
+ "job_id": "ladder_n6_k16",
+ "board": 6,
+ "gens": 20,
+ "busy_s": 46.63680148124695,
+ "wall_s": 112.21335959434509,
+ "cfg": {
+  "pop": 128,
+  "episodes": 4,
+  "sigma": 0.1,
+  "lr": 0.03,
+  "weight_decay": 0.005,
+  "max_gens": 150,
+  "max_busy_minutes": 3,
+  "max_steps_factor": 6.0,
+  "val_every": 10,
+  "val_games": 256,
+  "eval_games": 1000,
+  "early_stop_score": 1.97,
+  "job_seed": 0
+ },
+ "runs": {
+  "k16_mlp_h32_s0": {
+   "experiment": "E3",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.9670000672340393,
+    "mean_fill": 0.9918888807296753,
+    "median_length": 36.0,
+    "mean_length": 35.70800018310547,
+    "mean_steps": 634.1780395507812,
+    "steps_per_food": 19.389080047607422,
+    "death_wall": 0.01100000087171793,
+    "death_self": 0.009000000543892384,
+    "death_starve": 0.013000000268220901
+   },
+   "params": 643,
+   "features": [
+    "danger_F",
+    "danger_R",
+    "food_is_F",
+    "food_is_R",
+    "space_F",
+    "space_L",
+    "space_R",
+    "tail_dist",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger",
+    "view_r-1_c+0",
+    "view_r-1_c+1",
+    "view_r-1_c+2",
+    "view_r+0_c-1"
+   ],
+   "arch": "mlp_h32"
+  },
+  "k16_mlp_h32_s1": {
+   "experiment": "E3",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.9790000319480896,
+    "mean_fill": 0.9962778091430664,
+    "median_length": 36.0,
+    "mean_length": 35.86600112915039,
+    "mean_steps": 611.4230346679688,
+    "steps_per_food": 18.603511810302734,
+    "death_wall": 0.012000000104308128,
+    "death_self": 0.0020000000949949026,
+    "death_starve": 0.007000000216066837
+   },
+   "params": 643,
+   "features": [
+    "danger_F",
+    "danger_R",
+    "food_is_F",
+    "food_is_R",
+    "space_F",
+    "space_L",
+    "space_R",
+    "tail_dist",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger",
+    "view_r-1_c+0",
+    "view_r-1_c+1",
+    "view_r-1_c+2",
+    "view_r+0_c-1"
+   ],
+   "arch": "mlp_h32"
+  }
+ }
+}
