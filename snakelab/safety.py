@@ -310,6 +310,7 @@ class Guard:
             save_fn()
             self._last_ckpt = time.time()
         self._iter_start = time.time()
+        self.paced_s = 0.0
 
     def pace(self, reset=False):
         """Fine-grained duty cycling *inside* an iteration (called every few env steps).

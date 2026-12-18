@@ -21,7 +21,9 @@ throttle:
 pacing:
   # in-iteration GPU duty cycle by current GPU temperature: [at or above C, busy fraction]
   # (the GPU heats ~3 C per second at full load, so this reacts every 0.5 s)
-  gpu_busy_fraction: [[62, 0.8], [66, 0.6], [69, 0.45], [72, 0.3], [75, 0.2]]
+  # (loosened 08:00 from [[62,.8],[66,.6],[69,.45],[72,.3],[75,.2]]: that held the GPU at 60-69 C but at
+  #  half speed; this aims for ~71-73 C, still under the 75 C pause limit)
+  gpu_busy_fraction: [[65, 0.85], [68, 0.7], [71, 0.5], [73, 0.33], [75, 0.2]]
   # same for the CPU (raw package temperature): small jobs are Python-bound and heat the CPU instead
   cpu_busy_fraction: [[78, 0.7], [83, 0.5], [88, 0.35], [92, 0.25]]
 checkpoint:

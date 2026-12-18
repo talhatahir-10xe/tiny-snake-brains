@@ -220,7 +220,8 @@ class ESJob:
                 if bool((self.best_score >= cfg.early_stop_score).all()):
                     self.log(f"  early stop: every run reached validation score {cfg.early_stop_score}")
                     break
-            self.busy += time.time() - t0
+            # count compute only: the thermal pacer's naps inside the generation are not work
+            self.busy += max(0.0, time.time() - t0 - guard.paced_s)
             guard.after_iteration()
         if self.gen % cfg.val_every != 0:
             self.validate()
