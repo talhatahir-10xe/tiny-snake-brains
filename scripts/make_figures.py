@@ -165,8 +165,8 @@ def fig_curves():
 
 
 def fig_importance():
-    for n in [6, 8, 10]:
-        p = R / f"importance_scramble_n{n}.csv"
+    for n, tag in [(6, ""), (8, ""), (10, ""), (6, "_nosearch"), (8, "_nosearch")]:
+        p = R / f"importance_scramble{tag}_n{n}.csv"
         if not p.exists():
             continue
         df = pd.read_csv(p)
@@ -184,7 +184,8 @@ def fig_importance():
         ax.set_yticklabels([PLAIN.get(nm, nm) for nm in top.name], fontsize=9)
         ax.axvline(0, color=MUTED, lw=0.8)
         ax.set_xlabel("drop in score (fill + win rate) when scrambled")
-        ax.set_title(f"Top 20 single inputs, {n}×{n} (decoys in orange)")
+        ax.set_title(f"Top 20 single inputs, {n}×{n}" + (" — models without flood fills" if tag else "")
+                     + " (decoys in orange)", loc="left", fontsize=10.5)
         grp = df[df.kind == "group"].groupby("name").drop_score.agg(["mean", "std", "count"]).reset_index()
         single = df[(df.kind == "feature") & df.name.isin([g for g in GROUPS if len(GROUPS[g]) == 1])]
         grp["ci"] = 1.96 * grp["std"].fillna(0) / np.sqrt(grp["count"])
@@ -197,7 +198,7 @@ def fig_importance():
         ax.set_title("Whole groups scrambled together")
         ax.set_xlabel("drop in score")
         fig.tight_layout()
-        save(fig, F / f"F6_importance_n{n}"); made.append(f"F6_importance_n{n}")
+        save(fig, F / f"F6_importance{tag}_n{n}"); made.append(f"F6_importance{tag}_n{n}")
 
 
 def fig_remove_retrain():
