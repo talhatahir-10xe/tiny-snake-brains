@@ -38,7 +38,7 @@ ACTIONS = ["left", "straight", "right"]
 
 def pick_winner(n):
     fr = pd.read_csv(RESULTS / "frontier.csv")
-    fr = fr[(fr.board == n) & fr.params.notna()]
+    fr = fr[(fr.board == n) & fr.params.notna() & (fr.inputs_allowed == "any")]
     if fr.empty:
         return None, None
     order = ["win>=90%", "fill>=90%", "win>=50%", "fill>=75%", "fill>=50%"]

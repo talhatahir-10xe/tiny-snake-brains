@@ -315,20 +315,21 @@ def frontier_table():
         return
     d = df[(df.method == "es") & df.experiment.isin(["E1", "E4", "E3", "E6"])]
     rows = []
-    for n in sorted(d.board.unique()):
-        x = d[d.board == n]
+    for (n, restrict), x in [((n, r), d[(d.board == n) & ((d.max_tier <= 1) if r == "no_search" else True)])
+                             for n in sorted(d.board.unique()) for r in ("any", "no_search")]:
         for col, thr, name in [("mean_fill", 0.5, "fill>=50%"), ("mean_fill", 0.75, "fill>=75%"),
                                ("mean_fill", 0.9, "fill>=90%"), ("win_rate", 0.5, "win>=50%"),
                                ("win_rate", 0.9, "win>=90%")]:
             ok = x[x[col] >= thr].sort_values(["params", "n_inputs"])
             if len(ok):
                 r = ok.iloc[0]
-                rows.append({"board": n, "level": name, "params": int(r.params), "bytes": int(r.weight_bytes),
+                rows.append({"board": n, "inputs_allowed": restrict, "level": name, "params": int(r.params),
+                             "bytes": int(r.weight_bytes),
                              "n_inputs": int(r.n_inputs), "arch": r.arch, "run": r.run, "job_id": r.job_id,
                              "fill": r.mean_fill, "win": r.win_rate, "steps_per_food": r.steps_per_food,
                              "max_tier": int(r.max_tier), "features": r.features})
             else:
-                rows.append({"board": n, "level": name, "params": None})
+                rows.append({"board": n, "inputs_allowed": restrict, "level": name, "params": None})
     pd.DataFrame(rows).to_csv(R / "frontier.csv", index=False)
 
 
