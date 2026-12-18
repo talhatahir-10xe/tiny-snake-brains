@@ -70,5 +70,41 @@
    "median_length": 36.0
   },
   "kind": "reference"
+ },
+ {
+  "file": "n8_smallest_ladder10from6_linear_s1.json",
+  "name": "n8_smallest_ladder10from6_linear_s1",
+  "label": "Smallest that wins 90%+ of games on 8\u00d78 \u00b7 33 params \u00b7 10 inputs",
+  "board_sizes": [
+   8
+  ],
+  "param_count": 33,
+  "weight_bytes": 132,
+  "n_inputs": 10,
+  "metrics": {
+   "win_rate": 0.975000023841858,
+   "mean_fill": 0.994687557220459,
+   "steps_per_food": 26.574827194213867,
+   "median_length": 64.0
+  },
+  "kind": "smallest"
+ },
+ {
+  "file": "n8_reference_ALL_mlp_h64_s0.json",
+  "name": "n8_reference_ALL_mlp_h64_s0",
+  "label": "Big reference (all 55 inputs) on 8\u00d78 \u00b7 3779 params \u00b7 55 inputs",
+  "board_sizes": [
+   8
+  ],
+  "param_count": 3779,
+  "weight_bytes": 15116,
+  "n_inputs": 55,
+  "metrics": {
+   "win_rate": 0.8880000710487366,
+   "mean_fill": 0.982187569141388,
+   "steps_per_food": 17.772151947021484,
+   "median_length": 64.0
+  },
+  "kind": "reference"
  }
 ]

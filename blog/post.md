@@ -23,7 +23,7 @@ Snake is a good test because it's simple to describe but not simple to master. E
 
 ## The question, made precise
 
-- **The game.** Snake on an N×N board (I used 6×6, 8×8 and 10×10). The snake starts with length 3. Each step it can turn left, go straight or turn right. Eating grows it by one. It dies if it hits a wall or itself, or if it goes 2·N² steps without eating (so it can't circle forever). It *wins* if it fills the board.
+- **The game.** Snake on an N×N board (models trained on 6×6 and 8×8; the hand-written baselines also on 10×10 and 12×12). The snake starts with length 3. Each step it can turn left, go straight or turn right. Eating grows it by one. It dies if it hits a wall or itself, or if it goes 2·N² steps without eating (so it can't circle forever). It *wins* if it fills the board.
 - **The brain.** A tiny neural network: a few numbers go in, three scores come out (left, straight, right), and the snake takes the highest. A *parameter* is one learned number inside the network. I report size as parameter count, and as bytes (4 bytes per parameter, plain 32-bit floats, no compression tricks).
 - **The inputs.** The network never sees the board. It only sees a menu of up to 55 hand-made numbers (I call them *features* or *inputs*), like "is there danger ahead?" or "is the food to my left?".
 - **Scoring.** Every model plays the same 1,000 evaluation games per board size, with seeds never used in training. I report *fill* (how much of the board the snake covered when the game ended), *win rate* (games where it filled the board), and *steps per food* (how quickly it eats).
