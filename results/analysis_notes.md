@@ -141,3 +141,16 @@ seed: 0.994 / 0.928.
   ladder6 h4/h16). The 0.4 trap (die by self-collision mid-game) is a common attractor. Report best and both seeds.
 - The linear 21-param model on 6 inputs fails by **starving** (36–40%), not crashing: without a hidden layer it can
   loop safely but not break the loop for food. One hidden layer of 8 fixes it (starve 1.5%).
+
+## 08:57–09:08 EXHAUST6_ALL (every 2- and 3-subset of the 9 binary non-view inputs × every lookup table)
+
+- 36 pairs × 81 tables (42 s) and **84 triples × 6,561 tables = 551,124 players** (590 s), 32 selection games each,
+  global top 20 re-scored on the 1,000 eval games.
+- **The ladder's greedy picks were globally optimal.** Best triple anywhere: food ahead + tail reachable ahead/right,
+  0.873 / 0.527 (= ladder k=3 = the trained network). Its mirror (tail reachable left) is 2nd: 0.868 / 0.513. Best pair:
+  food ahead + tail reachable right, 0.348 (= ladder k=2's optimum).
+- Best triple **without** any tail-reachability input: danger ahead/left + food ahead, ~0.49 fill (selection games).
+  One flood-fill question raises what 3 yes/no inputs can do from ~50% to 87% fill.
+- E8_6 (first run) picked `ladder10_mlp_h2_s1`: **31 params (124 bytes), 10 inputs, win 0.98**. An 8-leaf tree agreed
+  with it on 99.1% of moves but played at 0.781 fill / 0.496 wins. The 0.9% of disagreements are the decisive moves.
+  E8 now grows the tree until it plays within 0.03 of the network (rerun queued as E8_6_b).

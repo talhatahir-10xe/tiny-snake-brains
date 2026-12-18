@@ -213,6 +213,8 @@ With three yes/no inputs there are only 2³ = 8 possible situations, and the net
 - **For 2 and 1 inputs, ES failed.** The best 2-input player fills 34.8% and ES got 9.8%; with 1 input, 22.0% vs 9.8%. With so few yes/no inputs, nudging the weights almost never changes any of the 4 or 8 decisions. Every jittered copy plays identically, so ES has nothing to follow. This isn't a lack of information. It's a flat landscape.
 - **No single kind of input works alone.** The best possible player using only the three danger inputs fills 11.7%: it survives but never finds food, so it starves. Only food direction: 29.2% (it eats, then traps itself). Only tail reachability: 11.7%. Combining *food* and *tail* is what works.
 
+Was that just the ladder's lucky choice of inputs? To check, I ran the same brute force over **every** pair and **every** triple of the nine yes/no inputs (danger, food direction and tail reachability, each for ahead/left/right). That's 84 triples × 6,561 tables = 551,124 different players, about ten minutes of GPU time. The best triple anywhere is exactly the one the ladder kept, and its mirror image (tail reachable *left* instead of right) comes second. The best pair is the ladder's pair too. Without any tail-reachability input, the best three yes/no inputs reach only about 50% fill: one flood-fill question raises the ceiling from 50% to 87%.
+
 The best 3-input player, written out in full:
 
 ```text
