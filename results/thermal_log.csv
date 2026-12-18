@@ -909,3 +909,4 @@ timestamp,gpu_c,cpu_c,gpu_util,state,context
 2026-12-18 07:30:48,55.0,83.5,2.0,paused_hot,ladder_n6_k4
 2026-12-18 07:30:53,54.0,70.0,2.0,paused_hot,ladder_n6_k4
 2026-12-18 07:30:58,52.0,54.5,6.0,paused_hot,ladder_n6_k4
+2026-12-18 07:31:03,54.0,54.5,16.0,ok,ladder_n6_k4
