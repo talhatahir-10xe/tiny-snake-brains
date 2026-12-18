@@ -1,0 +1,1151 @@
+{
+ "danger only": {
+  "inputs": [
+   "danger_F",
+   "danger_L",
+   "danger_R"
+  ],
+  "top": [
+   {
+    "inputs": [
+     "danger_F",
+     "danger_L",
+     "danger_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 82,
+    "table": [
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0
+    ],
+    "train_fill": 0.1206597238779068,
+    "train_win": 0.0,
+    "eval_fill": 0.11700001358985901,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "danger_F",
+     "danger_L",
+     "danger_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 91,
+    "table": [
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     0,
+     0
+    ],
+    "train_fill": 0.1206597238779068,
+    "train_win": 0.0,
+    "eval_fill": 0.11700001358985901,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "danger_F",
+     "danger_L",
+     "danger_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 100,
+    "table": [
+     1,
+     0,
+     2,
+     0,
+     1,
+     0,
+     0,
+     0
+    ],
+    "train_fill": 0.1206597238779068,
+    "train_win": 0.0,
+    "eval_fill": 0.11700001358985901,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "danger_F",
+     "danger_L",
+     "danger_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 109,
+    "table": [
+     1,
+     0,
+     0,
+     1,
+     1,
+     0,
+     0,
+     0
+    ],
+    "train_fill": 0.1206597238779068,
+    "train_win": 0.0,
+    "eval_fill": 0.11700001358985901,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "danger_F",
+     "danger_L",
+     "danger_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 118,
+    "table": [
+     1,
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0
+    ],
+    "train_fill": 0.1206597238779068,
+    "train_win": 0.0,
+    "eval_fill": 0.11700001358985901,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "danger_F",
+     "danger_L",
+     "danger_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 127,
+    "table": [
+     1,
+     0,
+     2,
+     1,
+     1,
+     0,
+     0,
+     0
+    ],
+    "train_fill": 0.1206597238779068,
+    "train_win": 0.0,
+    "eval_fill": 0.11700001358985901,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "danger_F",
+     "danger_L",
+     "danger_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 136,
+    "table": [
+     1,
+     0,
+     0,
+     2,
+     1,
+     0,
+     0,
+     0
+    ],
+    "train_fill": 0.1206597238779068,
+    "train_win": 0.0,
+    "eval_fill": 0.11700001358985901,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "danger_F",
+     "danger_L",
+     "danger_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 145,
+    "table": [
+     1,
+     0,
+     1,
+     2,
+     1,
+     0,
+     0,
+     0
+    ],
+    "train_fill": 0.1206597238779068,
+    "train_win": 0.0,
+    "eval_fill": 0.11700001358985901,
+    "eval_win": 0.0
+   }
+  ],
+  "rules": [
+   "if danger ahead=0 and danger on the left=0 and danger on the right=0: go straight",
+   "if danger ahead=1 and danger on the left=0 and danger on the right=0: turn left",
+   "if danger ahead=0 and danger on the left=1 and danger on the right=0: turn left",
+   "if danger ahead=1 and danger on the left=1 and danger on the right=0: turn left",
+   "if danger ahead=0 and danger on the left=0 and danger on the right=1: go straight",
+   "if danger ahead=1 and danger on the left=0 and danger on the right=1: turn left",
+   "if danger ahead=0 and danger on the left=1 and danger on the right=1: turn left",
+   "if danger ahead=1 and danger on the left=1 and danger on the right=1: turn left"
+  ]
+ },
+ "food only": {
+  "inputs": [
+   "food_is_F",
+   "food_is_L",
+   "food_is_R"
+  ],
+  "top": [
+   {
+    "inputs": [
+     "food_is_F",
+     "food_is_L",
+     "food_is_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 410,
+    "table": [
+     2,
+     1,
+     0,
+     0,
+     2,
+     1,
+     0,
+     0
+    ],
+    "train_fill": 0.2925347089767456,
+    "train_win": 0.0,
+    "eval_fill": 0.29197224974632263,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "food_is_F",
+     "food_is_L",
+     "food_is_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 1139,
+    "table": [
+     2,
+     1,
+     0,
+     0,
+     2,
+     1,
+     1,
+     0
+    ],
+    "train_fill": 0.2925347089767456,
+    "train_win": 0.0,
+    "eval_fill": 0.29197224974632263,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "food_is_F",
+     "food_is_L",
+     "food_is_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 1868,
+    "table": [
+     2,
+     1,
+     0,
+     0,
+     2,
+     1,
+     2,
+     0
+    ],
+    "train_fill": 0.2925347089767456,
+    "train_win": 0.0,
+    "eval_fill": 0.29197224974632263,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "food_is_F",
+     "food_is_L",
+     "food_is_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 2597,
+    "table": [
+     2,
+     1,
+     0,
+     0,
+     2,
+     1,
+     0,
+     1
+    ],
+    "train_fill": 0.2925347089767456,
+    "train_win": 0.0,
+    "eval_fill": 0.29197224974632263,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "food_is_F",
+     "food_is_L",
+     "food_is_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 3326,
+    "table": [
+     2,
+     1,
+     0,
+     0,
+     2,
+     1,
+     1,
+     1
+    ],
+    "train_fill": 0.2925347089767456,
+    "train_win": 0.0,
+    "eval_fill": 0.29197224974632263,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "food_is_F",
+     "food_is_L",
+     "food_is_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 4055,
+    "table": [
+     2,
+     1,
+     0,
+     0,
+     2,
+     1,
+     2,
+     1
+    ],
+    "train_fill": 0.2925347089767456,
+    "train_win": 0.0,
+    "eval_fill": 0.29197224974632263,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "food_is_F",
+     "food_is_L",
+     "food_is_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 4784,
+    "table": [
+     2,
+     1,
+     0,
+     0,
+     2,
+     1,
+     0,
+     2
+    ],
+    "train_fill": 0.2925347089767456,
+    "train_win": 0.0,
+    "eval_fill": 0.29197224974632263,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "food_is_F",
+     "food_is_L",
+     "food_is_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 5513,
+    "table": [
+     2,
+     1,
+     0,
+     0,
+     2,
+     1,
+     1,
+     2
+    ],
+    "train_fill": 0.2925347089767456,
+    "train_win": 0.0,
+    "eval_fill": 0.29197224974632263,
+    "eval_win": 0.0
+   }
+  ],
+  "rules": [
+   "if food is ahead=0 and food is left=0 and food is right=0: turn right",
+   "if food is ahead=1 and food is left=0 and food is right=0: go straight",
+   "if food is ahead=0 and food is left=1 and food is right=0: turn left",
+   "if food is ahead=1 and food is left=1 and food is right=0: turn left",
+   "if food is ahead=0 and food is left=0 and food is right=1: turn right",
+   "if food is ahead=1 and food is left=0 and food is right=1: go straight",
+   "if food is ahead=0 and food is left=1 and food is right=1: turn left",
+   "if food is ahead=1 and food is left=1 and food is right=1: turn left"
+  ]
+ },
+ "tail reach only": {
+  "inputs": [
+   "tail_reach_F",
+   "tail_reach_L",
+   "tail_reach_R"
+  ],
+  "top": [
+   {
+    "inputs": [
+     "tail_reach_F",
+     "tail_reach_L",
+     "tail_reach_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 2214,
+    "table": [
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1
+    ],
+    "train_fill": 0.1206597238779068,
+    "train_win": 0.0,
+    "eval_fill": 0.11700001358985901,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "tail_reach_F",
+     "tail_reach_L",
+     "tail_reach_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 2215,
+    "table": [
+     1,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1
+    ],
+    "train_fill": 0.1206597238779068,
+    "train_win": 0.0,
+    "eval_fill": 0.11700001358985901,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "tail_reach_F",
+     "tail_reach_L",
+     "tail_reach_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 2216,
+    "table": [
+     2,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1
+    ],
+    "train_fill": 0.1206597238779068,
+    "train_win": 0.0,
+    "eval_fill": 0.11700001358985901,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "tail_reach_F",
+     "tail_reach_L",
+     "tail_reach_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 2217,
+    "table": [
+     0,
+     1,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1
+    ],
+    "train_fill": 0.1206597238779068,
+    "train_win": 0.0,
+    "eval_fill": 0.11700001358985901,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "tail_reach_F",
+     "tail_reach_L",
+     "tail_reach_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 2218,
+    "table": [
+     1,
+     1,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1
+    ],
+    "train_fill": 0.1206597238779068,
+    "train_win": 0.0,
+    "eval_fill": 0.11700001358985901,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "tail_reach_F",
+     "tail_reach_L",
+     "tail_reach_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 2219,
+    "table": [
+     2,
+     1,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1
+    ],
+    "train_fill": 0.1206597238779068,
+    "train_win": 0.0,
+    "eval_fill": 0.11700001358985901,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "tail_reach_F",
+     "tail_reach_L",
+     "tail_reach_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 2220,
+    "table": [
+     0,
+     2,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1
+    ],
+    "train_fill": 0.1206597238779068,
+    "train_win": 0.0,
+    "eval_fill": 0.11700001358985901,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "tail_reach_F",
+     "tail_reach_L",
+     "tail_reach_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 2221,
+    "table": [
+     1,
+     2,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1
+    ],
+    "train_fill": 0.1206597238779068,
+    "train_win": 0.0,
+    "eval_fill": 0.11700001358985901,
+    "eval_win": 0.0
+   }
+  ],
+  "rules": [
+   "if tail reachable ahead=0 and tail reachable left=0 and tail reachable right=0: turn left",
+   "if tail reachable ahead=1 and tail reachable left=0 and tail reachable right=0: turn left",
+   "if tail reachable ahead=0 and tail reachable left=1 and tail reachable right=0: turn left",
+   "if tail reachable ahead=1 and tail reachable left=1 and tail reachable right=0: go straight",
+   "if tail reachable ahead=0 and tail reachable left=0 and tail reachable right=1: turn left",
+   "if tail reachable ahead=1 and tail reachable left=0 and tail reachable right=1: turn left",
+   "if tail reachable ahead=0 and tail reachable left=1 and tail reachable right=1: turn left",
+   "if tail reachable ahead=1 and tail reachable left=1 and tail reachable right=1: go straight"
+  ]
+ },
+ "ladder 3": {
+  "inputs": [
+   "food_is_F",
+   "tail_reach_F",
+   "tail_reach_R"
+  ],
+  "top": [
+   {
+    "inputs": [
+     "food_is_F",
+     "tail_reach_F",
+     "tail_reach_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 4329,
+    "table": [
+     0,
+     0,
+     1,
+     1,
+     2,
+     2,
+     2,
+     1
+    ],
+    "train_fill": 0.8315972089767456,
+    "train_win": 0.5,
+    "eval_fill": 0.8734166622161865,
+    "eval_win": 0.5270000100135803
+   },
+   {
+    "inputs": [
+     "food_is_F",
+     "tail_reach_F",
+     "tail_reach_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 3843,
+    "table": [
+     0,
+     0,
+     1,
+     1,
+     2,
+     0,
+     2,
+     1
+    ],
+    "train_fill": 0.6458333730697632,
+    "train_win": 0.0,
+    "eval_fill": 0.6673611402511597,
+    "eval_win": 0.07100000232458115
+   },
+   {
+    "inputs": [
+     "food_is_F",
+     "tail_reach_F",
+     "tail_reach_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 4086,
+    "table": [
+     0,
+     0,
+     1,
+     1,
+     2,
+     1,
+     2,
+     1
+    ],
+    "train_fill": 0.6493055820465088,
+    "train_win": 0.0,
+    "eval_fill": 0.6292778253555298,
+    "eval_win": 0.05000000074505806
+   },
+   {
+    "inputs": [
+     "food_is_F",
+     "tail_reach_F",
+     "tail_reach_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 4320,
+    "table": [
+     0,
+     0,
+     0,
+     1,
+     2,
+     2,
+     2,
+     1
+    ],
+    "train_fill": 0.4296875,
+    "train_win": 0.0,
+    "eval_fill": 0.4347500205039978,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "food_is_F",
+     "tail_reach_F",
+     "tail_reach_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 3834,
+    "table": [
+     0,
+     0,
+     0,
+     1,
+     2,
+     0,
+     2,
+     1
+    ],
+    "train_fill": 0.440972238779068,
+    "train_win": 0.0,
+    "eval_fill": 0.43097224831581116,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "food_is_F",
+     "tail_reach_F",
+     "tail_reach_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 4077,
+    "table": [
+     0,
+     0,
+     0,
+     1,
+     2,
+     1,
+     2,
+     1
+    ],
+    "train_fill": 0.4236111044883728,
+    "train_win": 0.0,
+    "eval_fill": 0.4261111319065094,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "food_is_F",
+     "tail_reach_F",
+     "tail_reach_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 4332,
+    "table": [
+     0,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2,
+     1
+    ],
+    "train_fill": 0.3862847089767456,
+    "train_win": 0.0,
+    "eval_fill": 0.36033332347869873,
+    "eval_win": 0.0020000000949949026
+   },
+   {
+    "inputs": [
+     "food_is_F",
+     "tail_reach_F",
+     "tail_reach_R"
+    ],
+    "k": 3,
+    "policies_tried": 6561,
+    "table_index": 4335,
+    "table": [
+     0,
+     2,
+     1,
+     1,
+     2,
+     2,
+     2,
+     1
+    ],
+    "train_fill": 0.3897569179534912,
+    "train_win": 0.0,
+    "eval_fill": 0.3602222502231598,
+    "eval_win": 0.0020000000949949026
+   }
+  ],
+  "rules": [
+   "if food is ahead=0 and tail reachable ahead=0 and tail reachable right=0: turn left",
+   "if food is ahead=1 and tail reachable ahead=0 and tail reachable right=0: turn left",
+   "if food is ahead=0 and tail reachable ahead=1 and tail reachable right=0: go straight",
+   "if food is ahead=1 and tail reachable ahead=1 and tail reachable right=0: go straight",
+   "if food is ahead=0 and tail reachable ahead=0 and tail reachable right=1: turn right",
+   "if food is ahead=1 and tail reachable ahead=0 and tail reachable right=1: turn right",
+   "if food is ahead=0 and tail reachable ahead=1 and tail reachable right=1: turn right",
+   "if food is ahead=1 and tail reachable ahead=1 and tail reachable right=1: go straight"
+  ]
+ },
+ "ladder 2": {
+  "inputs": [
+   "food_is_F",
+   "tail_reach_R"
+  ],
+  "top": [
+   {
+    "inputs": [
+     "food_is_F",
+     "tail_reach_R"
+    ],
+    "k": 2,
+    "policies_tried": 81,
+    "table_index": 45,
+    "table": [
+     0,
+     0,
+     2,
+     1
+    ],
+    "train_fill": 0.3428819477558136,
+    "train_win": 0.0,
+    "eval_fill": 0.34797224402427673,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "food_is_F",
+     "tail_reach_R"
+    ],
+    "k": 2,
+    "policies_tried": 81,
+    "table_index": 46,
+    "table": [
+     1,
+     0,
+     2,
+     1
+    ],
+    "train_fill": 0.2960069477558136,
+    "train_win": 0.0,
+    "eval_fill": 0.3101666569709778,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "food_is_F",
+     "tail_reach_R"
+    ],
+    "k": 2,
+    "policies_tried": 81,
+    "table_index": 49,
+    "table": [
+     1,
+     1,
+     2,
+     1
+    ],
+    "train_fill": 0.3012152910232544,
+    "train_win": 0.0,
+    "eval_fill": 0.29252779483795166,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "food_is_F",
+     "tail_reach_R"
+    ],
+    "k": 2,
+    "policies_tried": 81,
+    "table_index": 48,
+    "table": [
+     0,
+     1,
+     2,
+     1
+    ],
+    "train_fill": 0.2890625,
+    "train_win": 0.0,
+    "eval_fill": 0.28494447469711304,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "food_is_F",
+     "tail_reach_R"
+    ],
+    "k": 2,
+    "policies_tried": 81,
+    "table_index": 57,
+    "table": [
+     0,
+     1,
+     0,
+     2
+    ],
+    "train_fill": 0.2421875,
+    "train_win": 0.0,
+    "eval_fill": 0.26125001907348633,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "food_is_F",
+     "tail_reach_R"
+    ],
+    "k": 2,
+    "policies_tried": 81,
+    "table_index": 47,
+    "table": [
+     2,
+     0,
+     2,
+     1
+    ],
+    "train_fill": 0.21875,
+    "train_win": 0.0,
+    "eval_fill": 0.23311114311218262,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "food_is_F",
+     "tail_reach_R"
+    ],
+    "k": 2,
+    "policies_tried": 81,
+    "table_index": 50,
+    "table": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "train_fill": 0.2152777910232544,
+    "train_win": 0.0,
+    "eval_fill": 0.21972224116325378,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "food_is_F",
+     "tail_reach_R"
+    ],
+    "k": 2,
+    "policies_tried": 81,
+    "table_index": 30,
+    "table": [
+     0,
+     1,
+     0,
+     1
+    ],
+    "train_fill": 0.2274305522441864,
+    "train_win": 0.0,
+    "eval_fill": 0.21952778100967407,
+    "eval_win": 0.0
+   }
+  ],
+  "rules": [
+   "if food is ahead=0 and tail reachable right=0: turn left",
+   "if food is ahead=1 and tail reachable right=0: turn left",
+   "if food is ahead=0 and tail reachable right=1: turn right",
+   "if food is ahead=1 and tail reachable right=1: go straight"
+  ]
+ },
+ "ladder 1": {
+  "inputs": [
+   "food_is_F"
+  ],
+  "top": [
+   {
+    "inputs": [
+     "food_is_F"
+    ],
+    "k": 1,
+    "policies_tried": 9,
+    "table_index": 5,
+    "table": [
+     2,
+     1
+    ],
+    "train_fill": 0.2152777910232544,
+    "train_win": 0.0,
+    "eval_fill": 0.21972224116325378,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "food_is_F"
+    ],
+    "k": 1,
+    "policies_tried": 9,
+    "table_index": 3,
+    "table": [
+     0,
+     1
+    ],
+    "train_fill": 0.2274305522441864,
+    "train_win": 0.0,
+    "eval_fill": 0.21952778100967407,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "food_is_F"
+    ],
+    "k": 1,
+    "policies_tried": 9,
+    "table_index": 2,
+    "table": [
+     2,
+     0
+    ],
+    "train_fill": 0.0989583358168602,
+    "train_win": 0.0,
+    "eval_fill": 0.0980277881026268,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "food_is_F"
+    ],
+    "k": 1,
+    "policies_tried": 9,
+    "table_index": 6,
+    "table": [
+     0,
+     2
+    ],
+    "train_fill": 0.0954861119389534,
+    "train_win": 0.0,
+    "eval_fill": 0.09627778828144073,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "food_is_F"
+    ],
+    "k": 1,
+    "policies_tried": 9,
+    "table_index": 8,
+    "table": [
+     2,
+     2
+    ],
+    "train_fill": 0.0842013955116272,
+    "train_win": 0.0,
+    "eval_fill": 0.08552778512239456,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "food_is_F"
+    ],
+    "k": 1,
+    "policies_tried": 9,
+    "table_index": 4,
+    "table": [
+     1,
+     1
+    ],
+    "train_fill": 0.0850694477558136,
+    "train_win": 0.0,
+    "eval_fill": 0.08513888716697693,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "food_is_F"
+    ],
+    "k": 1,
+    "policies_tried": 9,
+    "table_index": 0,
+    "table": [
+     0,
+     0
+    ],
+    "train_fill": 0.0868055522441864,
+    "train_win": 0.0,
+    "eval_fill": 0.08508334308862686,
+    "eval_win": 0.0
+   },
+   {
+    "inputs": [
+     "food_is_F"
+    ],
+    "k": 1,
+    "policies_tried": 9,
+    "table_index": 1,
+    "table": [
+     1,
+     0
+    ],
+    "train_fill": 0.0833333358168602,
+    "train_win": 0.0,
+    "eval_fill": 0.0833333432674408,
+    "eval_win": 0.0
+   }
+  ],
+  "rules": [
+   "if food is ahead=0: turn right",
+   "if food is ahead=1: go straight"
+  ]
+ }
+}

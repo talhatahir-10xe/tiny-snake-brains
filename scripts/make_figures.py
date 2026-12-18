@@ -355,7 +355,7 @@ def frontier_table():
         for col, thr, name in [("mean_fill", 0.5, "fill>=50%"), ("mean_fill", 0.75, "fill>=75%"),
                                ("mean_fill", 0.9, "fill>=90%"), ("win_rate", 0.5, "win>=50%"),
                                ("win_rate", 0.9, "win>=90%")]:
-            ok = x[x[col] >= thr].sort_values(["params", "n_inputs"])
+            ok = x[x[col] >= thr].assign(_s=lambda z: -(z.mean_fill + z.win_rate)).sort_values(["params", "n_inputs", "_s"])
             if len(ok):
                 r = ok.iloc[0]
                 rows.append({"board": n, "inputs_allowed": restrict, "level": name, "params": int(r.params),

@@ -26,3 +26,8 @@
 2026-12-18 07:12:46 step LADDER6: start
 2026-12-18 07:37:18 step LADDER6: finished in 24.5 min
 2026-12-18 07:37:18 pause 2 min between experiments
+2026-12-18 07:39:18 step E8_6_test: start
+2026-12-18 07:40:10 step E8_6_test: finished in 0.9 min
+2026-12-18 07:40:10 step EXHAUST6: start
+2026-12-18 07:40:52 step EXHAUST6: finished in 0.7 min
+2026-12-18 07:40:52 step MAP6: start

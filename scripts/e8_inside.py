@@ -111,19 +111,32 @@ def decision_table(pol, n, X, A):
 
 
 def decision_map(pol, n, X):
-    """2D slice: vary the two most variable continuous inputs, hold others at their median."""
-    var = X.std(0)
+    """2D slice over the two continuous inputs that most often change the model's decision
+    (shuffling one across visited states), others held at their median. Skipped if flat."""
     cont = [i for i in range(X.shape[1]) if len(np.unique(X[:, i])) > 3]
     if len(cont) < 2:
         return False
-    i, j = sorted(cont, key=lambda k: -var[k])[:2]
+    p = pol.to("cpu")
+    Xt = torch.tensor(X[:20000], dtype=torch.float32)
+    base_a = p.logits(Xt).argmax(1)
+    rng = np.random.default_rng(0)
+    flips = {}
+    for i in cont:
+        Xs = Xt.clone()
+        Xs[:, i] = Xs[rng.permutation(len(Xs)), i]
+        flips[i] = (p.logits(Xs).argmax(1) != base_a).float().mean().item()
+    i, j = sorted(cont, key=lambda k: -flips[k])[:2]
+    if flips[i] < 0.01:
+        return False
     gx = np.linspace(X[:, i].min(), X[:, i].max(), 120)
     gy = np.linspace(X[:, j].min(), X[:, j].max(), 120)
     base = np.median(X, 0)
     G = np.tile(base, (120 * 120, 1))
     xx, yy = np.meshgrid(gx, gy)
     G[:, i], G[:, j] = xx.ravel(), yy.ravel()
-    a = pol.to("cpu").logits(torch.tensor(G, dtype=torch.float32)).argmax(1).numpy().reshape(120, 120)
+    a = p.logits(torch.tensor(G, dtype=torch.float32)).argmax(1).numpy().reshape(120, 120)
+    if len(np.unique(a)) < 2:
+        return False
     from matplotlib.colors import ListedColormap
     fig, ax = plt.subplots(figsize=(5.5, 4.4))
     ax.imshow(a, origin="lower", extent=[gx[0], gx[-1], gy[0], gy[-1]], aspect="auto",
@@ -190,6 +203,16 @@ COL = {"bg": (247, 247, 245), "cell": (241, 239, 232), "alt": (235, 233, 226), "
        "head": (12, 68, 124), "food": (239, 159, 39), "dead": (163, 45, 45), "text": (29, 29, 27)}
 
 
+def _font(size):
+    from PIL import ImageFont
+    for f in ["/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "DejaVuSans.ttf"]:
+        try:
+            return ImageFont.truetype(f, size)
+        except OSError:
+            pass
+    return ImageFont.load_default()
+
+
 def draw_board(g, cell=18):
     n = g.n
     im = Image.new("RGB", (n * cell, n * cell), COL["cell"])
@@ -200,29 +223,36 @@ def draw_board(g, cell=18):
                 d.rectangle([c * cell, r * cell, (c + 1) * cell - 1, (r + 1) * cell - 1], fill=COL["alt"])
     if g.food >= 0:
         fr, fc = divmod(g.food, n)
-        d.ellipse([fc * cell + 4, fr * cell + 4, (fc + 1) * cell - 5, (fr + 1) * cell - 5], fill=COL["food"])
+        m = max(4, cell // 5)
+        d.ellipse([fc * cell + m, fr * cell + m, (fc + 1) * cell - m - 1, (fr + 1) * cell - m - 1], fill=COL["food"])
     body = list(g.body)
     for k, (r, c) in enumerate(body):
         col = (COL["dead"] if g.done and not g.won else COL["head"]) if k == 0 else COL["snake"]
-        d.rounded_rectangle([c * cell + 2, r * cell + 2, (c + 1) * cell - 3, (r + 1) * cell - 3], radius=4, fill=col)
+        m = max(2, cell // 12)
+        d.rounded_rectangle([c * cell + m, r * cell + m, (c + 1) * cell - m - 1, (r + 1) * cell - m - 1],
+                            radius=max(3, cell // 5), fill=col)
     return im
 
 
-def gameplay_gif(pol, n, level, seed_index=0, max_frames=400):
+def gameplay_gif(pol, n, level, seed_index=0, max_frames=450):
     seed = eval_seeds(n, 20)[seed_index]
-    players = [("tiny AI", "pol"), ("greedy", "greedy"), ("Hamiltonian", "ham")]
-    games = [SnakeGame(n, seed) for _ in players]
     p = pol.to("cpu")
+    players = [(f"tiny AI ({p.param_count} params)", "pol"), ("greedy", "greedy"), ("Hamiltonian cycle", "ham")]
+    games = [SnakeGame(n, seed) for _ in players]
     frames = []
-    cell = 18 if n <= 8 else 14
+    cell = 34 if n <= 6 else 26 if n <= 8 else 22
+    skip = 1 if n <= 6 else 3 if n <= 8 else 5   # bigger boards: show every k-th step so the cycle can finish
     W = n * cell
-    for t in range(max_frames):
-        canvas = Image.new("RGB", (3 * W + 40, W + 34), COL["bg"])
-        d = ImageDraw.Draw(canvas)
-        for k, ((name, kind), g) in enumerate(zip(players, games)):
-            canvas.paste(draw_board(g, cell), (10 + k * (W + 10), 28))
-            d.text((10 + k * (W + 10), 8), f"{name}: {g.length}", fill=COL["text"])
-        frames.append(canvas)
+    font = _font(15)
+    for t in range(max_frames * skip):
+        if t % skip == 0:
+            canvas = Image.new("RGB", (3 * W + 40, W + 40), COL["bg"])
+            d = ImageDraw.Draw(canvas)
+            for k, ((name, kind), g) in enumerate(zip(players, games)):
+                canvas.paste(draw_board(g, cell), (10 + k * (W + 10), 32))
+                status = " · won" if g.won else " · died" if g.done else ""
+                d.text((10 + k * (W + 10), 8), f"{name}: {g.length}{status}", fill=COL["text"], font=font)
+            frames.append(canvas)
         if all(g.done for g in games):
             break
         for (name, kind), g in zip(players, games):
@@ -239,7 +269,7 @@ def gameplay_gif(pol, n, level, seed_index=0, max_frames=400):
                 pref = [a for a, f in zip((1, 0, 2), fx) if f and a in safe]
                 a = pref[0] if pref else (safe[0] if safe else 1)
             g.step(a)
-    frames += [frames[-1]] * 15
+    frames += [frames[-1]] * 25
     out = F / f"F2_gameplay_n{n}.gif"
     frames[0].save(out, save_all=True, append_images=frames[1:], duration=70, loop=0, optimize=True)
     return str(out)
