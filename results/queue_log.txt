@@ -97,3 +97,4 @@
 2026-12-18 11:47:01 step SCRAMBLE8: start
 2026-12-18 11:57:01 step SCRAMBLE8: finished in 10.0 min
 2026-12-18 11:57:01 pause 2 min between experiments
+2026-12-18 11:59:01 step TRANSFER8: start
