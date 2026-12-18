@@ -92,3 +92,5 @@
 2026-12-18 10:21:29 step SCRAMBLE6_NS: start
 2026-12-18 10:21:31 step SCRAMBLE6_NS: finished in 0.0 min
 2026-12-18 10:21:31 step CORE8: start
+2026-12-18 11:44:59 step CORE8: finished in 83.5 min
+2026-12-18 11:45:01 pause 2 min between experiments

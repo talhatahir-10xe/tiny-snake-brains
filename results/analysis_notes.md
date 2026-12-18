@@ -208,3 +208,20 @@ vs 300 × 64), all 15 runs fill >= 99.1% and win 95.8–99.8% of test games:
   has learned a fixed cycle for the endgame. No-search linear 0.66/0.67 (adaptive). Flood-fill models 0.80–0.85.
 ## 10:09 thermal incident (mine): route_consistency.py (1 thread, nice 19) beside CORE8's startup compile -> CPU
   96.5 C for ~15 s (guard paused CORE8; nothing lost). New rule: analysis only via scripts/cool_run.py.
+
+## 10:08–11:45 CORE8 (8×8, all 55 inputs, 7 sizes × 2 seeds + E2 side runs; budget raised to 45 busy-min, 153 gens)
+| model | params | fill (s0/s1) | wins (s0/s1) |
+|---|---|---|---|
+| h2 | 121 | .407/.751 | 0/0 |
+| **linear** | 168 | .901/**.988** | .075/**.937** |
+| h4 | 239 | .938/.420 | .662/0 |
+| h8 | 475 | .663/.876 | .017/.474 |
+| h16 | 947 | .947/.394 | .754/0 |
+| h32 | 1,891 | .950/.907 | .838/.429 |
+| h64 | 3,779 | .982/.754 | .888/.122 |
+- Best: gated-0.3 h32 0.998 / 0.980; minus-view h32 0.996 / 0.968. Linear 168 params wins 93.7% on 8×8 (one seed).
+- Seeds even more bimodal than 6×6 (traps at ~0.4 fill). Curves were still rising (val mean 0.80 at the end) => under-trained.
+- Remove-and-retrain (1 seed each, h32): food 0.169 (starves 91%), tail 0.663 / 0 wins, self 0.851 / 2%, space .878/31%,
+  danger .887/33%, rays .935/48%, decoy (control) .984/93%, **view .996/97% (better without, as on 6×6)**.
+- Steps/food 15–35 (Hamiltonian 16.0, greedy 6.6). Winners are about as fast as the cycle (17.8 for linear).
+- Thermal: GPU max 76, CPU max 78 during the job after the restart.
