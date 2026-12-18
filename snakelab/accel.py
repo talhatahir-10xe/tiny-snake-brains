@@ -15,6 +15,19 @@ import torch
 _ENABLED = os.environ.get("SNAKE_COMPILE", "1") == "1"
 _FAILED = set()
 
+# Keep the CPU cool: by default Inductor compiles kernels on every core at once,
+# which pushed this laptop's CPU to 97 C. One compile worker is slower to start
+# but gentle, and compiled kernels are cached on disk for later runs.
+os.environ.setdefault("TORCHINDUCTOR_COMPILE_THREADS", "1")
+torch.set_num_threads(int(os.environ.get("SNAKE_CPU_THREADS", "2")))
+
+try:
+    import torch._inductor.config as _ic
+    _ic.compile_threads = int(os.environ["TORCHINDUCTOR_COMPILE_THREADS"])
+    _ic.fx_graph_cache = True
+except Exception:  # pragma: no cover
+    pass
+
 try:
     import torch._dynamo
     torch._dynamo.config.cache_size_limit = 128

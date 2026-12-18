@@ -137,6 +137,9 @@ class Guard:
         self._iter_start = None
         self._thread = None
         self.context = ""  # free-text label written to the log (current run)
+        # SNAKE_SAFETY=dev: short development runs keep only the hard limit (emergency stop).
+        # The long training queue always uses the full guard.
+        self.dev = os.environ.get("SNAKE_SAFETY", "full") == "dev"
 
     # -- sensors thread -------------------------------------------------------
     def start(self, require_gpu_temp=True):
@@ -243,6 +246,9 @@ class Guard:
                 save_fn()
             print(f"[safety] Laptop too hot ({self.status()}): stopped safely. Resume with: {resume_hint}", flush=True)
             raise SafetyStop(EXIT_HOT)
+        if self.dev:
+            self._iter_start = None
+            return
         if self.too_hot("soft"):
             if save_fn:
                 save_fn()
@@ -284,6 +290,8 @@ class Guard:
         self._iter_start = None
 
     def between_experiments(self):
+        if self.dev:
+            return
         m = self.cfg["duty_cycle"]["between_experiments_minutes"]
         print(f"[safety] {m} min pause between experiments ({self.status()}).", flush=True)
         self._sleep(m * 60, "between_runs")
