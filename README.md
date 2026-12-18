@@ -20,8 +20,10 @@
 
 The inputs matter more than the size. One flood-fill input (*"if I go this way, can I still reach my own tail?"*) makes 31-parameter winners possible; without any search, a 150-parameter linear model still wins 96–98% of games, but only with about eight times more training.
 
-- **Play against the AI:** [talhatahir-10xe.github.io/tiny-snake-brains](https://talhatahir-10xe.github.io/tiny-snake-brains/) (live once the repo is public and Pages is enabled) (human vs. tiny AI, side by side, in your browser)
-- **Read the case study:** [blog/post.md](blog/post.md) (also on the site as `blog.html`)
+- **Play against the AI** (you vs. a tiny network, side by side, in your browser): [talhatahir-10xe.github.io/tiny-snake-brains](https://talhatahir-10xe.github.io/tiny-snake-brains/)
+- **Read the case study:** [blog/post.md](blog/post.md), or on the site: [blog.html](https://talhatahir-10xe.github.io/tiny-snake-brains/blog.html)
+
+(The site links work once the repo is public and GitHub Pages is enabled.)
 
 ## What's in here
 
@@ -59,6 +61,10 @@ Individual steps: `python3 -m snakelab.experiments CORE6` (see `STEPS` in `snake
 ### Laptop safety
 
 Every long run goes through `snakelab/safety.py`: it polls GPU and CPU temperatures every 5 s, pauses when hot, stops (after saving) when very hot, takes a 5-minute break every 15 minutes, throttles to ~65% busy, and checkpoints every 4 minutes. A hot stop or Ctrl+C never loses more than a few minutes; re-running the queue continues where it left off. Thresholds are in `configs/safety.yaml`.
+
+Two things this laptop taught me, now built in:
+- **The GPU heats about 3 °C per second**, faster than one training iteration, so pausing *between* iterations overshoots. A pacer inside the game loop (`Guard.pace`) reads the temperatures every 0.5 s, lowers the duty cycle as they rise, and holds the loop at the pause limit.
+- **Even one extra CPU-bound script next to training can push the CPU past 95 °C.** Run analysis beside a training job through `python3 scripts/cool_run.py -- <command>`, which freezes it whenever the CPU passes 75 °C.
 
 ## Game rules (identical in Python, PyTorch and JavaScript)
 
