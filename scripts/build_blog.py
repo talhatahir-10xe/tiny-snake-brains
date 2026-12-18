@@ -54,7 +54,15 @@ def main():
     md = md.replace("](../figures/", "](assets/fig/")
     md = md.replace("](../site/", "](")
     body = markdown.markdown(md, extensions=["tables", "fenced_code", "toc", "attr_list"])
-    OUT.write_text(TEMPLATE.format(title=title, desc=desc, body=body))
+    # a paragraph that is *only* italics is a figure caption (CSS :only-child ignores text, so mark it here)
+    body = re.sub(r"<p><em>(.*?)</em></p>", r'<p class="caption">\1</p>', body, flags=re.S)
+    html = TEMPLATE.format(title=title, desc=desc, body=body)
+    # cache-bust the stylesheets so a republished post never shows with old CSS
+    import hashlib
+    for css in ("style.css", "blog.css"):
+        v = hashlib.md5((ROOT / "site" / "assets" / css).read_bytes()).hexdigest()[:8]
+        html = html.replace(f'href="assets/{css}"', f'href="assets/{css}?v={v}"')
+    OUT.write_text(html)
     print("wrote", OUT)
 
 

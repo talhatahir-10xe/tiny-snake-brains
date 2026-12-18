@@ -5,7 +5,7 @@
 .post p, .post li { font-size: 1.04rem; line-height: 1.7; }
 .post img { max-width: 100%; height: auto; display: block; margin: 18px auto 6px; border-radius: 10px;
   background: #fff; border: 1px solid var(--line); }
-.post img + em, .post p > em:only-child { display: block; font-size: 0.92rem; color: var(--muted); text-align: center; margin-bottom: 18px; }
+.post p.caption { display: block; font-size: 0.92rem; color: var(--muted); text-align: center; margin-bottom: 18px; }
 .post blockquote { margin: 1.2em 0; padding: 0.4em 1em; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; }
 .post table { border-collapse: collapse; width: 100%; margin: 1em 0; font-size: 0.95rem; font-variant-numeric: tabular-nums; display: block; overflow-x: auto; }
 .post th, .post td { border-bottom: 1px solid var(--line); padding: 6px 10px; text-align: left; }

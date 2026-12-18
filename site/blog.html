@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TITLE_PENDING</title>
+<meta name="description" content="HOOKPENDING">
+<link rel="stylesheet" href="assets/style.css?v=a77ba3c1">
+<link rel="stylesheet" href="assets/blog.css?v=11a14321">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><h1><a href="index.html" class="home">Tiny Snake Brains</a></h1></div>
+  <nav><a href="index.html">Play against the AI</a> <a href="https://github.com/talhatahir-10xe/tiny-snake-brains">Code on GitHub</a></nav>
+</div></header>
+<main class="wrap post">
+<h1 id="title_pending">TITLE_PENDING</h1>
+<p>HOOK_PENDING</p>
+<p><img alt="The tiniest winner playing next to two hand-written strategies" src="assets/fig/F2_gameplay_n6.gif" /></p>
+<p class="caption">GIF_CAPTION_PENDING</p>
+<h2 id="why-i-did-this">Why I did this</h2>
+<p>I spend my days on GPUs: custom CUDA kernels, profiling, LLM inference engines. Most of that work is about making very large models run fast. I wanted a side project that pulled in the opposite direction, and that taught me something I don't do at work: reinforcement learning, evolution strategies, and careful experiment design.</p>
+<p>So I asked a small question: <strong>how little does an AI need to play Snake well?</strong> How small can its "brain" be, how few pieces of information can it be given, and which of those pieces actually matter?</p>
+<p>Snake is a good test because it's simple to describe but not simple to master. Eating food is easy. Filling the whole board without trapping yourself in your own tail is not.</p>
+<h2 id="the-question-made-precise">The question, made precise</h2>
+<ul>
+<li><strong>The game.</strong> Snake on an N×N board (I used 6×6, 8×8 and 10×10). The snake starts with length 3. Each step it can turn left, go straight or turn right. Eating grows it by one. It dies if it hits a wall or itself, or if it goes 2·N² steps without eating (so it can't circle forever). It <em>wins</em> if it fills the board.</li>
+<li><strong>The brain.</strong> A tiny neural network: a few numbers go in, three scores come out (left, straight, right), and the snake takes the highest. A <em>parameter</em> is one learned number inside the network. I report size as parameter count, and as bytes (4 bytes per parameter, plain 32-bit floats, no compression tricks).</li>
+<li><strong>The inputs.</strong> The network never sees the board. It only sees a menu of up to 55 hand-made numbers (I call them <em>features</em> or <em>inputs</em>), like "is there danger ahead?" or "is the food to my left?".</li>
+<li><strong>Scoring.</strong> Every model plays the same 1,000 evaluation games per board size, with seeds never used in training. I report <em>fill</em> (how much of the board the snake covered when the game ended), <em>win rate</em> (games where it filled the board), and <em>steps per food</em> (how quickly it eats).</li>
+</ul>
+<p>I deliberately use several "mastery" levels instead of one: mean fill ≥ 50%, ≥ 75%, ≥ 90%, and win rate ≥ 90%. A single strict threshold would hide most of the interesting structure.</p>
+<h2 id="how-i-built-the-arena">How I built the arena</h2>
+<p>Training these models means playing <em>millions</em> of games. Playing them one at a time in Python would take days, so the first real piece of work was a <strong>batched arena</strong>: thousands of Snake games advancing together, as PyTorch tensors on the laptop GPU.</p>
+<p><img alt="One step of the batched arena" src="assets/fig/F1_arena.svg" /></p>
+<h3 id="one-tensor-for-the-whole-body">One tensor for the whole body</h3>
+<p>The trick that made it simple: instead of storing the snake as a list of cells, every game keeps an N×N grid where each body cell holds <em>how many steps until it becomes free</em>. The tail is 1, the head is the snake's length, empty cells are 0. Moving forward is then just "subtract 1 from every positive cell, write the length at the new head". Eating is "skip the subtraction". The tail is simply wherever the grid equals 1. No lists, no loops over games: one step for 16,000 games is a handful of tensor operations.</p>
+<h3 id="the-gpu-was-mostly-waiting">The GPU was mostly waiting</h3>
+<p>My first version ran at about the same speed whether it simulated 64 games or 16,384. That's the signature of a <em>launch-bound</em> program: each step was dozens of tiny GPU operations, and the GPU spent its time waiting for Python to send the next one, not doing work.</p>
+<p>Two fixes, both plain PyTorch:</p>
+<ol>
+<li><strong>Vectorise the inputs.</strong> Compute all 24 cells of the local view, or all three directions of a ray, in one batched gather instead of a Python loop.</li>
+<li><strong><code>torch.compile</code>.</strong> It fuses those small operations into a few GPU kernels. On my RTX 2070 (an older Turing card) it just worked. Together, one step with all 55 inputs went from about 11.7 ms to about 1.1 ms.</li>
+</ol>
+<p><img alt="Game steps per second vs. number of games simulated at once" src="assets/fig/F3_throughput.svg" /></p>
+<p class="caption">Game steps per second on 8×8 (log scales). With all 55 inputs and 16,384 games at once, the compiled GPU path does 2.6 million game steps per second: 2.4× the same code without <code>torch.compile</code> (1.1 M), and about 45× the CPU (59 k at 4,096 games). Without the flood-fill inputs it's 25 M/s; the bare game rules alone run at 46 M/s. The flood fills (repeat a spreading step until nothing changes, for each possible move) are by far the most expensive part.</p>
+<h3 id="same-seed-same-game-in-three-languages">Same seed, same game, in three languages</h3>
+<p>Every random choice (where food appears, the decoy inputs below) comes from one small 32-bit hash function, written identically in Python, PyTorch and JavaScript. Food appears on the <em>k</em>-th empty cell, where <em>k</em> is the hash of the game's seed and the food counter. So a seed fully determines a game, in every implementation.</p>
+<p>I tested this hard, because a fast simulator that's subtly wrong is worse than a slow one:</p>
+<ul>
+<li>a plain-Python reference game (slow, easy to read) is the source of truth;</li>
+<li>the batched PyTorch arena must match it <strong>step by step</strong>: same head, body, food, rewards, deaths, on both CPU and the compiled GPU path;</li>
+<li>all 55 inputs must match to within 10⁻⁶;</li>
+<li>the website's JavaScript replays games recorded in Python and must reproduce every state, input and decision.</li>
+</ul>
+<h3 id="keeping-the-laptop-alive">Keeping the laptop alive</h3>
+<p>This all ran overnight on a thin laptop, so thermals were a hard constraint, not an afterthought. Every training loop goes through a small guard that polls the GPU and CPU temperatures every five seconds:</p>
+<ul>
+<li><strong>pause</strong> when the GPU passes 75 °C or the CPU's 30-second average passes 85 °C, and wait until it cools;</li>
+<li><strong>emergency stop</strong> (save and exit) at 82 °C on the GPU or 97 °C on the CPU;</li>
+<li>a <strong>5-minute cooling break every 15 minutes</strong>, and a throttle that keeps the average load around 65%;</li>
+<li>a <strong>checkpoint every 4 minutes</strong> and at every pause, so a crash, a hot stop or a closed lid costs at most a few minutes of work. A supervisor restarts the queue after a hot stop, once the laptop has fully cooled down.</li>
+</ul>
+<p>The first thing the guard caught was me. <code>torch.compile</code> compiles kernels on every CPU core by default, and it pushed the CPU to 97 °C within seconds. I limited compilation to one thread. I also told CUDA to let the CPU <em>sleep</em> while it waits for the GPU, instead of busy-spinning: that cut the CPU time spent waiting from 100% of a core to about 3%, for about 3% lower speed.</p>
+<p>The second thing it caught was the GPU's speed. This laptop's GPU goes from 64 °C to 80 °C in about five seconds at full load, faster than one training iteration. Pausing <em>between</em> iterations always reacted too late: in the first 40 minutes the job spent 52% of its working time paused, and once it touched the 82 °C limit and stopped itself (losing nothing, thanks to the checkpoints). The fix was a <strong>pacer inside the game loop</strong>. Every 16 game steps it checks the latest GPU and CPU temperatures (read every half second) and sleeps just enough to hold a target duty cycle, lower the hotter it gets. After that, the GPU settled at a steady 60 to 72 °C, hot pauses fell from 52% to under a fifth of working time, and training got <em>faster</em> in wall-clock terms, because it no longer stopped and restarted.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>time paused (hot)</th>
+<th>GPU mean / 95th pct / max</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pausing between iterations only</td>
+<td>52%</td>
+<td>68.7 / 78 / 82 °C (one emergency stop)</td>
+</tr>
+<tr>
+<td>with the in-loop pacer</td>
+<td>18%</td>
+<td>59.6 / 69 / 72 °C</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Temperatures over the overnight run" src="assets/fig/F4_thermal.svg" /></p>
+<p class="caption">THERMAL_CAPTION_PENDING</p>
+<h2 id="the-55-inputs">The 55 inputs</h2>
+<p>Everything is measured <em>relative to the snake's heading</em>: "forward", "left" and "right", not north/south/east/west. That's why the absolute heading isn't an input: in this frame it's redundant.</p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Inputs</th>
+<th>What they say</th>
+<th>Cost tier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Danger</td>
+<td>3</td>
+<td>Would moving forward / left / right kill me right now?</td>
+<td>local</td>
+</tr>
+<tr>
+<td>Rays</td>
+<td>6</td>
+<td>Distance to the wall, and to my own body, in each direction</td>
+<td>geometry</td>
+</tr>
+<tr>
+<td>Food</td>
+<td>6</td>
+<td>Where the food is (ahead/behind, left/right, distance), and which moves bring me closer</td>
+<td>geometry</td>
+</tr>
+<tr>
+<td>Free space</td>
+<td>3</td>
+<td>If I move this way, how much of the empty board can I still reach? (flood fill)</td>
+<td><strong>search</strong></td>
+</tr>
+<tr>
+<td>Tail</td>
+<td>6</td>
+<td>Where my tail is, and whether I can still reach it after each move (flood fill)</td>
+<td>geometry / <strong>search</strong></td>
+</tr>
+<tr>
+<td>Self</td>
+<td>4</td>
+<td>My length, how hungry I am, my row and column</td>
+<td>local / geometry</td>
+</tr>
+<tr>
+<td>Local view</td>
+<td>24</td>
+<td>A 5×5 window around my head: blocked or free</td>
+<td>local</td>
+</tr>
+<tr>
+<td>Decoys</td>
+<td>3</td>
+<td>Pure noise: a fresh random number each step, Gaussian noise, a per-game constant</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Two design choices matter for the results:</p>
+<ul>
+<li><strong>The decoys</strong> carry no information at all. Any honest importance test must rank them at the very bottom. If it doesn't, the test (or my code) is broken.</li>
+<li><strong>The cost tiers.</strong> The "free space" and "tail reachable" inputs run a flood fill, which is a small search over the board. That's a piece of <em>planning</em> done for the network before it ever sees the numbers. So "the AI is tiny" can be a little misleading if the inputs are doing the thinking. I tagged every input with a tier (local, geometry, search) and kept a whole set of experiments that <strong>ban the search tier</strong>.</li>
+</ul>
+<p>Some inputs overlap on purpose (e.g. "food is ahead" and "food ahead/behind" say similar things). Overlap is realistic, and it's exactly what confuses importance tests, as you'll see.</p>
+<h2 id="two-ways-to-learn">Two ways to learn</h2>
+<p><strong>Evolution strategies (ES).</strong> Take the current network, make 128 slightly jittered copies of it, let each play a few games, and nudge the original toward the copies that did well. No gradients through the game, no reward bookkeeping, just "try variations, keep what works". It's embarrassingly parallel, which suits the batched arena perfectly. I used antithetic pairs (each jitter is also tried in reverse), rank-based scoring, and Adam on the update.</p>
+<p><strong>PPO</strong> (proximal policy optimization) is the standard reinforcement-learning workhorse. The network plays, gets rewards (+1 for eating, −1 for dying, +5 for winning), and a second "critic" network learns to predict how good each situation is. The policy is then pushed toward actions that turned out better than the critic expected. The critic is only a training aid: when I report a PPO model's size, I count only the policy, the part that actually plays.</p>
+<p>One more trick for speed: because the arena is launch-bound, simulating more games per step is nearly free. So I train <strong>many models at once in one batch</strong>: every model is padded to the same shape, with unused inputs and neurons masked out. One GPU job trains a whole row of the results map (7 model sizes × 3 seeds), plus the importance experiments, in parallel.</p>
+<h2 id="results">Results</h2>
+<h3 id="three-reference-players">Three reference players</h3>
+<p>Before any learning, three hand-written players set the scale, each scored on the same 1,000 evaluation games per board:</p>
+<table>
+<thead>
+<tr>
+<th>6×6</th>
+<th>mean fill</th>
+<th>win rate</th>
+<th>steps per food</th>
+<th>how it dies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Random moves</td>
+<td>9%</td>
+<td>0%</td>
+<td>41</td>
+<td>hits a wall (99.6%)</td>
+</tr>
+<tr>
+<td>Greedy (step toward the food, avoid instant death)</td>
+<td>43%</td>
+<td>0%</td>
+<td><strong>4.9</strong></td>
+<td>traps itself (98.4%)</td>
+</tr>
+<tr>
+<td>Hamiltonian cycle (a fixed route through every cell)</td>
+<td><strong>100%</strong></td>
+<td><strong>100%</strong></td>
+<td>9.0</td>
+<td>never</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Baselines on every board size" src="assets/fig/F0_baselines.svg" /></p>
+<p>Greedy is the fastest eater and the worst planner: it walks into its own body as soon as the snake is long. The Hamiltonian cycle never loses, but it has no idea where the food is; it simply follows the same loop forever. A learned player is interesting if it can beat greedy's survival <em>and</em> the cycle's efficiency.</p>
+<h3 id="1-with-the-right-inputs-a-168-number-brain-wins-98-of-66-games">1. With the right inputs, a 168-number brain wins 98% of 6×6 games</h3>
+<p>I trained seven model sizes, from a plain linear model (no hidden layer) to 64 hidden neurons, three seeds each, all with the full menu of 55 inputs. 43 models trained in a single GPU job, in 168 generations.</p>
+<table>
+<thead>
+<tr>
+<th>model</th>
+<th>parameters</th>
+<th>bytes</th>
+<th>best fill</th>
+<th>median fill (3 seeds)</th>
+<th>seeds ≥ 90% fill</th>
+<th>best win rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>h2</td>
+<td>121</td>
+<td>484</td>
+<td>95.1%</td>
+<td>79.5%</td>
+<td>1 / 3</td>
+<td>51.0%</td>
+</tr>
+<tr>
+<td>linear</td>
+<td>168</td>
+<td>672</td>
+<td>99.5%</td>
+<td>98.8%</td>
+<td>3 / 3</td>
+<td>98.1%</td>
+</tr>
+<tr>
+<td>h4</td>
+<td>239</td>
+<td>956</td>
+<td>91.9%</td>
+<td>89.2%</td>
+<td>1 / 3</td>
+<td>50.4%</td>
+</tr>
+<tr>
+<td>h8</td>
+<td>475</td>
+<td>1,900</td>
+<td>99.1%</td>
+<td>98.0%</td>
+<td>2 / 3</td>
+<td>97.0%</td>
+</tr>
+<tr>
+<td>h16</td>
+<td>947</td>
+<td>3,788</td>
+<td>97.0%</td>
+<td>94.6%</td>
+<td>2 / 3</td>
+<td>86.9%</td>
+</tr>
+<tr>
+<td>h32</td>
+<td>1,891</td>
+<td>7,564</td>
+<td>98.8%</td>
+<td>97.8%</td>
+<td>3 / 3</td>
+<td>92.7%</td>
+</tr>
+<tr>
+<td>h64</td>
+<td>3,779</td>
+<td>15,116</td>
+<td>99.4%</td>
+<td>99.2%</td>
+<td>3 / 3</td>
+<td>97.3%</td>
+</tr>
+</tbody>
+</table>
+<p class="caption">h2 has fewer parameters than "linear" because two hidden neurons are cheaper than 55 direct connections to each of the 3 outputs.</p>
+<p><img alt="Learning curves, one panel per model size, one line per seed" src="assets/fig/curves_core_n6.svg" /></p>
+<p class="caption">Each line is one training run (seed). Some runs of the small models stall at about half the board; others of the same size go on to win.</p>
+<p>Three things stood out:</p>
+<ul>
+<li><strong>Size barely matters here.</strong> The <em>linear</em> model, 168 parameters (672 bytes), filled 99.5% of the board on average and won 98.1% of the test games. The 3,779-parameter model did no better.</li>
+<li><strong>Failures are bad luck, not small brains.</strong> One seed each of h2, h8 and h16 got stuck around 50% fill, dying by running into itself, while other seeds of the same size won. That's an optimisation trap, not a capacity limit. So from here on I report how many seeds reach a level, not just the best one.</li>
+<li><strong>They survive like the cycle, but aren't faster than it here.</strong> The winning models need 8 to 16 steps per food; the Hamiltonian cycle needs 9.0. On a board this small, the fixed loop is already close to efficient, so there's little to gain. (Greedy eats every 4.9 steps, and never wins.)</li>
+</ul>
+<p>The obvious suspicion: the inputs include flood fills, i.e. a small search is already done for the network. Most of the rest of this study is about how much of the "intelligence" lives there.</p>
+<h3 id="2-which-inputs-matter-three-tests-that-disagree-in-useful-ways">2. Which inputs matter? Three tests that disagree in useful ways</h3>
+<p><strong>Scramble test.</strong> Take a trained model and, during play, shuffle one input across the 500 games being played at once, so it carries realistic values that belong to the wrong game. Measure how much the score drops (score = mean fill + win rate, so 0 to 2). I ran it on the three biggest models, twice each.</p>
+<p><img alt="Scramble importance on 6×6" src="assets/fig/F6_importance_n6.svg" /></p>
+<p class="caption">Drop in score when one input (left) or a whole group (right) is scrambled. Lines show the spread over 3 models × 2 repetitions. Decoys in orange.</p>
+<p>The decoys came last: 49th, 51st and 54th of 55, and the decoy group's drop was −0.005 ± 0.009, i.e. zero. That's the sanity check passing. The top three inputs are "can I still reach my tail if I go ahead / left", and "is the food straight ahead". The most useful <em>search</em> input is tail reachability, not the "how much free space" flood fill, which barely matters (0.12).</p>
+<p><strong>Remove and retrain.</strong> Scrambling asks "what does this trained model rely on". The harder question is "what does the problem need", so for each group I trained new models without it (2 seeds each).</p>
+<p><img alt="Remove and retrain on 6×6" src="assets/fig/F6b_remove_retrain.svg" /></p>
+<p class="caption">Each dot is one retrained model. The grey band is the spread of the three all-input models with the same size.</p>
+<p>This plot taught me the most about honest reporting. Removing the decoys, which carry nothing, still gave one seed 0.95 and the other 1.94. With two seeds, anything inside that range is noise. Only two groups are clearly needed: <strong>food</strong> (0.29 without it: the snake survives but has no idea where to go) and <strong>tail</strong> (0.84 and 0.93, almost no wins). Removing the 5×5 view made both seeds slightly <em>better</em>: fewer inputs, an easier search for the optimiser.</p>
+<p><strong>Let the AI choose (gating).</strong> Each input gets a learned on/off dial, and training pays a penalty for every dial left on. With a strong penalty, models kept only 17 or 18 of the 55 inputs at 94 to 96% fill.</p>
+<p><img alt="Gated inputs on 6×6" src="assets/fig/F6c_gated.svg" /></p>
+<p>But the dials didn't single out the decoys: one model kept all three. With evolution strategies the penalty's pull is tiny next to the noise of game outcomes, so the dials drift instead of closing. I'd trust gating more with gradient-based training.</p>
+<p><strong>Are the decoys secretly useful?</strong> In one gated model a decoy had the 4th-largest weight. My first thought was that a fresh random number could help a memoryless player break out of loops. I tested that directly by fixing each decoy to a constant (a shuffle can't test this: shuffled noise is still noise). The score changed by at most 0.01. The large weights cancel out further along. <strong>Weight size is a poor importance measure; behaviour tests are not.</strong></p>
+<h3 id="3-how-few-inputs-are-enough-remove-them-one-batch-at-a-time">3. How few inputs are enough? Remove them one batch at a time</h3>
+<p>The elimination ladder: start from a trained model with all 55 inputs, rank its inputs with the scramble test, keep the top <em>k</em>, retrain (starting from the previous model, two seeds), and repeat with smaller <em>k</em>.</p>
+<p><img alt="The elimination ladder on 6×6" src="assets/fig/F7_ladder.svg" /></p>
+<table>
+<thead>
+<tr>
+<th>inputs kept</th>
+<th>mean fill</th>
+<th>win rate</th>
+<th>which ones (from 6 down)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>55</td>
+<td>98.8%</td>
+<td>92.7%</td>
+<td>all</td>
+</tr>
+<tr>
+<td>24</td>
+<td>99.7%</td>
+<td>98.8%</td>
+<td></td>
+</tr>
+<tr>
+<td>16</td>
+<td>99.6%</td>
+<td>97.9%</td>
+<td></td>
+</tr>
+<tr>
+<td>10</td>
+<td>99.7%</td>
+<td>98.5%</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>6</strong></td>
+<td><strong>99.3%</strong></td>
+<td><strong>93.5%</strong></td>
+<td>danger on the right, food is ahead, hunger, can I still reach my tail if I go ahead / left / right</td>
+</tr>
+<tr>
+<td>4</td>
+<td>87.3%</td>
+<td>52.7%</td>
+<td>food is ahead + tail reachable ahead / left / right</td>
+</tr>
+<tr>
+<td>3</td>
+<td>87.3%</td>
+<td>52.7%</td>
+<td>food is ahead + tail reachable ahead / right</td>
+</tr>
+<tr>
+<td>2</td>
+<td>9.8%</td>
+<td>0%</td>
+<td>food is ahead + tail reachable right</td>
+</tr>
+<tr>
+<td>1</td>
+<td>9.8%</td>
+<td>0%</td>
+<td>food is ahead</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Six inputs are enough to win 93.5% of 6×6 games.</strong> Three of the six are the flood fills that ask "if I move this way, can I still reach my own tail?". That one question carries most of the intelligence: following your tail is a known safe strategy (the tail always moves out of the way), and it also covers "danger" for free, because moving into a wall leaves the tail unreachable.</p>
+<p>Then the ladder does two odd things. The 4- and 3-input models score <em>exactly</em> the same, to the decimal. And at 2 inputs the score collapses to 9.8%, the level of random play.</p>
+<h3 id="4-when-the-network-is-just-a-lookup-table-try-every-lookup-table">4. When the network is just a lookup table, try every lookup table</h3>
+<p>With three yes/no inputs there are only 2³ = 8 possible situations, and the network chooses one of 3 moves in each. So however many neurons it has, it can only ever be one of 3⁸ = <strong>6,561 possible players</strong>. That's few enough to play <em>every one of them</em>, at the same time, on the GPU, which took 13 seconds.</p>
+<p><img alt="Every possible player for tiny input sets" src="assets/fig/F7b_exhaustive_n6.svg" /></p>
+<p class="caption">Blue: the best of all possible players for that input set. Orange ring: what evolution strategies found.</p>
+<ul>
+<li><strong>For the 3-input set, ES found the exact optimum.</strong> The best of all 6,561 players fills 87.3% and wins 52.7%, the same numbers on the same 1,000 test games as the trained network. It is the same player. That also explains the tie with 4 inputs: the 4-input model had already stopped using "tail reachable left".</li>
+<li><strong>For 2 and 1 inputs, ES failed.</strong> The best 2-input player fills 34.8% and ES got 9.8%; with 1 input, 22.0% vs 9.8%. With so few yes/no inputs, nudging the weights almost never changes any of the 4 or 8 decisions. Every jittered copy plays identically, so ES has nothing to follow. This isn't a lack of information. It's a flat landscape.</li>
+<li><strong>No single kind of input works alone.</strong> The best possible player using only the three danger inputs fills 11.7%: it survives but never finds food, so it starves. Only food direction: 29.2% (it eats, then traps itself). Only tail reachability: 11.7%. Combining <em>food</em> and <em>tail</em> is what works.</li>
+</ul>
+<p>The best 3-input player, written out in full:</p>
+<pre><code class="language-text">if the food is ahead and going ahead keeps my tail reachable:    go straight
+elif turning right keeps my tail reachable:                      turn right
+elif going ahead keeps my tail reachable:                        go straight
+else:                                                            turn left
+</code></pre>
+<p>Four lines, eight situations, no neural network needed, and it wins more than half of all 6×6 games.</p>
+<h3 id="5-is-the-flood-fill-doing-the-thinking">5. Is the flood fill doing the thinking?</h3>
+<p>The tail-reachability inputs are a search: before the network sees them, a flood fill has already explored the board. So "a 168-parameter network wins" is partly "a flood fill plus a 168-parameter network wins". To see how much, I trained the same model sizes on two input sets <em>without</em> any search:</p>
+<ul>
+<li><strong>No flood fills (49 inputs):</strong> everything except free space and tail reachability. The network still gets danger, distances, food direction, its tail's position, its length and hunger, and the 5×5 window around its head.</li>
+<li><strong>Classic (6 inputs):</strong> danger ahead/left/right + food ahead/left/right. These are the inputs most Snake-AI tutorials use.</li>
+</ul>
+<p><img alt="The map on 6×6" src="assets/fig/F8_heatmap_n6.svg" /></p>
+<p class="caption">Best mean fill over seeds for each input set (rows) and model size (columns).</p>
+<p>MAP_NOSEARCH_PARAGRAPH</p>
+<p><strong>Classic inputs hit a wall that size can't fix.</strong> From 21 parameters (linear) to 643 (h64), every classic model ends at 54 to 65% fill and none ever wins. It still beats the greedy baseline (43%), but it dies the same way, by trapping itself (93 to 99% of deaths). Six yes/no inputs simply don't contain the information needed to avoid traps, and more neurons don't help.</p>
+<p>RESULTS_PENDING</p>
+<h2 id="what-id-be-careful-about">What I'd be careful about</h2>
+<ul>
+<li><strong>Budgets, not limits.</strong> Every model trained for a fixed budget of generations and GPU minutes on one laptop. "Model X reached 70%" means "within this budget". The no-flood-fill models in particular were still improving when their time ran out.</li>
+<li><strong>Few seeds.</strong> Most cells have 2 or 3 seeds. The decoy control showed that two seeds of the <em>same</em> setup can differ by 0.17 in fill, so I only trust differences larger than that, or ones confirmed by a second method.</li>
+<li><strong>Evolution strategies have blind spots.</strong> With a handful of yes/no inputs the search landscape is flat, and starting from a previous model can leave ES stuck on a plateau (the ladder's 1- and 2-input steps). Where that mattered I checked against an exhaustive search instead of trusting the trained model.</li>
+<li><strong>The inputs are hand-made.</strong> "55 inputs" is my menu, not the space of all possible inputs, and the flood-fill inputs hand the network a piece of planning. Results about "how small" always come with "given which inputs".</li>
+<li><strong>One human.</strong> The human baseline is me, on 10 games per board, not a study of people.</li>
+</ul>
+</main>
+<footer class="wrap foot">Made by Talha Tahir · <a href="https://github.com/talhatahir-10xe/tiny-snake-brains">source</a> · MIT license</footer>
+</body>
+</html>

@@ -44,7 +44,7 @@ Two fixes, both plain PyTorch:
 
 ![Game steps per second vs. number of games simulated at once](../figures/F3_throughput.svg)
 
-*Game steps per second on 8×8 (log scales). With all 55 inputs and 16,384 games at once, the compiled GPU path does 2.4 million game steps per second: 2.8× the same code without `torch.compile` (0.87 M), and about 40× the CPU (59 k at 4,096 games). Without the flood-fill inputs it's 22.6 M/s; the bare game rules alone run at 46.8 M/s. The flood fills (repeat a spreading step until nothing changes, for each possible move) are by far the most expensive part.*
+*Game steps per second on 8×8 (log scales). With all 55 inputs and 16,384 games at once, the compiled GPU path does 2.6 million game steps per second: 2.4× the same code without `torch.compile` (1.1 M), and about 45× the CPU (59 k at 4,096 games). Without the flood-fill inputs it's 25 M/s; the bare game rules alone run at 46 M/s. The flood fills (repeat a spreading step until nothing changes, for each possible move) are by far the most expensive part.*
 
 ### Same seed, same game, in three languages
 
@@ -240,3 +240,12 @@ MAP_NOSEARCH_PARAGRAPH
 **Classic inputs hit a wall that size can't fix.** From 21 parameters (linear) to 643 (h64), every classic model ends at 54 to 65% fill and none ever wins. It still beats the greedy baseline (43%), but it dies the same way, by trapping itself (93 to 99% of deaths). Six yes/no inputs simply don't contain the information needed to avoid traps, and more neurons don't help.
 
 RESULTS_PENDING
+
+## What I'd be careful about
+
+- **Budgets, not limits.** Every model trained for a fixed budget of generations and GPU minutes on one laptop. "Model X reached 70%" means "within this budget". The no-flood-fill models in particular were still improving when their time ran out.
+- **Few seeds.** Most cells have 2 or 3 seeds. The decoy control showed that two seeds of the *same* setup can differ by 0.17 in fill, so I only trust differences larger than that, or ones confirmed by a second method.
+- **Evolution strategies have blind spots.** With a handful of yes/no inputs the search landscape is flat, and starting from a previous model can leave ES stuck on a plateau (the ladder's 1- and 2-input steps). Where that mattered I checked against an exhaustive search instead of trusting the trained model.
+- **The inputs are hand-made.** "55 inputs" is my menu, not the space of all possible inputs, and the flood-fill inputs hand the network a piece of planning. Results about "how small" always come with "given which inputs".
+- **One human.** The human baseline is me, on 10 games per board, not a study of people.
+

@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 330" font-family="DejaVu Sans, system-ui, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">The batched arena</title>
+  <desc id="d">One training step: game state tensors for thousands of games feed the input features, which feed many tiny networks at once; their chosen actions update every game in one vectorized step.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#666666"/>
+    </marker>
+  </defs>
+  <rect width="880" height="330" fill="#ffffff"/>
+
+  <!-- 1. state -->
+  <g transform="translate(20,40)">
+    <text x="0" y="0" font-size="15" font-weight="bold" fill="#191919">1. Game state</text>
+    <text x="0" y="20" font-size="12" fill="#666666">B games as tensors on the GPU</text>
+    <g transform="translate(18,44)">
+      <rect x="16" y="-12" width="120" height="120" rx="6" fill="#f1efe8" stroke="#c9c7bf"/>
+      <rect x="8" y="-6" width="120" height="120" rx="6" fill="#f1efe8" stroke="#c9c7bf"/>
+      <rect x="0" y="0" width="120" height="120" rx="6" fill="#f1efe8" stroke="#9c9a92"/>
+      <!-- body ages -->
+      <g font-size="12" text-anchor="middle" font-weight="bold">
+        <rect x="20" y="50" width="20" height="20" rx="3" fill="#b6d5f8"/><text x="30" y="65" fill="#0e3d7e">1</text>
+        <rect x="40" y="50" width="20" height="20" rx="3" fill="#84b9f3"/><text x="50" y="65" fill="#0e3d7e">2</text>
+        <rect x="60" y="50" width="20" height="20" rx="3" fill="#338ced"/><text x="70" y="65" fill="#ffffff">3</text>
+        <rect x="60" y="30" width="20" height="20" rx="3" fill="#1757ac"/><text x="70" y="45" fill="#ffffff">4</text>
+      </g>
+      <circle cx="100" cy="40" r="7" fill="#f2a600"/>
+    </g>
+    <text x="0" y="200" font-size="11.5" fill="#191919">grid[b, r, c] = steps until the cell frees</text>
+    <text x="0" y="217" font-size="11.5" fill="#666666">tail = 1, head = length, empty = 0</text>
+    <text x="0" y="234" font-size="11.5" fill="#666666">+ head, heading, food, seed … per game</text>
+  </g>
+
+  <!-- 2. features -->
+  <g transform="translate(250,40)">
+    <text x="0" y="0" font-size="15" font-weight="bold" fill="#191919">2. Inputs</text>
+    <text x="0" y="20" font-size="12" fill="#666666">up to 55 numbers per game</text>
+    <g transform="translate(0,40)" font-size="11.5">
+      <rect x="0" y="0" width="150" height="26" rx="5" fill="#e6f1fb"/><text x="10" y="17" fill="#0e3d7e">danger, local view</text>
+      <rect x="0" y="32" width="150" height="26" rx="5" fill="#e6f1fb"/><text x="10" y="49" fill="#0e3d7e">rays, food, tail</text>
+      <rect x="0" y="64" width="150" height="26" rx="5" fill="#fdeee6"/><text x="10" y="81" fill="#8a3a10">flood fill (search)</text>
+      <rect x="0" y="96" width="150" height="26" rx="5" fill="#f1efe8"/><text x="10" y="113" fill="#5f5e5a">decoys (noise)</text>
+    </g>
+    <text x="0" y="200" font-size="11.5" fill="#191919">a few batched gathers,</text>
+    <text x="0" y="217" font-size="11.5" fill="#666666">fused by torch.compile</text>
+  </g>
+
+  <!-- 3. brains -->
+  <g transform="translate(450,40)">
+    <text x="0" y="0" font-size="15" font-weight="bold" fill="#191919">3. Tiny brains</text>
+    <text x="0" y="20" font-size="12" fill="#666666">many models, one batched matmul</text>
+    <g transform="translate(10,44)" stroke="#9dc8f7" stroke-width="1.2">
+      <line x1="10" y1="10" x2="70" y2="30"/><line x1="10" y1="10" x2="70" y2="70"/>
+      <line x1="10" y1="50" x2="70" y2="30"/><line x1="10" y1="50" x2="70" y2="70"/>
+      <line x1="10" y1="90" x2="70" y2="30"/><line x1="10" y1="90" x2="70" y2="70"/>
+      <line x1="70" y1="30" x2="130" y2="15"/><line x1="70" y1="30" x2="130" y2="50"/><line x1="70" y1="30" x2="130" y2="85"/>
+      <line x1="70" y1="70" x2="130" y2="15"/><line x1="70" y1="70" x2="130" y2="50"/><line x1="70" y1="70" x2="130" y2="85"/>
+      <g fill="#ffffff" stroke="#191919">
+        <circle cx="10" cy="10" r="6"/><circle cx="10" cy="50" r="6"/><circle cx="10" cy="90" r="6"/>
+        <circle cx="70" cy="30" r="6"/><circle cx="70" cy="70" r="6"/>
+        <circle cx="130" cy="15" r="6"/><circle cx="130" cy="50" r="6"/><circle cx="130" cy="85" r="6"/>
+      </g>
+      <g stroke="none" font-size="11" fill="#191919">
+        <text x="142" y="19">left</text><text x="142" y="54">straight</text><text x="142" y="89">right</text>
+      </g>
+    </g>
+    <text x="0" y="200" font-size="11.5" fill="#191919">runs × population × games</text>
+    <text x="0" y="217" font-size="11.5" fill="#666666">padded to one shape, masked</text>
+  </g>
+
+  <!-- 4. step -->
+  <g transform="translate(680,40)">
+    <text x="0" y="0" font-size="15" font-weight="bold" fill="#191919">4. Step</text>
+    <text x="0" y="20" font-size="12" fill="#666666">every game at once</text>
+    <g transform="translate(0,40)" font-size="11.5" fill="#191919">
+      <text x="0" y="12">move heads</text>
+      <text x="0" y="32">wall / body hit? → done</text>
+      <text x="0" y="52">body −1 (unless eating)</text>
+      <text x="0" y="72">write length at new head</text>
+      <text x="0" y="92">eaten? → new food from</text>
+      <text x="0" y="110" fill="#666666">hash(seed, food counter)</text>
+    </g>
+    <text x="0" y="200" font-size="11.5" fill="#191919">no Python loop over games</text>
+  </g>
+
+  <!-- arrows -->
+  <g stroke="#666666" stroke-width="1.6" fill="none" marker-end="url(#arr)">
+    <line x1="200" y1="150" x2="240" y2="150"/>
+    <line x1="410" y1="150" x2="448" y2="150"/>
+    <line x1="640" y1="150" x2="676" y2="150"/>
+    <path d="M760 285 C 760 315, 100 315, 100 290"/>
+  </g>
+  <text x="430" y="322" font-size="11.5" fill="#666666" text-anchor="middle">repeat until every game ends · 16,384 games ≈ 25M game-steps per second (8×8, 49 inputs without flood fills)</text>
+</svg>
