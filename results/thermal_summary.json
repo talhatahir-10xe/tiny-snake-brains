@@ -1,8 +1,12 @@
 {
- "hours": 2.3280555555555558,
+ "hours_logged": 2.8222222222222224,
  "gpu_max": 82.0,
  "cpu_max_30s": 97.5,
- "gpu_mean": 61.09591836734693,
- "resting_fraction": 0.3432282003710575,
- "pauses_hot": 100
+ "resting_fraction": 0.2795275590551181,
+ "pauses_hot": 100,
+ "after_retune": {
+  "gpu_mean": 70.0670859538784,
+  "gpu_p95": 73.0,
+  "hot_pause_fraction": 0.0
+ }
 }

@@ -75,16 +75,19 @@ This all ran overnight on a thin laptop, so thermals were a hard constraint, not
 
 The first thing the guard caught was me. `torch.compile` compiles kernels on every CPU core by default, and it pushed the CPU to 97 °C within seconds. I limited compilation to one thread. I also told CUDA to let the CPU *sleep* while it waits for the GPU, instead of busy-spinning: that cut the CPU time spent waiting from 100% of a core to about 3%, for about 3% lower speed.
 
-The second thing it caught was the GPU's speed. This laptop's GPU goes from 64 °C to 80 °C in about five seconds at full load, faster than one training iteration. Pausing *between* iterations always reacted too late: in the first 40 minutes the job spent 52% of its working time paused, and once it touched the 82 °C limit and stopped itself (losing nothing, thanks to the checkpoints). The fix was a **pacer inside the game loop**. Every 16 game steps it checks the latest GPU and CPU temperatures (read every half second) and sleeps just enough to hold a target duty cycle, lower the hotter it gets. After that, the GPU settled at a steady 60 to 72 °C, hot pauses fell from 52% to under a fifth of working time, and training got *faster* in wall-clock terms, because it no longer stopped and restarted.
+The second thing it caught was the GPU's speed. This laptop's GPU goes from 64 °C to 80 °C in about five seconds at full load, faster than one training iteration. Pausing *between* iterations always reacted too late: in the first 40 minutes the job spent 52% of its working time paused, and once it touched the 82 °C limit and stopped itself (losing nothing, thanks to the checkpoints). The fix was a **pacer inside the game loop**. Every 16 game steps it checks the latest GPU and CPU temperatures (read every half second) and sleeps just enough to hold a target duty cycle, lower the hotter it gets. After that, the GPU settled at a steady 60 to 72 °C, hot pauses fell from 52% of working time to 18%, and to zero once I retuned it, and training got *faster* in wall-clock terms, because it no longer stopped and restarted.
 
 | | time paused (hot) | GPU mean / 95th pct / max |
 |---|---|---|
 | pausing between iterations only | 52% | 68.7 / 78 / 82 °C (one emergency stop) |
-| with the in-loop pacer | 18% | 59.6 / 69 / 72 °C |
+| with the in-loop pacer (cautious table) | 18% | 59.6 / 69 / 72 °C |
+| pacer retuned to aim for ~71 °C | 0% | 70.1 / 73 / 82 °C (see below) |
 
 ![Temperatures over the overnight run](../figures/F4_thermal.svg)
 
-*THERMAL_CAPTION_PENDING*
+*Temperatures through the night (30-second averages). Grey: the scheduled 5-minute break every 15 minutes; orange: paused because something was too hot. Before 06:55, the guard could only pause between iterations, so the GPU sawed up and down against its limit. The first pacer was too cautious (GPU in the 50s, training at half speed); after retuning at 08:00 the GPU sits flat at about 70 °C with no hot pauses. The orange CPU block around 07:05 was my own mistake: a CPU-heavy analysis script I started next to training.*
+
+One more gap showed up at 08:54. The final evaluation of a big job (84 models × 1,000 games, with flood fills) is one long loop with no iteration boundaries, so the pause logic never ran, and the pacer alone let the GPU climb to 82 °C for about a minute. Now the pacer itself also *holds* the loop whenever the GPU reaches 75 °C (or the CPU 92 °C), until it's 6 °C cooler.
 
 ## The 55 inputs
 

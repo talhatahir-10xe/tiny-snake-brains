@@ -68,35 +68,58 @@ def fig_throughput():
 def fig_thermal():
     if not have("thermal_log.csv"):
         return
+    import matplotlib.dates as mdates
     df = pd.read_csv(R / "thermal_log.csv", on_bad_lines="skip")
     df["t"] = pd.to_datetime(df.timestamp, errors="coerce")
-    df = df.dropna(subset=["t"])
-    start = df.t.min()
-    # longest continuous session (gaps < 20 min)
-    gaps = df.t.diff().dt.total_seconds().fillna(0) > 1200
-    df["session"] = gaps.cumsum()
-    best = df.groupby("session").t.agg(lambda s: s.max() - s.min()).idxmax()
-    d = df[df.session == best].copy()
-    d["h"] = (d.t - d.t.min()).dt.total_seconds() / 3600
-    d["gpu_s"] = pd.to_numeric(d.gpu_c, errors="coerce").rolling(6, min_periods=1).mean()
-    d["cpu_s"] = pd.to_numeric(d.cpu_c, errors="coerce").rolling(6, min_periods=1).mean()
-    fig, ax = plt.subplots(figsize=(10, 3.6))
+    d = df.dropna(subset=["t"]).sort_values("t").copy()
+    for c in ("gpu_c", "cpu_c"):
+        d[c] = pd.to_numeric(d[c], errors="coerce")
+    # break the lines where nothing was logged (no job running) instead of drawing straight segments
+    gap = d.t.diff().dt.total_seconds().fillna(0) > 60
+    d["seg"] = gap.cumsum()
+    d["gpu_s"] = d.groupby("seg").gpu_c.transform(lambda x: x.rolling(6, min_periods=1).mean())
+    d["cpu_s"] = d.groupby("seg").cpu_c.transform(lambda x: x.rolling(6, min_periods=1).mean())
     resting = d.state.isin(["cooling_break", "paused_hot", "between_runs"])
-    ax.fill_between(d.h, 0, 1, where=resting, transform=ax.get_xaxis_transform(), color=GRID, alpha=0.7, lw=0,
-                    label="cooling break / pause")
-    ax.plot(d.h, d.cpu_s, color=ORANGE, lw=1.4, label="CPU")
-    ax.plot(d.h, d.gpu_s, color=BLUE, lw=1.4, label="GPU")
-    ax.axhline(75, color=BLUE, ls=":", lw=1); ax.text(d.h.max(), 75, " GPU pause 75°C", va="center", fontsize=8.5, color=MUTED)
-    ax.axhline(85, color=ORANGE, ls=":", lw=1); ax.text(d.h.max(), 85, " CPU pause 85°C", va="center", fontsize=8.5, color=MUTED)
-    ax.set_ylim(30, 100)
-    ax.set_xlabel("hours into the overnight run"); ax.set_ylabel("°C (30 s average)")
-    ax.set_title("Keeping the laptop alive: temperatures over the night")
-    ax.legend(loc="lower right", ncol=3)
+    hot = d.state.eq("paused_hot")
+    fig, axes = plt.subplots(2, 1, figsize=(10, 5.2), sharex=True)
+    day = d.t.min().normalize()
+    marks = [(day + pd.Timedelta(hours=6, minutes=55), "in-loop pacer"),
+             (day + pd.Timedelta(hours=8), "pacer retuned"),
+             (day + pd.Timedelta(hours=9, minutes=12), "hold added")]
+    for ax, col, color, name, lines in [
+            (axes[0], "gpu_s", BLUE, "GPU", [(75, "pause 75 °C"), (82, "stop 82 °C")]),
+            (axes[1], "cpu_s", ORANGE, "CPU (package)", [(85, "pause 85 °C"), (97, "stop 97 °C")])]:
+        ax.fill_between(d.t, 0, 1, where=resting, transform=ax.get_xaxis_transform(), color=GRID, alpha=0.8,
+                        lw=0, step="post", label="scheduled break")
+        ax.fill_between(d.t, 0, 1, where=hot, transform=ax.get_xaxis_transform(), color=ORANGE, alpha=0.18,
+                        lw=0, step="post", label="paused: too hot")
+        for _, g in d.groupby("seg"):
+            ax.plot(g.t, g[col], color=color, lw=1.3)
+        for y, lab in lines:
+            ax.axhline(y, color=MUTED, ls=":", lw=1)
+            ax.text(d.t.min(), y + 0.6, lab, va="bottom", ha="left", fontsize=8.5, color=MUTED)
+        for x, lab in marks:
+            if d.t.min() < x < d.t.max():
+                ax.axvline(x, color=TEXT, lw=0.9, ls="--")
+        ax.set_ylim(35, 101)
+        ax.set_ylabel("°C (30 s avg)")
+        ax.set_title(name, loc="left", fontsize=10.5)
+    for x, lab in marks:
+        if d.t.min() < x < d.t.max():
+            axes[0].text(x, 100, " " + lab, va="top", ha="left", fontsize=8.5)
+    axes[0].legend(loc="lower right", fontsize=8.5, ncol=2)
+    axes[1].xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
+    axes[1].set_xlabel("time of night (PKT)")
+    fig.suptitle("Keeping the laptop alive: temperatures through the night", x=0.01, ha="left",
+                 fontweight="bold", fontsize=12)
     save(fig, F / "F4_thermal"); made.append("F4_thermal")
-    summ = {"hours": float(d.h.max()), "gpu_max": float(pd.to_numeric(d.gpu_c, errors="coerce").max()),
-            "cpu_max_30s": float(d.cpu_s.max()), "gpu_mean": float(d.gpu_s.mean()),
-            "resting_fraction": float(resting.mean()),
-            "pauses_hot": int((d.state.eq("paused_hot") & ~d.state.shift().eq("paused_hot")).sum())}
+    train = d[d.context.notna() & ~resting]
+    after = train[train.t >= marks[1][0]]
+    summ = {"hours_logged": float(len(d) * 5 / 3600), "gpu_max": float(d.gpu_c.max()),
+            "cpu_max_30s": float(d.cpu_s.max()), "resting_fraction": float(resting.mean()),
+            "pauses_hot": int((hot & ~hot.shift(fill_value=False)).sum()),
+            "after_retune": {"gpu_mean": float(after.gpu_c.mean()), "gpu_p95": float(after.gpu_c.quantile(.95)),
+                             "hot_pause_fraction": float(d[d.t >= marks[1][0]].state.eq("paused_hot").mean())}}
     (R / "thermal_summary.json").write_text(json.dumps(summ, indent=1))
 
 
