@@ -271,6 +271,7 @@ STEPS = {
     "CORE8": lambda: CORE(8), "SCRAMBLE8": lambda: SCRAMBLE(8), "LADDER8": lambda: LADDER_EXP(8),
     "MAP8": lambda: MAP(8),
     "JUMP6": lambda: JUMP(6),
+    "CLASSIC6": lambda: CLASSIC_LONG(6),
     "CORE10": lambda: CORE(10), "SCRAMBLE10": lambda: SCRAMBLE(10),
     "JUMP8": lambda: JUMP(8),
     "EXHAUST6": lambda: EXHAUST(6), "EXHAUST8": lambda: EXHAUST(8),
@@ -344,6 +345,17 @@ def NOSEARCH_LONG(n):
             for a in ["linear", "mlp_h8", "mlp_h16", "mlp_h32", "mlp_h64"] for s in range(3)]
     cfg = es_cfg(n, pop=128, max_gens=1200, max_busy_minutes=20 if n <= 6 else 30)
     run_es_job(f"nosearch_long_n{n}", n, runs, cfg, experiment_of=lambda s: "E4", log=log)
+
+
+def CLASSIC_LONG(n):
+    """Same long budget for the classic 6 inputs: is their plateau an information limit or under-training?"""
+    if not job_done(f"map_n{n}_cheap") or job_done(f"classic_long_n{n}"):
+        return
+    feats = NAMED_SETS["CLASSIC"]
+    runs = [RunSpec(f"CLASSIC-long_{a}_s{s}", a, feats, seed=s)
+            for a in ["linear", "mlp_h8", "mlp_h16", "mlp_h32", "mlp_h64"] for s in range(3)]
+    cfg = es_cfg(n, pop=128, max_gens=1200, max_busy_minutes=15)
+    run_es_job(f"classic_long_n{n}", n, runs, cfg, experiment_of=lambda s: "E4", log=log)
 
 
 def _script(name):
