@@ -261,6 +261,12 @@ def fig_ladder():
         n = int(d.board.iloc[0])
         ax.plot(d["size"], d["fill"], marker="o", color=c, label=f"{n}×{n} fill")
         ax.plot(d["size"], d["win"], marker="s", ls="--", color=c, alpha=0.7, label=f"{n}×{n} win rate")
+        for _, r in d.iterrows():  # name what was dropped on the last few steps
+            gone = [x for x in str(r.removed_at_step).split("|") if x and x != "nan"]
+            if 0 < len(gone) <= 2 and r["size"] <= 6:
+                ax.annotate("drop " + " & ".join(PLAIN.get(x, x) for x in gone), (r["size"], r["fill"]),
+                            xytext=(0, 9), textcoords="offset points", ha="center", fontsize=8, color=MUTED,
+                            rotation=0)
     ax.set_xscale("log")
     ax.set_xticks([1, 2, 3, 4, 6, 10, 16, 24, 55]); ax.set_xticklabels([1, 2, 3, 4, 6, 10, 16, 24, 55])
     ax.invert_xaxis()
