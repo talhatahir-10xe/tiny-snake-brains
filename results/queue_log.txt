@@ -10,3 +10,11 @@
 2026-12-18 06:53:34 cooled down (GPU 41.0 C, CPU 41.0 C) after 10 min
 2026-12-18 06:53:34 step CORE6: start
 2026-12-18 06:55:00 step CORE6: stopped by request after 1.4 min; progress saved. Resume with: python3 scripts/run_queue.py
+2026-12-18 06:55:11 restart: new pacer + editable queue order (configs/queue.txt), same deadline 14:11
+2026-12-18 06:55:11 queue start: 17 steps, budget 8.0 h (until 14:11)
+2026-12-18 06:55:11 reminder: keep the laptop plugged in, on a hard flat surface, vents clear.
+2026-12-18 06:55:11 step E0: start
+2026-12-18 06:55:14 step E0: finished in 0.0 min
+2026-12-18 06:55:14 step BENCH: start
+2026-12-18 06:55:16 step BENCH: finished in 0.0 min
+2026-12-18 06:55:16 step CORE6: start
