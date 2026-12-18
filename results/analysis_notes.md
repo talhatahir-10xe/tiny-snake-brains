@@ -231,3 +231,17 @@ vs 300 × 64), all 15 runs fill >= 99.1% and win 95.8–99.8% of test games:
   **Exactly the 6×6 ladder's 4-input set.** Groups: food 1.24, tail 1.20, view 0.96, danger 0.45, rays 0.31, space 0.12,
   self 0, decoy -0.02.
 - Decoys rank 39, 40, 45 / 55 (not bottom): the weak s1 model adds noise; group-level decoy drop is ~0.
+
+## 11:59–12:56 TRANSFER8 (6×6 ladder's 10- and 6-input sets trained from scratch on 8×8; 30 busy-min, 150 gens)
+| set | model | params | fill (s0/s1) | wins (s0/s1) |
+|---|---|---|---|---|
+| ladder10 | h2 | 31 | .322/.282 | 0/0 |
+| ladder10 | **linear** | **33** | .325/**.995** | 0/**.975** |
+| ladder10 | h4 | 59 | .929/.991 | .660/.923 |
+| ladder10 | h8 | 115 | .942/.990 | .735/.883 |
+| ladder6 | h4 | 43 | .984/.934 | .898/.441 |
+| ladder6 | h8 | 83 | .321/.953 | 0/.599 |
+- **33 params (132 bytes) win 97.5% of 8×8 games** with the 6×6-derived inputs: the recipe transfers, and beats the
+  168-param all-input linear (93.7%). Bimodal seeds again (traps at ~0.32 fill).
+- 6-input set: wins up to 89.8% (h4, 43 params); main failure is starvation (10–56%), as with the 6×6 linear-on-6.
+- Winners are slow: 26.6 steps/food for the 33-param winner (Hamiltonian 16.0). Cautious tail-following.

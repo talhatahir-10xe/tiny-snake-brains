@@ -4,7 +4,7 @@
 
 ![The 31-parameter network, greedy and the Hamiltonian cycle playing the same game](figures/F2_gameplay_n6.gif)
 
-**Headline results (6×6 board, 1,000 held-out test games each):**
+**Headline results (6×6 unless marked, 1,000 held-out test games each; best seed shown, see the post for both):**
 
 | | parameters | bytes | inputs | board filled | games won |
 |---|---|---|---|---|---|
@@ -13,6 +13,8 @@
 | best possible player with 3 yes/no inputs (all 6,561 lookup tables tried) | (a table) | | 3 | 87.3% | 52.7% |
 | best "classic" model (danger + food direction, 6 inputs) | 323 | 1,292 | 6 | 65% | 0% |
 | greedy baseline / Hamiltonian cycle | | | | 43% / 100% | 0% / 100% |
+| **8×8:** linear on the same 10 inputs (chosen on 6×6) | 33 | 132 | 10 | 99.5% | 97.5% |
+| **8×8:** linear on all 55 inputs | 168 | 672 | 55 | 98.8% | 93.7% |
 
 | no flood fills (49 inputs), linear, trained 8× longer | 150 | 600 | 49 | 99.5% | 97.7% |
 

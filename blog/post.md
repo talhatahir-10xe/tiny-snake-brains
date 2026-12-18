@@ -5,7 +5,7 @@
 -->
 # 124 bytes that win at Snake
 
-A neural network with **31 parameters (124 bytes of weights)** wins 98% of its games of Snake on a 6×6 board. A plain linear model with 33 parameters wins 99.5%. Both lean on one clever input: a small search that answers *"if I go this way, can I still reach my own tail?"*. Take that search away, and a 150-parameter linear model still learns to win 96 to 98% of games, as long as you train it about eight times longer. My first, shorter run said it couldn't.
+A neural network with **31 parameters (124 bytes of weights)** wins 98% of its games of Snake on a 6×6 board. A plain linear model with 33 parameters wins 99.5%. Both lean on one clever input: a small search that answers *"if I go this way, can I still reach my own tail?"*. Take that search away, and a 150-parameter linear model still learns to win 96 to 98% of games, as long as you train it about eight times longer. My first, shorter run said it couldn't. And the recipe scales: on an 8×8 board, the same 33-parameter model with the same 10 inputs wins 97.5% of games.
 
 This is an overnight study, on one laptop GPU, of how small a Snake AI can be, how little information it needs, and which pieces of information actually matter. Everything here is reproducible from [the repo](https://github.com/talhatahir-10xe/tiny-snake-brains), and you can [play against the models in your browser](index.html).
 
@@ -337,7 +337,20 @@ The 8×8 remove-and-retrain runs (right panel of the figure in section 2; one se
 
 The scramble test on 8×8 points at **the same four inputs as on 6×6**: "is the food ahead?" and "can I still reach my tail if I go ahead / left / right?", far above everything else (drops of 0.9 to 1.2, then 0.2 for the next input). The decoys' group drop is zero, though individually they rank 39th to 45th rather than last: one of the two 8×8 models I scrambled was weak (it fills 75%), which makes its rankings noisy.
 
-TRANSFER8_PENDING
+**Does the 6×6 recipe carry over?** The cleanest test: take the exact 10 and 6 inputs the 6×6 ladder kept, and train tiny models on 8×8 from scratch, with no 8×8-specific selection at all (two seeds each, 30 GPU-minutes).
+
+| inputs (chosen on 6×6) | model | parameters | fill (seed 1 / seed 2) | wins (seed 1 / seed 2) |
+|---|---|---|---|---|
+| 10 | h2 | 31 | 32% / 28% | 0% / 0% |
+| 10 | **linear** | **33** | 33% / **99.5%** | 0% / **97.5%** |
+| 10 | h4 | 59 | 93% / 99.1% | 66% / 92.3% |
+| 10 | h8 | 115 | 94% / 99.0% | 74% / 88.3% |
+| 6 | h4 | 43 | 98.4% / 93% | 89.8% / 44% |
+| 6 | h8 | 83 | 32% / 95% | 0% / 60% |
+
+**Yes: 33 parameters, 132 bytes, win 97.5% of 8×8 games**, better than the 168-parameter linear model with all 55 inputs. The inputs that mattered on the small board are the ones that matter on the bigger one (the scramble test agrees). What doesn't carry over is reliability: 4 of the 12 runs fell into the same ~30% self-trap, so on 8×8 you'd want more seeds. The 2-neuron network that won on 6×6 didn't find a winning solution on 8×8 in either run. The 6-input models mostly fail by *starving*, the same weakness as the 6×6 linear model on those inputs.
+
+The 8×8 winners are cautious, though: the 33-parameter model needs 26.6 steps per food, against 16.0 for the Hamiltonian cycle. It wins by following its tail, not by racing.
 
 RESULTS_PENDING
 

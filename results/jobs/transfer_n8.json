@@ -1,0 +1,356 @@
+{
+ "job_id": "transfer_n8",
+ "board": 8,
+ "gens": 153,
+ "busy_s": 1800.0020939727635,
+ "wall_s": 3417.1664938926697,
+ "cfg": {
+  "pop": 128,
+  "episodes": 4,
+  "sigma": 0.1,
+  "lr": 0.03,
+  "weight_decay": 0.005,
+  "max_gens": 600,
+  "max_busy_minutes": 30,
+  "max_steps_factor": 6.0,
+  "val_every": 10,
+  "val_games": 256,
+  "eval_games": 1000,
+  "early_stop_score": 1.97,
+  "job_seed": 0
+ },
+ "runs": {
+  "ladder10from6_linear_s0": {
+   "experiment": "E4",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.0,
+    "mean_fill": 0.32475000619888306,
+    "median_length": 21.0,
+    "mean_length": 20.784000396728516,
+    "mean_steps": 824.0750122070312,
+    "steps_per_food": 46.3380012512207,
+    "death_wall": 0.0,
+    "death_self": 1.0,
+    "death_starve": 0.0
+   },
+   "params": 33,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger",
+    "view_r-1_c+0",
+    "view_r-1_c+1",
+    "view_r-1_c+2",
+    "view_r+0_c-1"
+   ],
+   "arch": "linear"
+  },
+  "ladder10from6_linear_s1": {
+   "experiment": "E4",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.9750000238418579,
+    "mean_fill": 0.994687557220459,
+    "median_length": 64.0,
+    "mean_length": 63.660003662109375,
+    "mean_steps": 1612.029052734375,
+    "steps_per_food": 26.574827194213867,
+    "death_wall": 0.0,
+    "death_self": 0.0,
+    "death_starve": 0.02500000037252903
+   },
+   "params": 33,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger",
+    "view_r-1_c+0",
+    "view_r-1_c+1",
+    "view_r-1_c+2",
+    "view_r+0_c-1"
+   ],
+   "arch": "linear"
+  },
+  "ladder10from6_mlp_h2_s0": {
+   "experiment": "E4",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.0,
+    "mean_fill": 0.3223281502723694,
+    "median_length": 20.0,
+    "mean_length": 20.62900161743164,
+    "mean_steps": 915.0040283203125,
+    "steps_per_food": 51.90333938598633,
+    "death_wall": 0.0,
+    "death_self": 1.0,
+    "death_starve": 0.0
+   },
+   "params": 31,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger",
+    "view_r-1_c+0",
+    "view_r-1_c+1",
+    "view_r-1_c+2",
+    "view_r+0_c-1"
+   ],
+   "arch": "mlp_h2"
+  },
+  "ladder10from6_mlp_h2_s1": {
+   "experiment": "E4",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.0,
+    "mean_fill": 0.2816406488418579,
+    "median_length": 18.0,
+    "mean_length": 18.025001525878906,
+    "mean_steps": 170.7670135498047,
+    "steps_per_food": 11.365524291992188,
+    "death_wall": 0.0,
+    "death_self": 0.9670000672340393,
+    "death_starve": 0.032999999821186066
+   },
+   "params": 31,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger",
+    "view_r-1_c+0",
+    "view_r-1_c+1",
+    "view_r-1_c+2",
+    "view_r+0_c-1"
+   ],
+   "arch": "mlp_h2"
+  },
+  "ladder10from6_mlp_h4_s0": {
+   "experiment": "E4",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.6600000262260437,
+    "mean_fill": 0.9287344217300415,
+    "median_length": 64.0,
+    "mean_length": 59.439002990722656,
+    "mean_steps": 926.3990478515625,
+    "steps_per_food": 16.41416358947754,
+    "death_wall": 0.0,
+    "death_self": 0.006000000052154064,
+    "death_starve": 0.33400002121925354
+   },
+   "params": 59,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger",
+    "view_r-1_c+0",
+    "view_r-1_c+1",
+    "view_r-1_c+2",
+    "view_r+0_c-1"
+   ],
+   "arch": "mlp_h4"
+  },
+  "ladder10from6_mlp_h4_s1": {
+   "experiment": "E4",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.9230000376701355,
+    "mean_fill": 0.9910469055175781,
+    "median_length": 64.0,
+    "mean_length": 63.427001953125,
+    "mean_steps": 1864.8370361328125,
+    "steps_per_food": 30.86098861694336,
+    "death_wall": 0.0,
+    "death_self": 0.0,
+    "death_starve": 0.07700000703334808
+   },
+   "params": 59,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger",
+    "view_r-1_c+0",
+    "view_r-1_c+1",
+    "view_r-1_c+2",
+    "view_r+0_c-1"
+   ],
+   "arch": "mlp_h4"
+  },
+  "ladder10from6_mlp_h8_s0": {
+   "experiment": "E4",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.7350000143051147,
+    "mean_fill": 0.9420000314712524,
+    "median_length": 64.0,
+    "mean_length": 60.288002014160156,
+    "mean_steps": 911.2040405273438,
+    "steps_per_food": 15.905669212341309,
+    "death_wall": 0.0,
+    "death_self": 0.0020000000949949026,
+    "death_starve": 0.2630000114440918
+   },
+   "params": 115,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger",
+    "view_r-1_c+0",
+    "view_r-1_c+1",
+    "view_r-1_c+2",
+    "view_r+0_c-1"
+   ],
+   "arch": "mlp_h8"
+  },
+  "ladder10from6_mlp_h8_s1": {
+   "experiment": "E4",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.8830000162124634,
+    "mean_fill": 0.9903750419616699,
+    "median_length": 64.0,
+    "mean_length": 63.384002685546875,
+    "mean_steps": 1384.299072265625,
+    "steps_per_food": 22.924930572509766,
+    "death_wall": 0.0,
+    "death_self": 0.017000000923871994,
+    "death_starve": 0.10000000149011612
+   },
+   "params": 115,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger",
+    "view_r-1_c+0",
+    "view_r-1_c+1",
+    "view_r-1_c+2",
+    "view_r+0_c-1"
+   ],
+   "arch": "mlp_h8"
+  },
+  "ladder6from6_mlp_h4_s0": {
+   "experiment": "E4",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.8980000615119934,
+    "mean_fill": 0.9840313196182251,
+    "median_length": 64.0,
+    "mean_length": 62.978004455566406,
+    "mean_steps": 2003.9410400390625,
+    "steps_per_food": 33.4112663269043,
+    "death_wall": 0.0,
+    "death_self": 0.0,
+    "death_starve": 0.10200000554323196
+   },
+   "params": 43,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h4"
+  },
+  "ladder6from6_mlp_h4_s1": {
+   "experiment": "E4",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.4410000145435333,
+    "mean_fill": 0.9337031841278076,
+    "median_length": 62.0,
+    "mean_length": 59.75700378417969,
+    "mean_steps": 1051.6650390625,
+    "steps_per_food": 18.52925682067871,
+    "death_wall": 0.0,
+    "death_self": 0.0,
+    "death_starve": 0.5590000152587891
+   },
+   "params": 43,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h4"
+  },
+  "ladder6from6_mlp_h8_s0": {
+   "experiment": "E4",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.0,
+    "mean_fill": 0.32148438692092896,
+    "median_length": 20.0,
+    "mean_length": 20.575000762939453,
+    "mean_steps": 1030.6080322265625,
+    "steps_per_food": 58.640567779541016,
+    "death_wall": 0.0,
+    "death_self": 1.0,
+    "death_starve": 0.0
+   },
+   "params": 83,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h8"
+  },
+  "ladder6from6_mlp_h8_s1": {
+   "experiment": "E4",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.5990000367164612,
+    "mean_fill": 0.9531875252723694,
+    "median_length": 64.0,
+    "mean_length": 61.00400161743164,
+    "mean_steps": 972.9930419921875,
+    "steps_per_food": 16.77458381652832,
+    "death_wall": 0.0,
+    "death_self": 0.0,
+    "death_starve": 0.4010000228881836
+   },
+   "params": 83,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h8"
+  }
+ }
+}
