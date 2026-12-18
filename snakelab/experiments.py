@@ -276,8 +276,27 @@ STEPS = {
 }
 
 
+def _script(name):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(name, ROOT_DIR / "scripts" / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def E8(boards):
+    """Inside the smallest winner (scripts/e8_inside.py), as a guarded queue step."""
+    get_guard()  # enables the thermal pacer inside rollouts
+    mf = _script("make_figures")
+    mf.setup()
+    mf.frontier_table()
+    _script("e8_inside").main(boards)
+
+
 def main():
     step = sys.argv[1]
+    if step.startswith("E8"):
+        return E8([int(x) for x in step.split("_")[1:] if x.isdigit()] or [6])
     if step in ("E7", "E7_6"):
         from .experiments_extra import E7
         return E7(6)

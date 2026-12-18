@@ -245,10 +245,11 @@ def gameplay_gif(pol, n, level, seed_index=0, max_frames=400):
     return str(out)
 
 
-def main():
+def main(boards=(6, 8, 10)):
     setup()
-    summary = {}
-    for n in [6, 8, 10]:
+    sp = RESULTS / "e8_summary.json"
+    summary = json.loads(sp.read_text()) if sp.exists() else {}
+    for n in boards:
         pol, level = pick_winner(n)
         if pol is None:
             continue
@@ -264,10 +265,10 @@ def main():
         (RESULTS / f"e8_tree_n{n}.txt").write_text(text)
         (RESULTS / f"e8_tree_n{n}.py").write_text(code + "\n")
         info["gif"] = gameplay_gif(pol, n, level)
-        summary[n] = info
+        summary[str(n)] = info
+        sp.write_text(json.dumps(summary, indent=1, default=str))
         print(f"  tree: {tinfo['leaves']} leaves, agrees {tinfo['agreement']:.3f}, "
               f"plays fill {tinfo['tree_eval']['mean_fill']:.3f} win {tinfo['tree_eval']['win_rate']:.3f}")
-    (RESULTS / "e8_summary.json").write_text(json.dumps(summary, indent=1, default=str))
 
 
 if __name__ == "__main__":
