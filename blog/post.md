@@ -267,7 +267,24 @@ I also retrained every model size from scratch on each of the ladder's input set
 
 So the flood fill is not where the intelligence has to live. A network can learn to stay out of traps from the 5×5 view around its head, its tail's direction and its hunger. What the flood fill buys is economy: it makes a **5× smaller network** possible (31 vs 150 parameters), it lets 3 yes/no inputs reach 87% fill, and it makes training far easier (winners appeared within the short budget). That is a real finding, and I'd have reported the opposite if I had stopped at the map. In this study, "this model can't do it" often turned out to mean "this model hasn't been trained enough yet".
 
-SCRAMBLE_NS_PENDING
+**So what replaces the flood fill?** I ran the scramble test on two long-trained no-search models (the linear one and an h16):
+
+![Scramble importance without flood fills](../figures/F6_importance_nosearch_n6.svg)
+
+*Same test as section 2, on two models trained without any flood-fill inputs. The lines show the spread between the two models, which lean on somewhat different cells.*
+
+They rely almost entirely on the cells right next to their head: "is the cell ahead blocked?" and the three danger inputs. Scrambling *any one* of them wipes out about 1.8 of the 2-point score. The decoys still come last (44th, 46th and 49th of 49).
+
+Local cells can't tell you whether a move traps you three turns later, so how do these models avoid traps? I measured how *routine* their paths are: for every cell, how often the snake leaves it in the same direction, pooled over 200 games. A Hamiltonian cycle scores 1.0 by definition.
+
+| model | same move per cell (all steps) | once the snake fills half the board |
+|---|---|---|
+| no flood fills, h16 (851 params) | 0.89 | **0.998** |
+| no flood fills, linear (150 params) | 0.66 | 0.67 |
+| flood fills, h2 (31 params) | 0.83 | 0.80 |
+| flood fills, linear (33 params) | 0.85 | 0.82 |
+
+The h16 model found the classic answer on its own: early on its path varies from game to game, but once the snake is long it settles into **a fixed route through every cell**, essentially a Hamiltonian cycle it learned rather than was given. The no-search linear model is the odd one: it stays adaptive throughout, yet still wins 96 to 98%.
 
 **Classic inputs hit a wall that size can't fix.** From 21 parameters (linear) to 643 (h64), every classic model ends at 54 to 65% fill and none ever wins. And here, unlike the no-flood-fill set, longer training changes nothing: with the same eight-times budget, all 15 classic models end between 59% and 65% fill, and none wins more than 0.2% of games. Seven of them, from the linear model to h64, end on *identical* numbers: with six yes/no inputs there are only 64 situations, so very different networks converge to the same lookup table. It still beats the greedy baseline (43%), but it dies the same way, by trapping itself (93 to 99% of deaths). Six yes/no inputs simply don't contain the information needed to avoid traps, and more neurons don't help.
 

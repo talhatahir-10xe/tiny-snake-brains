@@ -418,7 +418,43 @@ else:                                                            turn left
 <p class="caption">Hollow: the map's short training. Filled: the long rerun with eight times the budget. Blue: 49 inputs without flood fills. Orange: the classic 6 inputs. Star: the smallest model with flood-fill inputs that wins at least 90%.</p>
 <p><strong>All 15 long-trained models fill at least 99% of the board and win 96 to 99.8% of games.</strong> That includes the plain linear model: <strong>150 parameters, no search of any kind, 96 to 98% wins</strong> across its three seeds. They are also quicker. The no-search winners need about 8 to 9.5 steps per food, slightly faster than the Hamiltonian cycle (9.0), while the tiny flood-fill models dawdle at 16 to 19.</p>
 <p>So the flood fill is not where the intelligence has to live. A network can learn to stay out of traps from the 5×5 view around its head, its tail's direction and its hunger. What the flood fill buys is economy: it makes a <strong>5× smaller network</strong> possible (31 vs 150 parameters), it lets 3 yes/no inputs reach 87% fill, and it makes training far easier (winners appeared within the short budget). That is a real finding, and I'd have reported the opposite if I had stopped at the map. In this study, "this model can't do it" often turned out to mean "this model hasn't been trained enough yet".</p>
-<p>SCRAMBLE_NS_PENDING</p>
+<p><strong>So what replaces the flood fill?</strong> I ran the scramble test on two long-trained no-search models (the linear one and an h16):</p>
+<p><img alt="Scramble importance without flood fills" src="assets/fig/F6_importance_nosearch_n6.svg" /></p>
+<p class="caption">Same test as section 2, on two models trained without any flood-fill inputs. The lines show the spread between the two models, which lean on somewhat different cells.</p>
+<p>They rely almost entirely on the cells right next to their head: "is the cell ahead blocked?" and the three danger inputs. Scrambling <em>any one</em> of them wipes out about 1.8 of the 2-point score. The decoys still come last (44th, 46th and 49th of 49).</p>
+<p>Local cells can't tell you whether a move traps you three turns later, so how do these models avoid traps? I measured how <em>routine</em> their paths are: for every cell, how often the snake leaves it in the same direction, pooled over 200 games. A Hamiltonian cycle scores 1.0 by definition.</p>
+<table>
+<thead>
+<tr>
+<th>model</th>
+<th>same move per cell (all steps)</th>
+<th>once the snake fills half the board</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>no flood fills, h16 (851 params)</td>
+<td>0.89</td>
+<td><strong>0.998</strong></td>
+</tr>
+<tr>
+<td>no flood fills, linear (150 params)</td>
+<td>0.66</td>
+<td>0.67</td>
+</tr>
+<tr>
+<td>flood fills, h2 (31 params)</td>
+<td>0.83</td>
+<td>0.80</td>
+</tr>
+<tr>
+<td>flood fills, linear (33 params)</td>
+<td>0.85</td>
+<td>0.82</td>
+</tr>
+</tbody>
+</table>
+<p>The h16 model found the classic answer on its own: early on its path varies from game to game, but once the snake is long it settles into <strong>a fixed route through every cell</strong>, essentially a Hamiltonian cycle it learned rather than was given. The no-search linear model is the odd one: it stays adaptive throughout, yet still wins 96 to 98%.</p>
 <p><strong>Classic inputs hit a wall that size can't fix.</strong> From 21 parameters (linear) to 643 (h64), every classic model ends at 54 to 65% fill and none ever wins. And here, unlike the no-flood-fill set, longer training changes nothing: with the same eight-times budget, all 15 classic models end between 59% and 65% fill, and none wins more than 0.2% of games. Seven of them, from the linear model to h64, end on <em>identical</em> numbers: with six yes/no inputs there are only 64 situations, so very different networks converge to the same lookup table. It still beats the greedy baseline (43%), but it dies the same way, by trapping itself (93 to 99% of deaths). Six yes/no inputs simply don't contain the information needed to avoid traps, and more neurons don't help.</p>
 <h3 id="6-inside-the-31-parameter-winner">6. Inside the 31-parameter winner</h3>
 <p>The smallest network that wins at least 90% of 6×6 games has 10 inputs, one hidden layer of <strong>2 neurons</strong>, and 31 parameters. Here's all of it:</p>

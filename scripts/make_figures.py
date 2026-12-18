@@ -184,8 +184,9 @@ def fig_importance():
         ax.set_yticklabels([PLAIN.get(nm, nm) for nm in top.name], fontsize=9)
         ax.axvline(0, color=MUTED, lw=0.8)
         ax.set_xlabel("drop in score (fill + win rate) when scrambled")
-        ax.set_title(f"Top 20 single inputs, {n}×{n}" + (" — models without flood fills" if tag else "")
-                     + " (decoys in orange)", loc="left", fontsize=10.5)
+        ax.set_title("Top 20 single inputs (decoys in orange)", loc="left", fontsize=10.5)
+        fig.suptitle(f"Scramble test, {n}×{n}" + (": models trained without flood fills" if tag else ""),
+                     x=0.01, ha="left", fontweight="bold", fontsize=12)
         grp = df[df.kind == "group"].groupby("name").drop_score.agg(["mean", "std", "count"]).reset_index()
         single = df[(df.kind == "feature") & df.name.isin([g for g in GROUPS if len(GROUPS[g]) == 1])]
         grp["ci"] = 1.96 * grp["std"].fillna(0) / np.sqrt(grp["count"])
@@ -195,9 +196,9 @@ def fig_importance():
                 color=[ORANGE if g == "decoy" else AQUA for g in grp.name], error_kw={"ecolor": MUTED, "lw": 1})
         ax.set_yticks(range(len(grp))); ax.set_yticklabels(grp.name)
         ax.axvline(0, color=MUTED, lw=0.8)
-        ax.set_title("Whole groups scrambled together")
+        ax.set_title("Whole groups scrambled together", loc="left", fontsize=10.5)
         ax.set_xlabel("drop in score")
-        fig.tight_layout()
+        fig.tight_layout(rect=(0, 0, 1, 0.97))
         save(fig, F / f"F6_importance{tag}_n{n}"); made.append(f"F6_importance{tag}_n{n}")
 
 
