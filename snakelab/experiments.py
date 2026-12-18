@@ -274,7 +274,7 @@ def main():
         return E7(6)
     if step.startswith("E9"):
         from .experiments_extra import E9
-        return E9(int(step[2:] or 6))
+        return E9(int(step.split("_")[1]) if "_" in step else 6)
     STEPS[step]()
 
 
