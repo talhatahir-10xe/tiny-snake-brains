@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-QUEUE = ["E0", "CORE6", "SCRAMBLE6", "LADDER6", "MAP6", "CORE8", "SCRAMBLE8", "LADDER8", "MAP8",
+QUEUE = ["E0", "BENCH", "CORE6", "SCRAMBLE6", "LADDER6", "MAP6", "CORE8", "SCRAMBLE8", "LADDER8", "MAP8",
          "JUMP6", "CORE10", "SCRAMBLE10", "E7", "E9_6", "E9_8", "JUMP8"]
 EXIT_HOT, EXIT_STOPPED = 3, 4
 MAX_HOT_STOPS = 6

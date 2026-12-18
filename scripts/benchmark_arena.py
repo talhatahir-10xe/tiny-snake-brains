@@ -32,11 +32,10 @@ def bench(n, B, mode, device, steps):
         if names:
             compute_features(env, names)
         a = torch.randint(0, 3, (B,), device=device, generator=gen)
-        # Keep games alive: restart finished games so the batch stays full.
+        # Finished games stay in the batch (frozen); the vectorized step costs the same either way.
         env.step(a)
-        env.reset_where(env.done, env.seed + 1)
 
-    for _ in range(5):
+    for _ in range(8):  # warm-up (includes compilation on first use)
         one()
     if device == "cuda":
         torch.cuda.synchronize()
@@ -55,19 +54,25 @@ def main():
     args = ap.parse_args()
     guard = get_guard()
     guard.context = "benchmark"
+    from snakelab import accel
     rows = []
-    for device in ["cuda", "cpu"]:
+    impls = [("gpu-compiled", "cuda", True), ("gpu-eager", "cuda", False), ("cpu-eager", "cpu", False)]
+    for impl, device, comp in impls:
+        accel.set_enabled(comp)
         for n in [6, 8, 10, 12]:
+            if impl == "cpu-eager" and n != 8:
+                continue
             for B in [64, 256, 1024, 4096, 16384]:
                 if device == "cpu" and B > 4096:
                     continue
                 for mode in ["env", "cheap", "all"]:
                     guard.tick()
-                    steps = 40 if mode != "all" else 15
+                    steps = 40 if mode != "all" else 20
                     sps, ms = bench(n, B, mode, device, steps)
-                    rows.append({"device": device, "n": n, "batch": B, "mode": mode,
+                    rows.append({"impl": impl, "device": device, "n": n, "batch": B, "mode": mode,
                                  "game_steps_per_s": sps, "ms_per_step": ms})
-                    print(f"{device:4s} N={n:2d} B={B:5d} {mode:5s} {sps:12,.0f} game-steps/s  {ms:7.2f} ms/step", flush=True)
+                    print(f"{impl:12s} N={n:2d} B={B:5d} {mode:5s} {sps:12,.0f} game-steps/s  {ms:7.2f} ms/step",
+                          flush=True)
                     guard.after_iteration()
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows).to_csv(args.out, index=False)

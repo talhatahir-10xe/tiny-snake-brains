@@ -21,7 +21,7 @@ from .importance import scramble_importance
 from .models import LADDER, RunSpec
 from .runner import (RESULTS, append_runs, deadline_passed, job_done, load_job, load_policy, run_es_job,
                      run_row)
-from .safety import get_guard
+from .safety import get_guard, ROOT as ROOT_DIR
 
 DEV = "cuda" if torch.cuda.is_available() else "cpu"
 
@@ -246,7 +246,16 @@ def JUMP(n):
 
 
 # ---------------------------------------------------------------------------
+def BENCH():
+    import subprocess
+    out = RESULTS / "arena_benchmark.csv"
+    if out.exists() and "impl" in out.read_text().splitlines()[0]:
+        return
+    subprocess.run([sys.executable, str(ROOT_DIR / "scripts" / "benchmark_arena.py"), "--out", str(out)], check=True)
+
+
 STEPS = {
+    "BENCH": BENCH,
     "E0": E0,
     "CORE6": lambda: CORE(6), "SCRAMBLE6": lambda: SCRAMBLE(6), "LADDER6": lambda: LADDER_EXP(6),
     "MAP6": lambda: MAP(6),
