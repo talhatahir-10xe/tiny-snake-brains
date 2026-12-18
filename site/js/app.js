@@ -77,7 +77,7 @@ function describeModel() {
   const d = model.data;
   const kb = d.weight_bytes >= 1024 ? `${(d.weight_bytes / 1024).toFixed(1)} KB` : `${d.weight_bytes} bytes`;
   const m = model.metrics || {};
-  const perf = m.mean_fill !== undefined ? ` On the study's 1,000 test games it filled ${(100 * m.mean_fill).toFixed(0)}% of the board on average and won ${(100 * m.win_rate).toFixed(0)}% of games.` : "";
+  const perf = m.mean_fill !== undefined ? ` On the study's 1,000 test games it filled ${(100 * m.mean_fill).toFixed(1)}% of the board on average and won ${(100 * m.win_rate).toFixed(1)}% of games.` : "";
   $("modelinfo").innerHTML = `<strong>${d.param_count} parameters</strong> (${kb} of weights), ${d.features.length} inputs, ${d.arch === "linear" ? "no hidden layer" : d.layers[0].b.length + " hidden neurons"}.${perf}`;
 }
 
