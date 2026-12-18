@@ -31,6 +31,13 @@ def pick(df, n):
             r = ok.assign(s=-(ok.mean_fill + ok.win_rate)).sort_values(["params", "n_inputs", "s"]).iloc[0]
             picks.append((r, f"Smallest that {desc} on {n}×{n}", "smallest"))
             break
+    ns = d[d.max_tier <= 1]  # no flood-fill inputs: the network has to do its own planning
+    for col, thr, desc in LEVELS:
+        ok = ns[ns[col] >= thr]
+        if len(ok):
+            r = ok.assign(s=-(ok.mean_fill + ok.win_rate)).sort_values(["params", "n_inputs", "s"]).iloc[0]
+            picks.append((r, f"Smallest that {desc} with no flood-fill inputs on {n}×{n}", "nosearch"))
+            break
     classic = d[d.run.str.startswith("CLASSIC_")]
     if len(classic):
         r = classic.assign(s=classic.mean_fill + classic.win_rate).sort_values("s").iloc[-1]
