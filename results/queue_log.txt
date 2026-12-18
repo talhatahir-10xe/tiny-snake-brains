@@ -66,3 +66,29 @@
 2026-12-18 10:07:57 step SCRAMBLE6_NS: start
 2026-12-18 10:08:23 step SCRAMBLE6_NS: finished in 0.4 min
 2026-12-18 10:08:23 step CORE8: start
+2026-12-18 10:20:59 step CORE8: stopped by request after 12.6 min; progress saved. Resume with: python3 scripts/run_queue.py
+2026-12-18 10:21:03 queue start: 17 steps, budget 8.0 h (until 14:11)
+2026-12-18 10:21:03 reminder: keep the laptop plugged in, on a hard flat surface, vents clear.
+2026-12-18 10:21:03 step E0: start
+2026-12-18 10:21:06 step E0: finished in 0.0 min
+2026-12-18 10:21:06 step BENCH: start
+2026-12-18 10:21:08 step BENCH: finished in 0.0 min
+2026-12-18 10:21:08 step CORE6: start
+2026-12-18 10:21:11 step CORE6: finished in 0.0 min
+2026-12-18 10:21:11 step SCRAMBLE6: start
+2026-12-18 10:21:13 step SCRAMBLE6: finished in 0.0 min
+2026-12-18 10:21:13 step LADDER6: start
+2026-12-18 10:21:16 step LADDER6: finished in 0.0 min
+2026-12-18 10:21:16 step EXHAUST6: start
+2026-12-18 10:21:19 step EXHAUST6: finished in 0.0 min
+2026-12-18 10:21:19 step MAP6: start
+2026-12-18 10:21:21 step MAP6: finished in 0.0 min
+2026-12-18 10:21:21 step EXHAUST6_ALL: start
+2026-12-18 10:21:24 step EXHAUST6_ALL: finished in 0.0 min
+2026-12-18 10:21:24 step NOSEARCH6: start
+2026-12-18 10:21:26 step NOSEARCH6: finished in 0.0 min
+2026-12-18 10:21:26 step CLASSIC6: start
+2026-12-18 10:21:29 step CLASSIC6: finished in 0.0 min
+2026-12-18 10:21:29 step SCRAMBLE6_NS: start
+2026-12-18 10:21:31 step SCRAMBLE6_NS: finished in 0.0 min
+2026-12-18 10:21:31 step CORE8: start

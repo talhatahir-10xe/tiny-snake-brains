@@ -32,7 +32,7 @@ def log(*a):
 
 def es_cfg(n, **kw):
     base = {6: dict(pop=128, episodes=4, max_gens=400, max_busy_minutes=15),
-            8: dict(pop=128, episodes=4, max_gens=600, max_busy_minutes=30),
+            8: dict(pop=128, episodes=4, max_gens=600, max_busy_minutes=45),  # 30 -> 45 at 10:25 (still climbing)
             10: dict(pop=96, episodes=4, max_gens=600, max_busy_minutes=35)}[n]
     base.update(kw)
     if os.environ.get("SNAKE_SMOKE"):
