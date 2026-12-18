@@ -118,3 +118,26 @@ Running notes for the blog, written as each job finished. Every number here come
 | 06:55–07:48, with the GPU pacer (+ CPU pacer from MAP6) | 18% | 59.6 / 69 / 72 °C | 71.8 / 88 / 96 °C* |
 
 \\* the CPU peak is my own CPU-side check running next to training (07:04); stopped.
+
+## 07:59–08:55 MAP6, flood-fill job (ladder sets 16/10/6/4/3/2 × 7 sizes × 2 seeds, pop 64, 214 gens = 24 busy-min)
+
+**Headline: 33 parameters (132 bytes) win 99.5% of 6×6 test games.** `ladder10_linear_s1`: linear, 10 inputs
+(danger right, food ahead, tail reachable ahead/left/right, hunger, 4 view cells around the head), fill 0.9993,
+win 0.995, 19.0 steps per food (slower than the Hamiltonian cycle's 9.0: a cautious tail-follower). Its other
+seed: 0.994 / 0.928.
+
+| set | smallest cell reaching 90% wins | other notes |
+|---|---|---|
+| ladder16 | linear, 51 params: 0.991 (other seed 0.000!) | |
+| ladder10 | **linear, 33 params: 0.995 / 0.928** | |
+| ladder6 | h8, 83 params: 0.984 / 0.938 | linear (21 params): 0.58–0.64 win, starves 36–40% |
+| ladder4 | none; best 0.90 fill, 0.56 win | above the 3-input optimum (0.873/0.527) |
+| ladder3 | none; many runs at exactly 0.873/0.527 | = the exhaustive optimum |
+| ladder2 | none; best 0.35 fill | = the exhaustive optimum (0.348), found from a random start |
+
+- From a random start, ES reaches the exhaustive optimum for 2 and 3 inputs. The ladder's warm start is what got
+  stuck, not ES itself.
+- **Bimodal seeds:** many cells have one seed at ~1.0 and the other at 0.38–0.44 fill (e.g. ladder16 linear,
+  ladder6 h4/h16). The 0.4 trap (die by self-collision mid-game) is a common attractor. Report best and both seeds.
+- The linear 21-param model on 6 inputs fails by **starving** (36–40%), not crashing: without a hidden layer it can
+  loop safely but not break the loop for food. One hidden layer of 8 fixes it (starve 1.5%).
