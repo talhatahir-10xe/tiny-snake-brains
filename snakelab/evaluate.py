@@ -76,28 +76,33 @@ def per_game(env):
             "death": env.death.tolist()}
 
 
-def make_policy_fn(policy, scramble=None, gen=None):
+def make_policy_fn(policy, scramble=None, gen=None, fix=None):
     """Callable env -> actions for a TinyPolicy. ``scramble`` is a list of lists of
-    feature names; each inner list is shuffled jointly across the batch each step."""
+    feature names; each inner list is shuffled jointly across the batch each step.
+    ``fix`` maps feature name -> constant (an "ablate to constant" test: unlike a
+    shuffle, it also removes any randomness an input supplies)."""
     feats = policy.features
     cols = [[feats.index(f) for f in grp if f in feats] for grp in (scramble or [])]
     cols = [c for c in cols if c]
+    fixed = [(feats.index(f), v) for f, v in (fix or {}).items() if f in feats]
 
     def fn(env):
         x = compute_features(env, feats) if feats else torch.zeros(env.B, 0, device=env.grid.device)
         for c in cols:
             perm = torch.randperm(env.B, device=x.device, generator=gen)
             x[:, c] = x[perm][:, c]
+        for c, v in fixed:
+            x[:, c] = v
         return policy.logits(x).argmax(1)
 
     return fn
 
 
 @torch.no_grad()
-def evaluate_policy(policy, n, device, count=1000, scramble=None, seed=0, seeds=None):
+def evaluate_policy(policy, n, device, count=1000, scramble=None, seed=0, seeds=None, fix=None):
     env = BatchedSnake(n, seeds or eval_seeds(n, count), device=device)
     gen = torch.Generator(device=device).manual_seed(seed) if scramble else None
-    rollout(env, make_policy_fn(policy.to(device), scramble, gen))
+    rollout(env, make_policy_fn(policy.to(device), scramble, gen, fix))
     return metrics(env), env
 
 

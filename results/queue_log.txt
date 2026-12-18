@@ -18,3 +18,6 @@
 2026-12-18 06:55:14 step BENCH: start
 2026-12-18 06:55:16 step BENCH: finished in 0.0 min
 2026-12-18 06:55:16 step CORE6: start
+2026-12-18 07:01:52 step CORE6: finished in 6.6 min
+2026-12-18 07:01:53 pause 2 min between experiments
+2026-12-18 07:03:53 step SCRAMBLE6: start
