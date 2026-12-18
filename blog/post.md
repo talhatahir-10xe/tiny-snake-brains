@@ -331,7 +331,7 @@ For comparison on 8×8: greedy fills 29% and never wins; the Hamiltonian cycle a
 
 *One line per seed. Most runs were still improving when the budget ran out.*
 
-The pattern from 6×6 holds, only noisier. **The linear model is again among the best**: 168 parameters, 93.7% of 8×8 games won with one seed. Size doesn't buy reliability; seeds do. Every size has a seed stuck in a self-trap around 40% fill, and most curves were still rising at the end, so these numbers are "after 150 generations", not limits. The best 8×8 model overall was an h32 trained with input gating: 99.8% fill, 98.0% wins.
+The pattern from 6×6 holds, only noisier. **The linear model is again among the best**: 168 parameters, 93.7% of 8×8 games won with one seed. A bigger network doesn't give a better best model here; which seed you get matters more. Three of the seven sizes (h2, h4, h16) have a seed stuck in a self-trap around 40% fill, and most curves were still rising at the end, so these numbers are "after 150 generations", not limits. The best 8×8 model overall was an h32 trained with input gating: 99.8% fill, 98.0% wins.
 
 The 8×8 remove-and-retrain runs (right panel of the figure in section 2; one seed each, so only big differences count) repeat the 6×6 story. Without food inputs the snake starves (17% fill). Without the tail group it never wins (66% fill, 0 wins). Without the 5×5 view it does *better* than with it (99.6% fill, 96.8% wins), just as on 6×6. The decoy control lands at 98.4% / 93%, right where the all-input models are.
 
@@ -388,11 +388,20 @@ Everything above was trained with evolution strategies. Is that a handicap? I ga
 With this budget, ES wins clearly. Both methods learn to survive (PPO's models fill 92% of the board), but only ES learns to *finish* games. One honest caveat: I didn't tune PPO's settings for this problem, while ES had a whole night of use. Tiny networks do suit ES, though. With 100 to 200 parameters, trying hundreds of jittered copies at once is cheap, and the batched arena runs them all in parallel. PPO's strength, learning from every step's reward, matters more when there are far more parameters to fit.
 
 
+### 10. Versus a human
+
+<!-- HUMAN_BASELINE_PENDING (Talha): on the site, tick "Study mode", play the 10 games on 6×6 (and 8×8 if you like),
+     click "Download my games (CSV)", save it as results/human_baseline.csv, then run
+     python3 scripts/make_figures.py && python3 scripts/build_blog.py
+     and replace the paragraph below with your numbers plus: ![Me vs. the models](../figures/F9_human.svg) -->
+
+*Coming soon: I'll play the same fixed test games in the site's study mode and add my own fill and win rate here, next to the 31-parameter network's. You can try the same games yourself on [the play page](index.html).*
+
 ## What I learned
 
 1. **Snake needs very little brain, if it gets the right question answered.** 31 to 33 parameters (124 to 132 bytes) win 98 to 99.5% of 6×6 games, and the same 33-parameter model with the same 10 inputs wins 97.5% on 8×8.
-2. **Which inputs matter: food direction and "can I still reach my tail?".** Three independent tests (scramble, remove-and-retrain, the elimination ladder) and two board sizes agree. An exhaustive search over every 3-input combination found the same answer.
-3. **The flood fill is a shortcut, not a requirement.** Without any search, a 150-parameter linear model learns to win 96 to 98% of 6×6 games from the cells around its head, but it needs about eight times more training, and its bigger cousins rediscover the Hamiltonian cycle on their own.
+2. **Which inputs matter: food direction and "can I still reach my tail?".** Three independent tests (scramble, remove-and-retrain, the elimination ladder) and two board sizes agree. An exhaustive search over every combination of 3 yes/no inputs found the same answer.
+3. **The flood fill is a shortcut, not a requirement.** Without any search, a 150-parameter linear model learns to win 96 to 98% of 6×6 games from the cells around its head, but it needs about eight times more training. A 16-neuron version even rediscovered a Hamiltonian-style fixed route on its own.
 4. **Some inputs really are not enough.** The six "classic" yes/no inputs stay at 59 to 65% fill however big the network and however long it trains.
 5. **Size buys reliability, not capability.** Above a handful of neurons, the best seed barely improves with size; what improves is how many seeds succeed.
 6. **"Can't" often meant "not trained enough yet".** The no-flood-fill result flipped when I gave it more time, and the ladder's 1- and 2-input failures were a bad starting point, not a lack of information. Checking against exhaustive search and longer runs saved me from two wrong conclusions.

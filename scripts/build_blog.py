@@ -39,7 +39,7 @@ TEMPLATE = """<!doctype html>
 
 
 def main():
-    md = POST.read_text()
+    md = re.sub(r"<!--.*?-->\n?", "", POST.read_text(), flags=re.S)   # authoring notes stay out of the page
     title = re.search(r"^# (.+)$", md, re.M).group(1)
     first_para = next(p for p in md.split("\n\n") if p and not p.startswith(("#", "!", ">", "<")))
     desc = re.sub(r"[*_`\[\]]|\(http[^)]*\)", "", first_para)[:200].replace('"', "'")
