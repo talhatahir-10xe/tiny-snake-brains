@@ -27,7 +27,7 @@ I deliberately use several "mastery" levels instead of one: mean fill ≥ 50%, �
 
 Training these models means playing *millions* of games. Playing them one at a time in Python would take days, so the first real piece of work was a **batched arena**: thousands of Snake games advancing together, as PyTorch tensors on the laptop GPU.
 
-ARENA_DIAGRAM_PENDING
+![One step of the batched arena](../figures/F1_arena.svg)
 
 ### One tensor for the whole body
 
@@ -39,12 +39,12 @@ My first version ran at about the same speed whether it simulated 64 games or 16
 
 Two fixes, both plain PyTorch:
 
-1. **Vectorise the inputs.** Compute all 24 cells of the local view, or all three directions of a ray, in one batched gather instead of a Python loop. That was 2.8× faster on its own.
-2. **`torch.compile`.** It fuses those small operations into a few GPU kernels. On my RTX 2070 (an older Turing card) it just worked, and gave another big jump.
+1. **Vectorise the inputs.** Compute all 24 cells of the local view, or all three directions of a ray, in one batched gather instead of a Python loop.
+2. **`torch.compile`.** It fuses those small operations into a few GPU kernels. On my RTX 2070 (an older Turing card) it just worked. Together, one step with all 55 inputs went from about 11.7 ms to about 1.1 ms.
 
 ![Game steps per second vs. number of games simulated at once](../figures/F3_throughput.svg)
 
-*THROUGHPUT_CAPTION_PENDING*
+*Game steps per second on 8×8 (log scales). With all 55 inputs and 16,384 games at once, the compiled GPU path does 2.4 million game steps per second: 2.8× the same code without `torch.compile` (0.87 M), and about 40× the CPU (59 k at 4,096 games). Without the flood-fill inputs it's 22.6 M/s; the bare game rules alone run at 46.8 M/s. The flood fills (repeat a spreading step until nothing changes, for each possible move) are by far the most expensive part.*
 
 ### Same seed, same game, in three languages
 
@@ -67,6 +67,13 @@ This all ran overnight on a thin laptop, so thermals were a hard constraint, not
 - a **checkpoint every 4 minutes** and at every pause, so a crash, a hot stop or a closed lid costs at most a few minutes of work. A supervisor restarts the queue after a hot stop, once the laptop has fully cooled down.
 
 The first thing the guard caught was me. `torch.compile` compiles kernels on every CPU core by default, and it pushed the CPU to 97 °C within seconds. I limited compilation to one thread. I also told CUDA to let the CPU *sleep* while it waits for the GPU, instead of busy-spinning: that cut the CPU time spent waiting from 100% of a core to about 3%, for about 3% lower speed.
+
+The second thing it caught was the GPU's speed. This laptop's GPU goes from 64 °C to 80 °C in about five seconds at full load, faster than one training iteration. Pausing *between* iterations always reacted too late: in the first 40 minutes the job spent 52% of its working time paused, and once it touched the 82 °C limit and stopped itself (losing nothing, thanks to the checkpoints). The fix was a **pacer inside the game loop**. Every 16 game steps it checks the latest GPU and CPU temperatures (read every half second) and sleeps just enough to hold a target duty cycle, lower the hotter it gets. After that, the GPU settled at a steady 60 to 72 °C, hot pauses fell from 52% to under a fifth of working time, and training got *faster* in wall-clock terms, because it no longer stopped and restarted.
+
+| | time paused (hot) | GPU mean / 95th pct / max |
+|---|---|---|
+| pausing between iterations only | 52% | 68.7 / 78 / 82 °C (one emergency stop) |
+| with the in-loop pacer | 18% | 59.6 / 69 / 72 °C |
 
 ![Temperatures over the overnight run](../figures/F4_thermal.svg)
 
