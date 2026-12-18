@@ -245,3 +245,8 @@ vs 300 × 64), all 15 runs fill >= 99.1% and win 95.8–99.8% of test games:
   168-param all-input linear (93.7%). Bimodal seeds again (traps at ~0.32 fill).
 - 6-input set: wins up to 89.8% (h4, 43 params); main failure is starvation (10–56%), as with the 6×6 linear-on-6.
 - Winners are slow: 26.6 steps/food for the 33-param winner (Hamiltonian 16.0). Cautious tail-following.
+
+## 13:00 E8_8 (33-param linear, ladder10from6, 8×8)
+- 6-leaf tree agrees 99% -> wins 61% (selection games); 32-leaf tree agrees 99.98% -> eval fill 0.986, wins 0.950
+  (network 0.975). GIFs now always draw the final position (bug: the last frame was skipped) and sample every 6th
+  step on 8×8 so the win is visible.

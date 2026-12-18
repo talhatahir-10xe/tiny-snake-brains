@@ -11,7 +11,7 @@ This is an overnight study, on one laptop GPU, of how small a Snake AI can be, h
 
 ![The tiniest winner playing next to two hand-written strategies](../figures/F2_gameplay_n6.gif)
 
-*The 31-parameter network (left), the greedy strategy (middle) and the Hamiltonian cycle (right) playing the same 6×6 game (every 2nd step shown). Greedy is fastest and traps itself; the cycle always wins but ignores the food; the tiny network follows its tail and wins.*
+*The 31-parameter network (left), the greedy strategy (middle) and the Hamiltonian cycle (right) playing the same 6×6 game (every 2nd step shown; the animation ends on the final position). Greedy is fastest and traps itself; the cycle always wins but ignores the food; the tiny network follows its tail and wins.*
 
 ## Why I did this
 
@@ -351,6 +351,12 @@ The scramble test on 8×8 points at **the same four inputs as on 6×6**: "is the
 **Yes: 33 parameters, 132 bytes, win 97.5% of 8×8 games**, better than the 168-parameter linear model with all 55 inputs. The inputs that mattered on the small board are the ones that matter on the bigger one (the scramble test agrees). What doesn't carry over is reliability: 4 of the 12 runs fell into the same ~30% self-trap, so on 8×8 you'd want more seeds. The 2-neuron network that won on 6×6 didn't find a winning solution on 8×8 in either run. The 6-input models mostly fail by *starving*, the same weakness as the 6×6 linear model on those inputs.
 
 The 8×8 winners are cautious, though: the 33-parameter model needs 26.6 steps per food, against 16.0 for the Hamiltonian cycle. It wins by following its tail, not by racing.
+
+![The 33-parameter model on 8×8](../figures/F2_gameplay_n8.gif)
+
+*The 33-parameter linear model (left), greedy (middle) and the Hamiltonian cycle (right) on the same 8×8 game, every 6th step shown.*
+
+Turning it into rules teaches the same lesson as on 6×6, more sharply. A 6-rule tree agrees with it on 99% of moves and wins only 61% of games. A 32-rule tree (agreeing on more than 99.9% of moves) plays at 98.6% fill and wins 95.0%, against the network's 97.5%.
 
 RESULTS_PENDING
 

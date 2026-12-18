@@ -279,23 +279,23 @@ def draw_board(g, cell=18):
 def gameplay_gif(pol, n, level, seed_index=0, max_frames=450):
     seed = eval_seeds(n, 20)[seed_index]
     p = pol.to("cpu")
-    players = [(f"tiny AI ({p.param_count} params)", "pol"), ("greedy", "greedy"), ("Hamiltonian cycle", "ham")]
+    players = [(f"AI, {p.param_count} params", "pol"), ("greedy", "greedy"), ("Hamiltonian cycle", "ham")]
     games = [SnakeGame(n, seed) for _ in players]
     frames = []
     cell = 34 if n <= 6 else 26 if n <= 8 else 22
-    skip = 2 if n <= 6 else 4 if n <= 8 else 6   # show every k-th step so slow, safe players can finish
+    skip = 2 if n <= 6 else 6 if n <= 8 else 8   # show every k-th step so slow, safe players can finish
     W = n * cell
-    font = _font(15)
+    font = _font(13)
     for t in range(max_frames * skip):
         if t % 8 == 0:
             pace()
-        if t % skip == 0:
+        if t % skip == 0 or all(g.done for g in games):   # always draw the final position
             canvas = Image.new("RGB", (3 * W + 40, W + 40), COL["bg"])
             d = ImageDraw.Draw(canvas)
             for k, ((name, kind), g) in enumerate(zip(players, games)):
                 canvas.paste(draw_board(g, cell), (10 + k * (W + 10), 32))
                 status = " · won" if g.won else " · died" if g.done else ""
-                d.text((10 + k * (W + 10), 8), f"{name}: {g.length}{status}", fill=COL["text"], font=font)
+                d.text((10 + k * (W + 10), 9), f"{name} · {g.length}{status}", fill=COL["text"], font=font)
             frames.append(canvas)
         if all(g.done for g in games):
             break

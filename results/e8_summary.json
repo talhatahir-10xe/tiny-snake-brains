@@ -117,5 +117,136 @@
    }
   },
   "gif": "/home/talha/Downloads/snake/tiny-snake-brains/figures/F2_gameplay_n6.gif"
+ },
+ "8": {
+  "model": "ladder10from6_linear_s1",
+  "level": "win>=90%",
+  "params": 33,
+  "bytes": 132,
+  "features": [
+   "danger_R",
+   "food_is_F",
+   "tail_reach_F",
+   "tail_reach_L",
+   "tail_reach_R",
+   "hunger",
+   "view_r-1_c+0",
+   "view_r-1_c+1",
+   "view_r-1_c+2",
+   "view_r+0_c-1"
+  ],
+  "visited_states": 1614977,
+  "decision_map": false,
+  "tree": {
+   "leaves": 32,
+   "depth": 10,
+   "agreement": 0.9998012355593918,
+   "tree_eval": {
+    "games": 1000,
+    "win_rate": 0.9500000476837158,
+    "mean_fill": 0.9864687919616699,
+    "median_length": 64.0,
+    "mean_length": 63.134002685546875,
+    "mean_steps": 1602.26611328125,
+    "steps_per_food": 26.644926071166992,
+    "death_wall": 0.0,
+    "death_self": 0.0,
+    "death_starve": 0.05000000074505806
+   },
+   "lines_of_code": 95,
+   "model_on_selection_games": {
+    "games": 300,
+    "win_rate": 0.9700000286102295,
+    "mean_fill": 0.9928125143051147,
+    "median_length": 64.0,
+    "mean_length": 63.540000915527344,
+    "mean_steps": 1586.2266845703125,
+    "steps_per_food": 26.2012996673584,
+    "death_wall": 0.0,
+    "death_self": 0.0,
+    "death_starve": 0.030000001192092896
+   },
+   "curve": [
+    {
+     "leaves": 2,
+     "agreement": 0.921822416046792,
+     "fill": 0.058541666716337204,
+     "win": 0.0
+    },
+    {
+     "leaves": 3,
+     "agreement": 0.9715110493833659,
+     "fill": 0.058541666716337204,
+     "win": 0.0
+    },
+    {
+     "leaves": 4,
+     "agreement": 0.9715110493833659,
+     "fill": 0.058541666716337204,
+     "win": 0.0
+    },
+    {
+     "leaves": 5,
+     "agreement": 0.9715110493833659,
+     "fill": 0.058541666716337204,
+     "win": 0.0
+    },
+    {
+     "leaves": 6,
+     "agreement": 0.9901484665106686,
+     "fill": 0.9152604341506958,
+     "win": 0.6133333444595337
+    },
+    {
+     "leaves": 8,
+     "agreement": 0.9938989843199005,
+     "fill": 0.78864586353302,
+     "win": 0.5200000405311584
+    },
+    {
+     "leaves": 10,
+     "agreement": 0.9946667971122809,
+     "fill": 0.9354166984558105,
+     "win": 0.7666667103767395
+    },
+    {
+     "leaves": 12,
+     "agreement": 0.9948185020591624,
+     "fill": 0.9463021159172058,
+     "win": 0.7933333516120911
+    },
+    {
+     "leaves": 16,
+     "agreement": 0.9966104780439597,
+     "fill": 0.9663020968437195,
+     "win": 0.8733333349227905
+    },
+    {
+     "leaves": 20,
+     "agreement": 0.9966841633038737,
+     "fill": 0.9641667008399963,
+     "win": 0.8700000047683716
+    },
+    {
+     "leaves": 24,
+     "agreement": 0.9996043287303782,
+     "fill": 0.9707291722297668,
+     "win": 0.8799999952316284
+    },
+    {
+     "leaves": 32,
+     "agreement": 0.9998012355593918,
+     "fill": 0.987291693687439,
+     "win": 0.9533333778381348
+    }
+   ],
+   "first_tree_with_99pct_agreement": {
+    "leaves": 6,
+    "agreement": 0.9901484665106686,
+    "fill": 0.9152604341506958,
+    "win": 0.6133333444595337
+   }
+  },
+  "gif": "/home/talha/Downloads/snake/tiny-snake-brains/figures/F2_gameplay_n8.gif"
  }
 }
