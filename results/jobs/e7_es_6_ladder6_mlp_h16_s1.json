@@ -1,0 +1,49 @@
+{
+ "job_id": "e7_es_6_ladder6_mlp_h16_s1",
+ "board": 6,
+ "gens": 46,
+ "busy_s": 120.33457585743496,
+ "wall_s": 201.03364157676697,
+ "cfg": {
+  "pop": 256,
+  "episodes": 4,
+  "sigma": 0.1,
+  "lr": 0.03,
+  "weight_decay": 0.005,
+  "max_gens": 1000000,
+  "max_busy_minutes": 2.0,
+  "max_steps_factor": 6.0,
+  "val_every": 10,
+  "val_games": 256,
+  "eval_games": 1000,
+  "early_stop_score": 9.0,
+  "job_seed": 0
+ },
+ "runs": {
+  "es_ladder6_mlp_h16_s1": {
+   "experiment": "E7",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.9490000605583191,
+    "mean_fill": 0.994472324848175,
+    "median_length": 36.0,
+    "mean_length": 35.801002502441406,
+    "mean_steps": 640.5630493164062,
+    "steps_per_food": 19.528764724731445,
+    "death_wall": 0.0,
+    "death_self": 0.0,
+    "death_starve": 0.05100000277161598
+   },
+   "params": 163,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "arch": "mlp_h16"
+  }
+ }
+}
