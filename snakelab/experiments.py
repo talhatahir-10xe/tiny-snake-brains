@@ -132,6 +132,7 @@ def SCRAMBLE(n):
 # E3: elimination ladder
 # ---------------------------------------------------------------------------
 LADDER_SIZES = [24, 16, 10, 6, 4, 3, 2, 1]
+LADDER_SIZES_BIG = [16, 6, 3, 1]  # 8x8: fewer, larger steps (time budget)
 
 
 def LADDER_EXP(n):
@@ -149,8 +150,8 @@ def LADDER_EXP(n):
             {"size": 55, "features": FEATURE_NAMES, "job": f"core_n{n}", "best": start,
              "fill": m["mean_fill"], "win": m["win_rate"], "score": score(m), "removed": []}]}
         state_p.write_text(json.dumps(st, indent=1))
-    cfg_kw = {6: dict(max_gens=150, max_busy_minutes=3), 8: dict(max_gens=200, max_busy_minutes=5)}[n]
-    for size in LADDER_SIZES:
+    cfg_kw = {6: dict(max_gens=150, max_busy_minutes=3), 8: dict(max_gens=200, max_busy_minutes=6)}[n]
+    for size in (LADDER_SIZES if n <= 6 else LADDER_SIZES_BIG):
         if any(s["size"] == size for s in st["steps"]):
             continue
         if deadline_passed():
@@ -200,7 +201,7 @@ E4_SIZES = [16, 10, 6, 4, 3, 2, 1]
 def E4_sets(n):
     sets = {"NO_SEARCH": NAMED_SETS["NO_SEARCH"], "CLASSIC": NAMED_SETS["CLASSIC"]}
     if (RESULTS / f"elimination_n{n}_state.json").exists():
-        for k in E4_SIZES:
+        for k in (E4_SIZES if n <= 6 else LADDER_SIZES_BIG):
             f = ladder_set(n, k)
             if f:
                 sets[f"ladder{k}"] = f
@@ -212,7 +213,7 @@ def MAP(n):
     packed into one GPU job (nearly free: that path is launch-bound), search sets into another."""
     if not job_done(f"core_n{n}"):
         return
-    seeds = range(3) if n <= 6 else range(2)
+    seeds = range(2)
     sets = E4_sets(n)
     groups = {"cheap": {k: v for k, v in sets.items() if not any(TIER[f] == 2 for f in v)},
               "search": {k: v for k, v in sets.items() if any(TIER[f] == 2 for f in v)}}
@@ -222,7 +223,9 @@ def MAP(n):
         runs = [RunSpec(f"{name}_{a}_s{s}", a, feats, seed=s) for name, feats in gsets.items()
                 for a in LADDER for s in seeds]
         log(f"E4 N={n} {gname} job: sets {list(gsets)}")
-        run_es_job(f"map_n{n}_{gname}", n, runs, es_cfg(n), experiment_of=lambda s: "E4", log=log)
+        # population 64 (enough for models this small) keeps the flood-fill job affordable
+        cfg = es_cfg(n, pop=64, max_gens=300, max_busy_minutes={"cheap": 10, "search": 18}[gname] * (1 if n <= 6 else 1.6))
+        run_es_job(f"map_n{n}_{gname}", n, runs, cfg, experiment_of=lambda s: "E4", log=log)
 
 
 # ---------------------------------------------------------------------------

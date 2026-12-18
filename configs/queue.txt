@@ -1,17 +1,19 @@
 # Experiment order for scripts/run_queue.py (re-read before every step; edit freely).
+# Re-planned at 06:45 from measured speeds: 6x6 E1-E4 first, then 8x8 core + scramble,
+# then E6/E7/E9 on 6x6, then the 8x8 ladder and map if time remains.
 E0
 BENCH
 CORE6
 SCRAMBLE6
 LADDER6
 MAP6
-JUMP6
 CORE8
 SCRAMBLE8
-LADDER8
-MAP8
+JUMP6
 E7
 E9_6
+LADDER8
+MAP8
 E9_8
 CORE10
 SCRAMBLE10
