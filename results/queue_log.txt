@@ -32,3 +32,19 @@
 2026-12-18 07:40:52 step EXHAUST6: finished in 0.7 min
 2026-12-18 07:40:52 step MAP6: start
 2026-12-18 07:59:24 step MAP6: stopped by request after 18.5 min; progress saved. Resume with: python3 scripts/run_queue.py
+2026-12-18 07:59:37 restart: busy budgets now count compute only; pacer aims ~71-73 C
+2026-12-18 07:59:37 queue start: 17 steps, budget 8.0 h (until 14:11)
+2026-12-18 07:59:37 reminder: keep the laptop plugged in, on a hard flat surface, vents clear.
+2026-12-18 07:59:37 step E0: start
+2026-12-18 07:59:39 step E0: finished in 0.0 min
+2026-12-18 07:59:39 step BENCH: start
+2026-12-18 07:59:42 step BENCH: finished in 0.0 min
+2026-12-18 07:59:42 step CORE6: start
+2026-12-18 07:59:45 step CORE6: finished in 0.0 min
+2026-12-18 07:59:45 step SCRAMBLE6: start
+2026-12-18 07:59:47 step SCRAMBLE6: finished in 0.0 min
+2026-12-18 07:59:47 step LADDER6: start
+2026-12-18 07:59:50 step LADDER6: finished in 0.0 min
+2026-12-18 07:59:50 step EXHAUST6: start
+2026-12-18 07:59:52 step EXHAUST6: finished in 0.0 min
+2026-12-18 07:59:52 step MAP6: start
