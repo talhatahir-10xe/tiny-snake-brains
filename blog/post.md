@@ -281,7 +281,18 @@ It wins 98.0% of the test games. The thickest lines come from the three tail-rea
 
 Can it be written as plain rules? I fitted a decision tree to the network's own choices (on games it played), then let the *tree* play. My first rule was to stop growing the tree once it agreed with the network on 99% of moves. That gave an 8-rule tree that agreed on 99.1% of moves and won only **49.6%** of games, half as many as the network. The 0.9% of moves where it disagreed were exactly the ones that decide a game: the rare moment when the tail is about to cut you off. So I changed the rule: grow the tree until it *plays* as well as the network.
 
-TREE_RESULT_PENDING
+![Agreement vs. playing strength](../figures/F12c_tree_curve_n6.svg)
+
+*Grey: the share of the network's moves the tree copies. Blue: how often the tree wins when it plays by itself. Agreement passes 99% at 8 rules; playing strength needs 20.*
+
+At **20 rules** the tree agrees with the network on 99.8% of moves and plays nearly as well: on the 1,000 test games it fills 99.0% of the board and wins **96.6%** (the network: 98.0%). Written as Python, it's 59 lines of nested `if`s ([results/e8_tree_n6.py](../results/e8_tree_n6.py)). Its first split is the whole strategy in miniature:
+
+```python
+if not tail_reachable_ahead:
+    return "right" if tail_reachable_right else "left"
+```
+
+Everything else is about *when* to go for the food. Its only food input is "food is ahead", so it can't steer toward the food directly. While it isn't hungry, it goes straight whenever the cell ahead is free. Once it's hungry, it keeps turning right (when the cells there are clear) until the food lines up straight ahead, then goes for it.
 
 RESULTS_PENDING
 

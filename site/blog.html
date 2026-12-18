@@ -425,7 +425,13 @@ else:                                                            turn left
 <p><img alt="The 31-parameter network" src="assets/fig/F12a_weights_n6.svg" /></p>
 <p>It wins 98.0% of the test games. The thickest lines come from the three tail-reachability inputs, the cell directly ahead, and hunger (steps since the last food). Two hidden neurons are enough because the inputs already did the hard part.</p>
 <p>Can it be written as plain rules? I fitted a decision tree to the network's own choices (on games it played), then let the <em>tree</em> play. My first rule was to stop growing the tree once it agreed with the network on 99% of moves. That gave an 8-rule tree that agreed on 99.1% of moves and won only <strong>49.6%</strong> of games, half as many as the network. The 0.9% of moves where it disagreed were exactly the ones that decide a game: the rare moment when the tail is about to cut you off. So I changed the rule: grow the tree until it <em>plays</em> as well as the network.</p>
-<p>TREE_RESULT_PENDING</p>
+<p><img alt="Agreement vs. playing strength" src="assets/fig/F12c_tree_curve_n6.svg" /></p>
+<p class="caption">Grey: the share of the network's moves the tree copies. Blue: how often the tree wins when it plays by itself. Agreement passes 99% at 8 rules; playing strength needs 20.</p>
+<p>At <strong>20 rules</strong> the tree agrees with the network on 99.8% of moves and plays nearly as well: on the 1,000 test games it fills 99.0% of the board and wins <strong>96.6%</strong> (the network: 98.0%). Written as Python, it's 59 lines of nested <code>if</code>s (<a href="../results/e8_tree_n6.py">results/e8_tree_n6.py</a>). Its first split is the whole strategy in miniature:</p>
+<pre><code class="language-python">if not tail_reachable_ahead:
+    return &quot;right&quot; if tail_reachable_right else &quot;left&quot;
+</code></pre>
+<p>Everything else is about <em>when</em> to go for the food. Its only food input is "food is ahead", so it can't steer toward the food directly. While it isn't hungry, it goes straight whenever the cell ahead is free. Once it's hungry, it keeps turning right (when the cells there are clear) until the food lines up straight ahead, then goes for it.</p>
 <p>RESULTS_PENDING</p>
 <h2 id="what-id-be-careful-about">What I'd be careful about</h2>
 <ul>

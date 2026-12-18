@@ -184,3 +184,9 @@ vs 300 × 64), all 15 runs fill >= 99.1% and win 95.8–99.8% of test games:
 - Remaining deaths: self-collision 0–3%; starvation ~0.
 - Re-plan: CLASSIC6 (same long budget, classic 6 inputs) queued next, to test "classic hits a wall" the same way.
   Want: which inputs replace the flood fill (scramble on the long no-search models).
+
+## 09:51 E8_6_b (tree grown until it plays like the network)
+- 31-param net (ladder10_mlp_h2_s1). Trees by leaves, on 300 selection games: 8 leaves agree 99.1% but win 48%;
+  16 leaves 99.8% / 91%; **20 leaves agree 99.8%, eval (1,000 games) fill 0.990, win 0.966** (net 0.980). 59 lines.
+- First split: tail not reachable ahead -> right if tail reachable right else left. Rest: hunger gates food-seeking;
+  hungry + food not ahead -> turn right if clear (circle until food is ahead).
