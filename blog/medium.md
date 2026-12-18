@@ -193,7 +193,7 @@ I didn't run my own human study. A 2026 paper did one on this exact board size: 
 
 ![Table: 6×6, fill, wins](https://talhatahir-10xe.github.io/tiny-snake-brains/assets/medium/table_6.png)
 
-Under time pressure, people do worse than greedy. With all the time they want, they beat every classic input model but fall well short of the 31 parameter network. Treat this as context only: different game code, different games, and 90 games per mode against my 1,000. If you want to add yourself, the [play page](https://talhatahir-10xe.github.io/tiny-snake-brains/) has a study mode with the same test games the models played.
+Under time pressure, people do worse than greedy. With all the time they want, they beat every classic input model but fall well short of the 31 parameter network. Treat this as context only: different game code, different games, and 90 games per mode against my 1,000. You can also [play against the models yourself](https://talhatahir-10xe.github.io/tiny-snake-brains/).
 
 ## How it runs fast
 

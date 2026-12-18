@@ -74,3 +74,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+    import build_site_bundle   # keep site/js/bundle.js (the offline build) in step with the models
+    build_site_bundle.main()

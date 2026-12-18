@@ -87,8 +87,6 @@ canvas { width: 100%; height: auto; aspect-ratio: 1; display: block; border-radi
 .summary-box td, .summary-box th { padding: 4px 0; text-align: left; border-bottom: 1px solid var(--line); }
 .summary-box td:not(:first-child), .summary-box th:not(:first-child) { text-align: right; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-.study { margin-top: 16px; }
-.study p { margin: 0 0 12px; color: var(--muted); }
 .check { display: flex; gap: 8px; align-items: center; }
 .how { margin: 28px 0; max-width: 70ch; }
 .how p { color: var(--muted); }

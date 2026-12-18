@@ -83,28 +83,19 @@
     </div>
   </div>
 
-  <section class="card study" aria-label="Study mode">
-    <header><h2>Help the study: me vs. the tiny AI</h2></header>
-    <p>Study mode plays the same 10 fixed evaluation games (per board size) that every model in the study was scored on, and saves your results in this browser. Download them as a CSV to compare against the models.</p>
-    <div class="row">
-      <label class="check"><input type="checkbox" id="study"> Study mode <span id="study-progress"></span></label>
-      <button id="download" type="button">Download my games (CSV)</button>
-      <button id="clear" type="button" class="ghost">Clear saved games</button>
-    </div>
-  </section>
-
   <section class="how">
     <h2>How this works</h2>
-    <p>Both boards use the same seed, so food appears in the same sequence (until one of you takes a different path and the boards differ). The AI is a tiny neural network trained with evolution strategies. It doesn't see the board. It only gets a handful of numbers about its surroundings, such as "is there danger ahead?" or "is the food to my left?", and picks <em>turn left</em>, <em>go straight</em> or <em>turn right</em>.
-      Some models also get the answer to "if I go this way, can I still reach my own tail?", which takes a small search
-      (a flood fill) to compute. That's a bit of planning done for them; the "no flood-fill inputs" model has to manage
-      without it.</p>
-    <p>The game rules, the inputs and the network all run in plain JavaScript here. A test checks that they reproduce the Python training code exactly, move for move. <a href="blog.html">The case study</a> explains which inputs mattered and how small the brain could get.</p>
+    <p>Both boards use the same seed, so food appears in the same order until one of you takes a different path. The AI is a tiny neural network trained with evolution strategies. It doesn't see the board. It only gets a handful of numbers about its surroundings, such as "is there danger ahead?" or "is the food to my left?", and picks <em>turn left</em>, <em>go straight</em> or <em>turn right</em>. Some models also get the answer to "if I go this way, can I still reach my own tail?". That takes a small search to work out, so it is a bit of planning done for them.</p>
+    <p>Everything runs right here in your browser, on your own device. There is no server and no GPU involved, and after your first visit the page works offline too. A test checks that the game, the inputs and the network match the Python training code exactly, move for move. <a href="blog.html">The case study</a> explains which inputs mattered and how small the brain could get.</p>
   </section>
 </main>
 
 <footer class="wrap foot">Made by Talha Tahir · <a href="https://github.com/talhatahir-10xe/tiny-snake-brains">source</a> · MIT license</footer>
 
-<script type="module" src="js/app.js"></script>
+<script src="js/bundle.js"></script>
+<script>
+  // Keep a copy of the site on this device so it works offline after the first visit.
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
+</script>
 </body>
 </html>

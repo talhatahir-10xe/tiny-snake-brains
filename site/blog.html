@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>124 bytes that win at Snake</title>
 <meta name="description" content="How small can a Snake AI be, and what does it actually need to know? I trained hundreds of tiny neural networks to find out. The smallest one that wins almost every game has just 31 numbers inside it.">
-<link rel="stylesheet" href="assets/style.css?v=a77ba3c1">
+<link rel="stylesheet" href="assets/style.css?v=d6882a14">
 <link rel="stylesheet" href="assets/blog.css?v=11a14321">
 </head>
 <body>
@@ -351,7 +351,7 @@ else:                                                            turn left
 </tr>
 </tbody>
 </table>
-<p>Under time pressure, people do worse than greedy. With all the time they want, they beat every classic input model but fall well short of the 31 parameter network. Treat this as context only: different game code, different games, and 90 games per mode against my 1,000. If you want to add yourself, the <a href="index.html">play page</a> has a study mode with the same test games the models played.</p>
+<p>Under time pressure, people do worse than greedy. With all the time they want, they beat every classic input model but fall well short of the 31 parameter network. Treat this as context only: different game code, different games, and 90 games per mode against my 1,000. You can also <a href="index.html">play against the models yourself</a>.</p>
 <h2 id="how-it-runs-fast">How it runs fast</h2>
 <p>Training means playing millions of games, so I built a Snake simulator that runs thousands of games at once as PyTorch tensors on the GPU.</p>
 <p><img alt="One step of the batched simulator" src="assets/fig/F1_arena.svg" /></p>

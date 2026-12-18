@@ -234,7 +234,7 @@ I didn't run my own human study. A 2026 paper did one on this exact board size: 
 | **31 parameter network** | **99.7%** | **98.0%** |
 | Fixed loop | 100% | 100% |
 
-Under time pressure, people do worse than greedy. With all the time they want, they beat every classic input model but fall well short of the 31 parameter network. Treat this as context only: different game code, different games, and 90 games per mode against my 1,000. If you want to add yourself, the [play page](index.html) has a study mode with the same test games the models played.
+Under time pressure, people do worse than greedy. With all the time they want, they beat every classic input model but fall well short of the 31 parameter network. Treat this as context only: different game code, different games, and 90 games per mode against my 1,000. You can also [play against the models yourself](index.html).
 
 ## How it runs fast
 

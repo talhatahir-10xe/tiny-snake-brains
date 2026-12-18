@@ -2,7 +2,6 @@
 import { Game, hamiltonianTable } from "./game.js";
 import { featureVector, PLAIN } from "./features.js";
 import { logits, argmax, softmax } from "./policy.js";
-import { evalSeed } from "./rng.js";
 
 const $ = (id) => document.getElementById(id);
 const store = {
@@ -20,14 +19,20 @@ let n = 8, seed = 0;
 let you, ai, queuedDir = null, running = false, paused = false, finished = false;
 let tYou = 0, tAi = 0, lastT = 0;
 let lastProbs = [1 / 3, 1 / 3, 1 / 3], lastX = [], lastAction = 1;
-let studyIndex = 0;
 let watch = false;          // AI plays alone (button or ?watch=1)
 const params = new URLSearchParams(location.search);
 
 // ---------------------------------------------------------------------------
+// The bundled build (js/bundle.js) carries the models inside it, so the page also works offline
+// and when opened straight from disk. The plain ES modules fetch them instead.
+async function loadJSON(path) {
+  if (typeof EMBEDDED_JSON !== "undefined" && EMBEDDED_JSON[path]) return EMBEDDED_JSON[path];
+  return (await fetch(path)).json();
+}
+
 async function loadModels() {
   try {
-    const idx = await (await fetch("models/index.json")).json();
+    const idx = await loadJSON("models/index.json");
     models = idx;
   } catch { models = []; }
   models.push({ name: "hamiltonian", label: "Hamiltonian cycle (hand-written, never loses)", hamiltonian: true,
@@ -52,7 +57,7 @@ async function loadModels() {
 
 async function selectModel() {
   const m = models[+$("model").value];
-  if (!m.hamiltonian && !m.data) m.data = await (await fetch("models/" + m.file)).json();
+  if (!m.hamiltonian && !m.data) m.data = await loadJSON("models/" + m.file);
   model = m;
   store.set("tsb.model", +$("model").value);
   const bsel = $("board");
@@ -84,10 +89,6 @@ function describeModel() {
 // ---------------------------------------------------------------------------
 function newGame(keepSeed = false) {
   if (!keepSeed || !seed) seed = (Math.random() * 2 ** 32) >>> 0;
-  if ($("study").checked) {
-    seed = evalSeed(n, studyIndex);
-    $("study-progress").textContent = `game ${studyIndex + 1} of 10 on ${n} × ${n}`;
-  }
   you = new Game(n, seed);
   ai = new Game(n, seed);
   $("seed").textContent = seed;
@@ -172,28 +173,6 @@ function finish() {
     <tr><td>Ended because</td><td>${why(you)}</td><td>${why(ai)}</td></tr></table>`;
   $("summary").hidden = false;
   $("again").focus();
-  if ($("study").checked && !watch) recordStudy();
-}
-
-function recordStudy() {
-  const rows = store.get("tsb.study", []);
-  rows.push({ board: n, game_index: studyIndex, seed, length: you.length, fill: +(you.length / (n * n)).toFixed(4),
-              won: you.won, steps: you.steps, death: ["none", "wall", "self", "starve"][you.death],
-              speed_ms: +$("hspeed").value, time: new Date().toISOString() });
-  store.set("tsb.study", rows);
-  studyIndex = (studyIndex + 1) % 10;
-  $("study-progress").textContent = `${rows.filter((r) => r.board === n).length} games saved on ${n} × ${n}`;
-}
-
-function downloadCSV() {
-  const rows = store.get("tsb.study", []);
-  if (!rows.length) { setStatus("No study games saved yet. Turn on study mode and play a few games."); return; }
-  const cols = Object.keys(rows[0]);
-  const csv = [cols.join(","), ...rows.map((r) => cols.map((c) => r[c]).join(","))].join("\n");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-  a.download = "human_baseline.csv";
-  a.click();
 }
 
 // ---------------------------------------------------------------------------
@@ -300,7 +279,7 @@ document.addEventListener("keydown", (e) => {
   if (e.code in KEYS) { e.preventDefault(); onDir(KEYS[e.code]); }
   else if (e.code === "Space") {
     e.preventDefault();
-    if (finished) { newGame($("study").checked); return; }
+    if (finished) { newGame(false); return; }
     if (running) { paused = !paused; setStatus(paused ? "Paused. Press space to continue." : "Go!"); }
   }
 });
@@ -318,14 +297,11 @@ $("you").addEventListener("touchend", (e) => {
 });
 
 $("model").addEventListener("change", selectModel);
-$("board").addEventListener("change", () => { n = +$("board").value; studyIndex = 0; newGame(true); });
+$("board").addEventListener("change", () => { n = +$("board").value; newGame(true); });
 $("newgame").addEventListener("click", () => newGame(false));
 $("watch").addEventListener("click", watchAI);
-$("again").addEventListener("click", () => newGame($("study").checked));
+$("again").addEventListener("click", () => newGame(false));
 $("aispeed").addEventListener("input", () => { $("aispeed-label").textContent = AI_SPEED_LABELS[+$("aispeed").value]; });
-$("study").addEventListener("change", () => { studyIndex = 0; $("study-progress").textContent = ""; newGame(true); });
-$("download").addEventListener("click", downloadCSV);
-$("clear").addEventListener("click", () => { store.set("tsb.study", []); setStatus("Saved study games cleared."); });
 $("share").addEventListener("click", async () => {
   const txt = `Tiny Snake Brains (${n}×${n}, seed ${seed}): me ${you.length} vs a ${model.param_count ?? model.data?.param_count}-parameter AI ${ai.length}. ${location.href}`;
   try { await navigator.clipboard.writeText(txt); $("share").textContent = "Copied!"; }

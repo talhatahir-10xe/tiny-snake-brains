@@ -38,7 +38,7 @@ The inputs matter more than the size. One flood-fill input (*"if I go this way, 
 | Resumable experiment queue (the one command for long runs) | `scripts/run_queue.py` |
 | Raw results (every figure is built from these CSVs) | `results/` |
 | Figures | `figures/` (`scripts/make_figures.py`, `scripts/e8_inside.py`) |
-| Website: human vs. AI game, plain JavaScript, no build step | `site/` |
+| Website: human vs. AI game in plain JavaScript. Runs on your device (no GPU, no server) and works offline | `site/` |
 
 ## Reproduce
 
@@ -50,7 +50,7 @@ pytest                                  # env/feature parity (Python vs PyTorch,
 python3 scripts/run_queue.py --hours 8  # every experiment, in priority order; safe to stop and re-run
 python3 scripts/make_figures.py         # all figures from results/*.csv
 python3 scripts/e8_inside.py            # inside the smallest winner (weights, decision tree, GIFs)
-python3 scripts/export_site.py          # export models to site/models + JS parity vectors
+python3 scripts/export_site.py          # export models to site/models + JS parity vectors, rebuild site/js/bundle.js
 node site/js/test_parity.mjs            # JS must replay the Python games exactly
 python3 scripts/build_blog.py           # blog/post.md -> site/blog.html
 python3 scripts/build_medium.py         # Medium copy: PNG figures, tables as images (site/medium.html)
