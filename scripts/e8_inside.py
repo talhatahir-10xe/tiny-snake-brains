@@ -67,12 +67,13 @@ def weight_diagram(pol, n, level):
     for k, (x, y) in enumerate(zip(xs, ys)):
         ax.scatter([x] * len(y), y, s=110, color="white", edgecolor=TEXT, zorder=3, lw=1.2)
     for i, f in enumerate(feats):
-        ax.text(xs[0] - 0.02, ys[0][i], PLAIN.get(f, f), ha="right", va="center", fontsize=9)
+        ax.text(xs[0] - 0.035, ys[0][i], PLAIN.get(f, f), ha="right", va="center", fontsize=9)
     for j, a in enumerate(ACTIONS):
-        ax.text(xs[-1] + 0.02, ys[-1][j], a, ha="left", va="center", fontsize=10, fontweight="bold")
+        ax.text(xs[-1] + 0.035, ys[-1][j], a, ha="left", va="center", fontsize=10, fontweight="bold")
     ax.set_xlim(-0.45, 1.15)
     ax.set_title(f"The smallest model that reached '{level}' on {n}×{n}: {pol.param_count} parameters "
-                 f"({pol.weight_bytes} bytes). Blue = positive weight, orange = negative.", fontsize=10)
+                 f"({pol.weight_bytes} bytes)\nline width = weight size; blue = positive, orange = negative",
+                 fontsize=10.5, loc="left")
     save(fig, F / f"F12a_weights_n{n}")
 
 
@@ -277,7 +278,7 @@ def gameplay_gif(pol, n, level, seed_index=0, max_frames=450):
     games = [SnakeGame(n, seed) for _ in players]
     frames = []
     cell = 34 if n <= 6 else 26 if n <= 8 else 22
-    skip = 1 if n <= 6 else 3 if n <= 8 else 5   # bigger boards: show every k-th step so the cycle can finish
+    skip = 2 if n <= 6 else 4 if n <= 8 else 6   # show every k-th step so slow, safe players can finish
     W = n * cell
     font = _font(15)
     for t in range(max_frames * skip):
