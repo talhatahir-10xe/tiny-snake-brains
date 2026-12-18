@@ -18,19 +18,19 @@
   "kind": "smallest"
  },
  {
-  "file": "n6_nosearch_NO_SEARCH_mlp_h64_s1.json",
-  "name": "n6_nosearch_NO_SEARCH_mlp_h64_s1",
-  "label": "Smallest that fills 90%+ on average with no flood-fill inputs on 6\u00d76 \u00b7 3395 params \u00b7 49 inputs",
+  "file": "n6_nosearch_NO_SEARCH-long_linear_s0.json",
+  "name": "n6_nosearch_NO_SEARCH-long_linear_s0",
+  "label": "Smallest that wins 90%+ of games with no flood-fill inputs on 6\u00d76 \u00b7 150 params \u00b7 49 inputs",
   "board_sizes": [
    6
   ],
-  "param_count": 3395,
-  "weight_bytes": 13580,
+  "param_count": 150,
+  "weight_bytes": 600,
   "n_inputs": 49,
   "metrics": {
-   "win_rate": 0.7830000519752502,
-   "mean_fill": 0.9398889541625975,
-   "steps_per_food": 10.116941452026367,
+   "win_rate": 0.977000057697296,
+   "mean_fill": 0.9949445128440856,
+   "steps_per_food": 9.45155143737793,
    "median_length": 36.0
   },
   "kind": "nosearch"

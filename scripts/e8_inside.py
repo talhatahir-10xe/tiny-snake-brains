@@ -72,7 +72,9 @@ def weight_diagram(pol, n, level):
     for j, a in enumerate(ACTIONS):
         ax.text(xs[-1] + 0.035, ys[-1][j], a, ha="left", va="center", fontsize=10, fontweight="bold")
     ax.set_xlim(-0.45, 1.15)
-    ax.set_title(f"The smallest model that reached '{level}' on {n}×{n}: {pol.param_count} parameters "
+    nice = {"win>=90%": "wins 90%+ of games", "win>=50%": "wins 50%+ of games", "fill>=90%": "fills 90%+ of the board",
+            "fill>=75%": "fills 75%+ of the board", "fill>=50%": "fills 50%+ of the board"}.get(level, level)
+    ax.set_title(f"The smallest model that {nice} on {n}×{n}: {pol.param_count} parameters "
                  f"({pol.weight_bytes} bytes)\nline width = weight size; blue = positive, orange = negative",
                  fontsize=10.5, loc="left")
     save(fig, F / f"F12a_weights_n{n}")
