@@ -1,27 +1,21 @@
 <!-- Title options (pick one):
   1. 124 bytes that win at Snake (and why the inputs matter more than the brain)
   2. How small can a Snake AI be? 31 numbers and one good question
-  3. Tiny Snake brains: an overnight study of how little an AI needs
+  3. Tiny Snake brains: how little does an AI need to master Snake?
 -->
 # 124 bytes that win at Snake
 
 A neural network with **31 parameters (124 bytes of weights)** wins 98% of its games of Snake on a 6×6 board. A plain linear model with 33 parameters wins 99.5%. Both lean on one clever input: a small search that answers *"if I go this way, can I still reach my own tail?"*. Take that search away, and a 150-parameter linear model still learns to win 96 to 98% of games, as long as you train it about eight times longer. My first, shorter run said it couldn't. And the recipe scales: on an 8×8 board, the same 33-parameter model with the same 10 inputs wins 97.5% of games.
 
-This is an overnight study, on one laptop GPU, of how small a Snake AI can be, how little information it needs, and which pieces of information actually matter. Everything here is reproducible from [the repo](https://github.com/talhatahir-10xe/tiny-snake-brains), and you can [play against the models in your browser](index.html).
+This is a study of how small a Snake AI can be, how little information it needs, and which pieces of information actually matter. Everything here is reproducible from [the repo](https://github.com/talhatahir-10xe/tiny-snake-brains), and you can [play against the models in your browser](index.html).
 
 ![The tiniest winner playing next to two hand-written strategies](../figures/F2_gameplay_n6.gif)
 
 *The 31-parameter network (left), the greedy strategy (middle) and the Hamiltonian cycle (right) playing the same 6×6 game (every 2nd step shown; the animation ends on the final position). Greedy is fastest and traps itself; the cycle always wins but ignores the food; the tiny network follows its tail and wins.*
 
-## Why I did this
-
-I spend my days on GPUs: custom CUDA kernels, profiling, LLM inference engines. Most of that work is about making very large models run fast. I wanted a side project that pulled in the opposite direction, and that taught me something I don't do at work: reinforcement learning, evolution strategies, and careful experiment design.
-
-So I asked a small question: **how little does an AI need to play Snake well?** How small can its "brain" be, how few pieces of information can it be given, and which of those pieces actually matter?
+## The question, made precise
 
 Snake is a good test because it's simple to describe but not simple to master. Eating food is easy. Filling the whole board without trapping yourself in your own tail is not.
-
-## The question, made precise
 
 - **The game.** Snake on an N×N board (models trained on 6×6 and 8×8; the hand-written baselines also on 10×10 and 12×12). The snake starts with length 3. Each step it can turn left, go straight or turn right. Eating grows it by one. It dies if it hits a wall or itself, or if it goes 2·N² steps without eating (so it can't circle forever). It *wins* if it fills the board.
 - **The brain.** A tiny neural network: a few numbers go in, three scores come out (left, straight, right), and the snake takes the highest. A *parameter* is one learned number inside the network. I report size as parameter count, and as bytes (4 bytes per parameter, plain 32-bit floats, no compression tricks).
@@ -32,7 +26,7 @@ I deliberately use several "mastery" levels instead of one: mean fill ≥ 50%, �
 
 ## How I built the arena
 
-Training these models means playing *millions* of games. Playing them one at a time in Python would take days, so the first real piece of work was a **batched arena**: thousands of Snake games advancing together, as PyTorch tensors on the laptop GPU.
+Training these models means playing *millions* of games. Playing them one at a time in Python would take days, so the first real piece of work was a **batched arena**: thousands of Snake games advancing together, as PyTorch tensors on the GPU.
 
 ![One step of the batched arena](../figures/F1_arena.svg)
 
@@ -63,31 +57,6 @@ I tested this hard, because a fast simulator that's subtly wrong is worse than a
 - the batched PyTorch arena must match it **step by step**: same head, body, food, rewards, deaths, on both CPU and the compiled GPU path;
 - all 55 inputs must match to within 10⁻⁶;
 - the website's JavaScript replays games recorded in Python and must reproduce every state, input and decision.
-
-### Keeping the laptop alive
-
-This all ran overnight on a thin laptop, so thermals were a hard constraint, not an afterthought. Every training loop goes through a small guard that polls the GPU and CPU temperatures every five seconds:
-
-- **pause** when the GPU passes 75 °C or the CPU's 30-second average passes 85 °C, and wait until it cools;
-- **emergency stop** (save and exit) at 82 °C on the GPU or 97 °C on the CPU;
-- a **5-minute cooling break every 15 minutes**, and a throttle that keeps the average load around 65%;
-- a **checkpoint every 4 minutes** and at every pause, so a crash, a hot stop or a closed lid costs at most a few minutes of work. A supervisor restarts the queue after a hot stop, once the laptop has fully cooled down.
-
-The first thing the guard caught was me. `torch.compile` compiles kernels on every CPU core by default, and it pushed the CPU to 97 °C within seconds. I limited compilation to one thread. I also told CUDA to let the CPU *sleep* while it waits for the GPU, instead of busy-spinning: that cut the CPU time spent waiting from 100% of a core to about 3%, for about 3% lower speed.
-
-The second thing it caught was the GPU's speed. This laptop's GPU goes from 64 °C to 80 °C in about five seconds at full load, faster than one training iteration. Pausing *between* iterations always reacted too late: in the first 40 minutes the job spent 52% of its working time paused, and once it touched the 82 °C limit and stopped itself (losing nothing, thanks to the checkpoints). The fix was a **pacer inside the game loop**. Every 16 game steps it checks the latest GPU and CPU temperatures (read every half second) and sleeps just enough to hold a target duty cycle, lower the hotter it gets. After that, the GPU settled at a steady 60 to 72 °C, hot pauses fell from 52% of working time to 18%, and to almost none once I retuned it, and training got *faster* in wall-clock terms, because it no longer stopped and restarted.
-
-| | time paused (hot) | GPU mean / 95th pct / max |
-|---|---|---|
-| pausing between iterations only | 52% | 68.7 / 78 / 82 °C (one emergency stop) |
-| with the in-loop pacer (cautious table) | 18% | 59.6 / 69 / 72 °C |
-| pacer retuned (08:00 to the end, 14:03) | 0.4% | 66.5 / 72 / 82 °C (one spike, see below; 77 °C max after the fix) |
-
-![Temperatures over the overnight run](../figures/F4_thermal.svg)
-
-*Temperatures through the night (30-second averages). Grey: the scheduled 5-minute break every 15 minutes; orange: paused because something was too hot. Before 06:55, the guard could only pause between iterations, so the GPU sawed up and down against its limit. The first pacer was too cautious (GPU in the 50s, training at half speed); after retuning at 08:00 the GPU sits flat at about 70 °C with no hot pauses. The orange CPU block around 07:05 was my own mistake: a CPU-heavy analysis script I started next to training. I did it once more at 10:09 (a short spike to 96 °C while a job was compiling), after which every analysis script ran through a small wrapper that freezes it whenever the CPU passes 75 °C.*
-
-One more gap showed up at 08:54. The final evaluation of a big job (84 models × 1,000 games, with flood fills) is one long loop with no iteration boundaries, so the pause logic never ran, and the pacer alone let the GPU climb to 82 °C for about a minute. Now the pacer itself also *holds* the loop whenever the GPU reaches 75 °C (or the CPU 92 °C), until it's 6 °C cooler.
 
 ## The 55 inputs
 
@@ -385,7 +354,7 @@ Everything above was trained with evolution strategies. Is that a handicap? I ga
 | ladder's 6, h16 (163 params) | evolution strategies | **99.8% / 99.4%** | **97.8% / 94.9%** |
 | | PPO | 92.5% / 92.1% | 37% / 33% |
 
-With this budget, ES wins clearly. Both methods learn to survive (PPO's models fill 92% of the board), but only ES learns to *finish* games. One honest caveat: I didn't tune PPO's settings for this problem, while ES had a whole night of use. Tiny networks do suit ES, though. With 100 to 200 parameters, trying hundreds of jittered copies at once is cheap, and the batched arena runs them all in parallel. PPO's strength, learning from every step's reward, matters more when there are far more parameters to fit.
+With this budget, ES wins clearly. Both methods learn to survive (PPO's models fill 92% of the board), but only ES learns to *finish* games. One honest caveat: I didn't tune PPO's settings for this problem, while ES is the method I used and tuned throughout this study. Tiny networks do suit ES, though. With 100 to 200 parameters, trying hundreds of jittered copies at once is cheap, and the batched arena runs them all in parallel. PPO's strength, learning from every step's reward, matters more when there are far more parameters to fit.
 
 
 ### 10. Versus humans
@@ -421,7 +390,7 @@ The differences, so you don't over-read the table: different implementations (I 
 
 ## What I'd be careful about
 
-- **Budgets, not limits.** Every model trained for a fixed budget of generations and GPU minutes on one laptop. "Model X reached 70%" means "within this budget". This bit me once already: the no-flood-fill models looked capped at 50 to 94% fill until a run with eight times the budget took all of them past 99%. Any "can't" in this post is a "didn't, within the budget".
+- **Budgets, not limits.** Every model trained for a fixed budget of generations and GPU minutes. "Model X reached 70%" means "within this budget". This bit me once already: the no-flood-fill models looked capped at 50 to 94% fill until a run with eight times the budget took all of them past 99%. Any "can't" in this post is a "didn't, within the budget".
 - **Few seeds.** Most cells have 2 or 3 seeds. The decoy control showed that two seeds of the *same* setup can differ by 0.17 in fill, so I only trust differences larger than that, or ones confirmed by a second method.
 - **Evolution strategies have blind spots.** With a handful of yes/no inputs the search landscape is flat, and starting from a previous model can leave ES stuck on a plateau (the ladder's 1- and 2-input steps). Where that mattered I checked against an exhaustive search instead of trusting the trained model.
 - **The inputs are hand-made.** "55 inputs" is my menu, not the space of all possible inputs, and the flood-fill inputs hand the network a piece of planning. Results about "how small" always come with "given which inputs".

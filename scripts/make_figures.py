@@ -60,7 +60,7 @@ def fig_throughput():
         ax.set_xlabel("games simulated at once")
     axes[0].set_ylabel("game steps per second (8×8 board)")
     axes[1].legend(loc="upper left")
-    fig.suptitle("The arena: thousands of games at once on one laptop GPU", x=0.06, ha="left", fontweight="bold")
+    fig.suptitle("The arena: thousands of games at once on one GPU", x=0.06, ha="left", fontweight="bold")
     fig.tight_layout()
     save(fig, F / "F3_throughput"); made.append("F3_throughput")
 
