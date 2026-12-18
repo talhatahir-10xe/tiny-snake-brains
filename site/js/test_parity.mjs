@@ -1,12 +1,14 @@
 // Node parity test: the website's JS must reproduce the Python games exactly.
 // Usage: node site/js/test_parity.mjs   (run from the repo root)
 import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 import { hash32, evalSeed } from "./rng.js";
 import { Game } from "./game.js";
 import { featureVector } from "./features.js";
 import { logits, argmax } from "./policy.js";
 
-const root = new URL("../", import.meta.url);
+// Optional argument: a folder holding models/ (default: the site folder).
+const root = process.argv[2] ? pathToFileURL(process.argv[2].replace(/\/?$/, "/")) : new URL("../", import.meta.url);
 const read = (p) => JSON.parse(readFileSync(new URL(p, root), "utf8"));
 let failures = 0, checks = 0;
 const fail = (msg) => { failures++; if (failures < 20) console.error("FAIL", msg); };

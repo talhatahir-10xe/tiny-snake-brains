@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiny Snake Brains</title>
+<meta name="description" content="Play Snake side by side with a tiny AI that runs in your browser. How small can a brain be and still master Snake?">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23185FA5'/%3E%3Crect x='3' y='7' width='8' height='3' fill='white'/%3E%3Ccircle cx='12.5' cy='4' r='1.6' fill='%23EF9F27'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Tiny Snake Brains</h1>
+      <p class="sub">You play on the left. A tiny neural network plays on the right, in your browser, with the same food sequence.</p>
+    </div>
+    <nav><a href="blog.html">Read the case study</a> <a href="https://github.com/talhatahir-10xe/tiny-snake-brains">Code on GitHub</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="controls" aria-label="Game settings">
+    <label>Opponent
+      <select id="model"></select>
+    </label>
+    <label>Board
+      <select id="board"></select>
+    </label>
+    <label>Your speed
+      <select id="hspeed">
+        <option value="220">Relaxed</option>
+        <option value="150" selected>Normal</option>
+        <option value="100">Fast</option>
+      </select>
+    </label>
+    <label class="slider">AI speed <span id="aispeed-label">same as you</span>
+      <input type="range" id="aispeed" min="0" max="4" step="1" value="0" aria-describedby="aispeed-label">
+    </label>
+    <div class="seedbox">
+      <span>Seed <code id="seed">-</code></span>
+      <button id="newgame" type="button">New game</button>
+    </div>
+  </section>
+
+  <p id="status" class="status" role="status">Press an arrow key, WASD, or swipe on your board to start. Space pauses.</p>
+
+  <section class="boards">
+    <article class="card" aria-label="Your board">
+      <header><h2>You</h2><span class="chip" id="you-stats">length 3</span></header>
+      <canvas id="you" width="480" height="480" tabindex="0" aria-label="Your Snake board"></canvas>
+    </article>
+    <article class="card" aria-label="AI board">
+      <header><h2>AI</h2><span class="chip" id="ai-stats">length 3</span></header>
+      <canvas id="ai" width="480" height="480" aria-label="AI Snake board"></canvas>
+      <p class="modelinfo" id="modelinfo"></p>
+    </article>
+  </section>
+
+  <section class="brain card" aria-label="What the AI sees and decides">
+    <header><h2>Inside the AI's head</h2><span class="hint">live, every move</span></header>
+    <div class="brain-grid">
+      <div>
+        <h3>Its decision</h3>
+        <div id="probs" class="probs"></div>
+      </div>
+      <div>
+        <h3>What it can see</h3>
+        <div id="inputs" class="inputs"></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="summary" class="summary" hidden>
+    <div class="summary-box" role="dialog" aria-labelledby="summary-title">
+      <h2 id="summary-title">Game over</h2>
+      <div id="summary-body"></div>
+      <div class="row">
+        <button id="share" type="button">Copy result</button>
+        <button id="again" type="button" class="primary">Play again</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="card study" aria-label="Study mode">
+    <header><h2>Help the study: me vs. the tiny AI</h2></header>
+    <p>Study mode plays the same 10 fixed evaluation games (per board size) that every model in the study was scored on, and saves your results in this browser. Download them as a CSV to compare against the models.</p>
+    <div class="row">
+      <label class="check"><input type="checkbox" id="study"> Study mode <span id="study-progress"></span></label>
+      <button id="download" type="button">Download my games (CSV)</button>
+      <button id="clear" type="button" class="ghost">Clear saved games</button>
+    </div>
+  </section>
+
+  <section class="how">
+    <h2>How this works</h2>
+    <p>Both boards use the same seed, so food appears in the same sequence (until one of you takes a different path and the boards differ). The AI is a tiny neural network trained with evolution strategies on a laptop GPU. It doesn't see the board. It only gets a handful of numbers about its surroundings, such as "is there danger ahead?" or "is the food to my left?", and picks <em>turn left</em>, <em>go straight</em> or <em>turn right</em>.</p>
+    <p>The game rules, the inputs and the network all run in plain JavaScript here. A test checks that they reproduce the Python training code exactly, move for move. <a href="blog.html">The case study</a> explains which inputs mattered and how small the brain could get.</p>
+  </section>
+</main>
+
+<footer class="wrap foot">Made by Talha Tahir · <a href="https://github.com/talhatahir-10xe/tiny-snake-brains">source</a> · MIT license</footer>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

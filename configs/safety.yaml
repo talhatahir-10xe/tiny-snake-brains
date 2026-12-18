@@ -9,6 +9,7 @@ cpu:
   soft_c: 85      # pause until below resume_c (anything from 85 up to the hard limit just pauses:
   resume_c: 70    #   the load stops, nothing is lost)
   hard_c: 97      # emergency: checkpoint and exit (Intel's own throttle point is 100 C)
+  grace_s: 90     # no CPU emergency exit during the first 90 s (kernel compilation burst)
   smooth_readings: 6   # the CPU package sensor spikes for a few seconds (e.g. while kernels
                        # compile); react to the median of the last 30 s, i.e. sustained heat
 duty_cycle:

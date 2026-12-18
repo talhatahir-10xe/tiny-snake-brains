@@ -136,6 +136,7 @@ class Guard:
         self._work_start = time.time()
         self._last_ckpt = time.time()
         self._iter_start = None
+        self._t_start = time.time()
         self._thread = None
         self.context = ""  # free-text label written to the log (current run)
         # SNAKE_SAFETY=dev: short development runs keep only the hard limit (emergency stop).
@@ -234,7 +235,12 @@ class Guard:
     def too_hot(self, level):
         g, c = self.gpu_c, self.cpu_c
         key = {"hard": "hard_c", "soft": "soft_c"}[level]
-        return (g is not None and g >= self.cfg["gpu"][key]) or (c is not None and c >= self.cfg["cpu"][key])
+        # Compile grace: for the first 90 s of a process, torch.compile builds kernels and the CPU
+        # briefly reaches its own built-in throttle point (100 C) for 10-20 s. During that window
+        # the CPU *emergency exit* is not used (pauses still are, and GPU limits always apply).
+        cpu_hard_ok = not (level == "hard" and time.time() - self._t_start < self.cfg["cpu"].get("grace_s", 90))
+        return (g is not None and g >= self.cfg["gpu"][key]) or (
+            c is not None and c >= self.cfg["cpu"][key] and cpu_hard_ok)
 
     def cool_enough(self):
         g, c = self.gpu_c, self.cpu_c
