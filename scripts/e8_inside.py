@@ -215,8 +215,8 @@ def _tree_curve_fig(curve, ref, n, pol):
     ax.set_xscale("log", base=2)
     ax.set_xticks(d.leaves, [str(x) for x in d.leaves])
     ax.set_ylim(0, 1.06)
-    ax.set_xlabel("decision-tree size (leaves = rules); scored on 300 separate selection games")
-    ax.set_title(f"Copying the {pol.param_count}-parameter network as rules ({n}×{n})", fontsize=11)
+    ax.set_xlabel("tree size (number of rules); scored on 300 separate selection games")
+    ax.set_title(f"Copying the network with {pol.param_count} parameters as rules ({n}×{n})", fontsize=11)
     ax.legend(fontsize=8.5, loc="lower right")
     save(fig, F / f"F12c_tree_curve_n{n}")
 

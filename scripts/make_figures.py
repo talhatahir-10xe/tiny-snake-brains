@@ -419,7 +419,7 @@ def fig_long():
                     if g.empty:
                         continue
                     ax.scatter(g.params, g[col], s=34, facecolor=c if filled else "white", edgecolor=c, lw=1.4,
-                               zorder=3, label=f"{set_label(base)} — {lab}")
+                               zorder=3, label=f"{set_label(base)}, {lab}")
                     m = g.groupby("params")[col].median()
                     ax.plot(m.index, m.values, color=c, lw=1.6 if filled else 1.0, ls="-" if filled else ":")
             ax.set_xscale("log")
@@ -463,7 +463,7 @@ def fig_exhaustive():
                 v = es.loc[int(r.k), "fill"]
                 ax.plot([v, r.best_fill], [i, i], color=MUTED, lw=1, zorder=2)
                 ax.scatter(v, i, s=150, facecolor="none", edgecolor=ORANGE, lw=2, zorder=4,
-                           label="ladder (warm-started from the step before)")
+                           label="ladder (started from the step before)")
                 sv = scratch.get(r.set.replace(" ", ""))
                 if sv is not None:
                     ax.scatter(sv, i, s=34, marker="D", color=AQUA, zorder=5, edgecolor="white", lw=0.8,

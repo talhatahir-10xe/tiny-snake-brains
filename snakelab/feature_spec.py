@@ -46,7 +46,7 @@ PLAIN = {
     "tail_fwd": "tail ahead/behind", "tail_side": "tail right/left", "tail_dist": "tail distance",
     "tail_reach_F": "tail reachable ahead", "tail_reach_L": "tail reachable left", "tail_reach_R": "tail reachable right",
     "length_frac": "my length", "hunger": "hunger", "head_row": "my row", "head_col": "my column",
-    "decoy_noise": "decoy: noise", "decoy_gauss": "decoy: gaussian noise", "decoy_episode": "decoy: per-game constant",
+    "decoy_noise": "decoy: noise", "decoy_gauss": "decoy: gaussian noise", "decoy_episode": "decoy: constant per game",
 }
 def _view_label(r, c):
     # r < 0 is ahead of the head, c > 0 is to its right (relative frame)
