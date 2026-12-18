@@ -163,3 +163,24 @@ seed: 0.994 / 0.928.
 - Fix: pace() now *holds* the loop at GPU >= 75 C or raw CPU >= 92 C until 6/12 C cooler (max 3 min); nap cap
   4 s; torch CPU threads capped at 2 in every queue step; E8 tree/GIF loops call pace(). Tested with fake sensors.
 - Since the 08:00 pacer loosening, during training: GPU mean 65 C, 95th pct 72 C, no hot pauses.
+
+## 09:09–09:49 NOSEARCH6 (49 inputs, no flood fills; pop 128, 1,200 gens, 18 busy-min; 5 sizes × 3 seeds)
+
+**This overturns the map's "no flood fills" row: it was under-trained.** With 8× the samples (1,200 gens × pop 128
+vs 300 × 64), all 15 runs fill >= 99.1% and win 95.8–99.8% of test games:
+
+| model | params | fill (3 seeds) | wins (3 seeds) | steps/food |
+|---|---|---|---|---|
+| linear | 150 | .995/.997/.996 | .977/.964/.962 | 9.4 |
+| h8 | 427 | .995/1.00/.993 | .993/.997/.973 | 8.1–10.6 |
+| h16 | 851 | .999/.997/1.00 | .998/.990/.998 | 8.2–17.9 |
+| h32 | 1,699 | .998/.997/.998 | .985/.997/.988 | 8.1–10.6 |
+| h64 | 3,395 | .991/.995/.998 | .958/.978/.998 | 8.0–8.4 |
+
+- The flood fill is **not** necessary. What it buys: much smaller networks (31–33 params vs 150 for the smallest
+  no-search winner tried) and much less training (search sets won within 214 gens at pop 64).
+- No-search winners are *faster*: 8–9.5 steps per food (Hamiltonian cycle 9.0; flood-fill tiny models 16–19).
+  Several beat the cycle's speed while winning 99%+.
+- Remaining deaths: self-collision 0–3%; starvation ~0.
+- Re-plan: CLASSIC6 (same long budget, classic 6 inputs) queued next, to test "classic hits a wall" the same way.
+  Want: which inputs replace the flood fill (scramble on the long no-search models).

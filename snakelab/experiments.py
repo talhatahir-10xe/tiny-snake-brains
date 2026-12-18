@@ -128,6 +128,28 @@ def SCRAMBLE(n):
     pd.DataFrame(rows).to_csv(out, index=False)
 
 
+def SCRAMBLE_NOSEARCH(n):
+    """Which inputs stand in for the flood fill? Scramble importance on the long-trained no-search models."""
+    out = RESULTS / f"importance_scramble_nosearch_n{n}.csv"
+    if out.exists() or not job_done(f"nosearch_long_n{n}"):
+        return
+    guard = get_guard()
+    df = pd.read_csv(RESULTS / "runs.csv")
+    df = df[df.job_id == f"nosearch_long_n{n}"].assign(score=lambda d: d.mean_fill + d.win_rate)
+    picks = [df[df.arch == a].sort_values("score").iloc[-1].run for a in ["linear", "mlp_h16"] if (df.arch == a).any()]
+    rows = []
+    for name in picks:
+        for rep in range(2):
+            guard.tick()
+            pol = load_policy(f"nosearch_long_n{n}", name)
+            res = scramble_importance(pol, n, DEV, games=500, seed=300 + rep)
+            for r in res:
+                r.update({"board": n, "model": pol.name, "rep": rep})
+            rows += res
+            log(f"E2 scramble (no search) N={n} {pol.name} rep {rep}: base score {res[0]['score']:.3f}")
+    pd.DataFrame(rows).to_csv(out, index=False)
+
+
 # ---------------------------------------------------------------------------
 # E3: elimination ladder
 # ---------------------------------------------------------------------------
@@ -272,6 +294,7 @@ STEPS = {
     "MAP8": lambda: MAP(8),
     "JUMP6": lambda: JUMP(6),
     "CLASSIC6": lambda: CLASSIC_LONG(6),
+    "SCRAMBLE6_NS": lambda: SCRAMBLE_NOSEARCH(6),
     "CORE10": lambda: CORE(10), "SCRAMBLE10": lambda: SCRAMBLE(10),
     "JUMP8": lambda: JUMP(8),
     "EXHAUST6": lambda: EXHAUST(6), "EXHAUST8": lambda: EXHAUST(8),
