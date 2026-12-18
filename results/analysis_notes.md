@@ -225,3 +225,9 @@ vs 300 × 64), all 15 runs fill >= 99.1% and win 95.8–99.8% of test games:
   danger .887/33%, rays .935/48%, decoy (control) .984/93%, **view .996/97% (better without, as on 6×6)**.
 - Steps/food 15–35 (Hamiltonian 16.0, greedy 6.6). Winners are about as fast as the cycle (17.8 for linear).
 - Thermal: GPU max 76, CPU max 78 during the job after the restart.
+
+## 11:47–11:57 SCRAMBLE8 (ALL h64 s0 [score 1.87] and s1 [score 0.87, weak], 2 reps × 500 games)
+- Top inputs: food_is_F 1.24, tail_reach_F 1.01, tail_reach_L 0.97, tail_reach_R 0.88; then a big gap (danger_F 0.20).
+  **Exactly the 6×6 ladder's 4-input set.** Groups: food 1.24, tail 1.20, view 0.96, danger 0.45, rays 0.31, space 0.12,
+  self 0, decoy -0.02.
+- Decoys rank 39, 40, 45 / 55 (not bottom): the weak s1 model adds noise; group-level decoy drop is ~0.

@@ -335,6 +335,8 @@ The pattern from 6×6 holds, only noisier. **The linear model is again among the
 
 The 8×8 remove-and-retrain runs (right panel of the figure in section 2; one seed each, so only big differences count) repeat the 6×6 story. Without food inputs the snake starves (17% fill). Without the tail group it never wins (66% fill, 0 wins). Without the 5×5 view it does *better* than with it (99.6% fill, 96.8% wins), just as on 6×6. The decoy control lands at 98.4% / 93%, right where the all-input models are.
 
+The scramble test on 8×8 points at **the same four inputs as on 6×6**: "is the food ahead?" and "can I still reach my tail if I go ahead / left / right?", far above everything else (drops of 0.9 to 1.2, then 0.2 for the next input). The decoys' group drop is zero, though individually they rank 39th to 45th rather than last: one of the two 8×8 models I scrambled was weak (it fills 75%), which makes its rankings noisy.
+
 TRANSFER8_PENDING
 
 RESULTS_PENDING
