@@ -91,3 +91,34 @@ def describe(names, table, plain):
         cond = " and ".join(f"{plain.get(f, f)}={b}" for f, b in zip(names, bits))
         lines.append(f"if {cond}: {acts[table[code]]}")
     return lines
+
+
+@torch.no_grad()
+def best_subsets(n, pool, k, device, train_games=32, keep_global=20, eval_games=1000, log=print, stop=None):
+    """Every k-subset of the binary inputs in ``pool`` x every lookup table over it.
+
+    Screening plays all of them on ``train_games`` training seeds; the global top
+    ``keep_global`` (subset, table) pairs are then re-scored on the evaluation seeds.
+    Returns (per-subset best rows, final top list)."""
+    tables = all_tables(k, device)
+    seeds = train_seeds_tensor(TRAIN_BASE + n, 0, train_games, device)
+    per_subset, cands = [], []
+    for names in itertools.combinations(pool, k):
+        if stop is not None and stop():
+            break
+        names = list(names)
+        fill, win = play_tables(n, names, tables, seeds, device)
+        score = fill + win
+        top = torch.argsort(score, descending=True)[:3].tolist()
+        per_subset.append({"inputs": "|".join(names), "train_fill": fill[top[0]].item(),
+                           "train_win": win[top[0]].item(), "table": "".join(map(str, tables[top[0]].tolist()))})
+        cands += [(score[p].item(), names, p) for p in top]
+    cands.sort(key=lambda c: -c[0])
+    final = []
+    ev = torch.as_tensor(eval_seeds(n, eval_games), device=device)
+    for sc, names, p in cands[:keep_global]:
+        efill, ewin = play_tables(n, names, tables[p:p + 1], ev, device)
+        final.append({"inputs": names, "table": tables[p].tolist(), "train_score": sc,
+                      "eval_fill": efill.item(), "eval_win": ewin.item()})
+    final.sort(key=lambda r: -(r["eval_fill"] + r["eval_win"]))
+    return per_subset, final

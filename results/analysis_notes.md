@@ -55,3 +55,44 @@ Running notes for the blog, written as each job finished. Every number here come
 - The key *search* input is **tail reachability**, not free space. Free space (also a flood fill) matters little.
 - `food_is_F` has a huge spread across seeds (1.16 ± 0.87): models lean on different copies of redundant
   information. That's why per-input scores need several models.
+
+## 07:12–07:37 LADDER6 (greedy backward elimination, h32 warm-started, 2 seeds per step)
+
+| inputs kept | fill | win | kept |
+|---|---|---|---|
+| 24 | 0.997 | 0.988 | |
+| 16 | 0.996 | 0.979 | |
+| 10 | 0.997 | 0.985 | |
+| 6 | 0.993 | 0.935 | danger right, food ahead, tail reachable ahead/left/right, hunger |
+| 4 | 0.873 | 0.527 | food ahead, tail reachable ahead/left/right |
+| 3 | 0.873 | 0.527 | food ahead, tail reachable ahead/right |
+| 2 | 0.098 | 0 | food ahead, tail reachable right |
+| 1 | 0.098 | 0 | food ahead |
+
+- **6 inputs are enough for 93.5% wins on 6×6.** Three of them are flood fills ("can I still reach my tail if I go
+  ahead / left / right?"). Tail reachability also encodes danger: walking into a wall makes the tail unreachable.
+- k=4 and k=3 have *identical* results: the k=4 model already ignored "tail reachable left".
+- **ES breaks on tiny binary input sets.** With 2–3 binary inputs the network is a lookup table over 4–8
+  situations, so jittering the weights almost never changes a decision. The fitness landscape is flat: k=3
+  stalled from generation 40 with both seeds identical, and k=2/k=1 never moved from 0.097.
+
+## 07:40 EXHAUST6 (every lookup-table policy for tiny binary input sets, 32 train games, best 8 re-scored on 1000 eval games)
+
+| inputs | policies | best possible fill | best possible win | ES got |
+|---|---|---|---|---|
+| ladder 3: food ahead, tail reachable ahead/right | 6,561 | 0.873 | 0.527 | **0.873 / 0.527 (the optimum)** |
+| ladder 2: food ahead, tail reachable right | 81 | 0.348 | 0 | 0.098 (stuck) |
+| ladder 1: food ahead | 9 | 0.220 | 0 | 0.098 (stuck) |
+| danger only (3) | 6,561 | 0.117 | 0 | |
+| food only (3) | 6,561 | 0.292 | 0 | |
+| tail reachable only (3) | 6,561 | 0.117 | 0 | |
+
+- ES found the exact optimum for the 3-input set. For 2 and 1 inputs, the information supports much more than ES
+  found. This separates "missing information" from "optimiser stuck".
+- The optimal 3-input player, as 8 rules: go straight if the tail stays reachable that way and (the food is ahead or
+  turning right would cut off the tail); turn right if the tail stays reachable that way; otherwise turn left.
+  A right-hand tail-follower that cuts straight for food.
+- Each yes/no family alone is useless (danger only 0.117, tail only 0.117: they never eat; food only 0.292: it eats,
+  then traps itself). Combining food direction with tail reachability is what works.
+- Next: EXHAUST6_ALL plays every 2- and 3-subset of the 9 binary non-view inputs × every table (84 triples × 6,561),
+  to find the best possible 3-yes/no-input player overall.

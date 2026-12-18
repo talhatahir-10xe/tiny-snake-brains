@@ -274,6 +274,7 @@ STEPS = {
     "CORE10": lambda: CORE(10), "SCRAMBLE10": lambda: SCRAMBLE(10),
     "JUMP8": lambda: JUMP(8),
     "EXHAUST6": lambda: EXHAUST(6), "EXHAUST8": lambda: EXHAUST(8),
+    "EXHAUST6_ALL": lambda: EXHAUST_ALL(6), "EXHAUST8_ALL": lambda: EXHAUST_ALL(8),
 }
 
 
@@ -308,6 +309,28 @@ def EXHAUST(n):
         detail[name] = {"inputs": names, "top": res, "rules": describe(names, b["table"], PLAIN)}
     (RESULTS / f"exhaustive_n{n}.json").write_text(json.dumps(detail, indent=1))
     pd.DataFrame(rows).to_csv(out, index=False)
+
+
+def EXHAUST_ALL(n, ks=(2, 3)):
+    """Best possible player with ANY k of the 9 binary non-view inputs (danger, food direction,
+    tail reachability): every subset x every lookup table."""
+    from .exhaustive import best_subsets, describe
+    from .feature_spec import PLAIN
+    out = RESULTS / f"exhaustive_subsets_n{n}.json"
+    if out.exists():
+        return
+    get_guard()
+    pool = [f"{g}_{d}" for g in ("danger", "food_is", "tail_reach") for d in ("F", "L", "R")]
+    res = {}
+    for k in ks:
+        t0 = time.time()
+        per, final = best_subsets(n, pool, k, DEV, log=log, stop=deadline_passed)
+        b = final[0]
+        log(f"EXHAUST-ALL N={n} k={k}: {len(per)} subsets x {3 ** (2 ** k)} tables; best {b['inputs']} "
+            f"eval fill {b['eval_fill']:.3f} win {b['eval_win']:.3f} ({time.time() - t0:.0f}s)")
+        res[k] = {"per_subset": per, "top": final, "best_rules": describe(b["inputs"], b["table"], PLAIN)}
+        pd.DataFrame(per).assign(board=n, k=k).to_csv(RESULTS / f"exhaustive_subsets_n{n}_k{k}.csv", index=False)
+    out.write_text(json.dumps(res, indent=1))
 
 
 def _script(name):
