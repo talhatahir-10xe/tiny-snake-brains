@@ -344,9 +344,26 @@ class Guard:
                     f = min(f, frac)
         if f < 1:
             busy = now - self._pace_t
-            nap = min(busy * (1 - f) / f, 1.0)
+            nap = min(busy * (1 - f) / f, 4.0)
             time.sleep(nap)
             self.paced_s += nap
+        # Hard ceiling inside the loop: long stretches without iteration boundaries (a big final
+        # evaluation, figure scripts) never reach tick(), so at the pause limits hold right here
+        # until the hardware has cooled a little (at most 3 min, then carry on paced).
+        g_soft, c_hold = self.cfg["gpu"]["soft_c"], pc.get("cpu_hold_c", 92)
+        if (t is not None and t >= g_soft) or (tc is not None and tc >= c_hold):
+            t_hold = time.time()
+            while time.time() - t_hold < 180 and not self.stop_requested:
+                time.sleep(1.0)
+                t = self.sensors.gpu()[0]
+                try:
+                    tc = self.sensors._cpu_raw()
+                except Exception:
+                    tc = None
+                if (t is None or t < g_soft - 6) and (tc is None or tc < c_hold - 12):
+                    break
+            self.paced_s += time.time() - t_hold
+            self._pace_temp, self._pace_cpu, self._pace_temp_t = t, tc, time.time()
         self._pace_t = time.time()
 
     def after_iteration(self):

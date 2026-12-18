@@ -25,6 +25,7 @@ from snakelab.plotstyle import setup, save, plt, BLUE, ORANGE, AQUA, MUTED, TEXT
 from snakelab.env_batched import BatchedSnake
 from snakelab.env_reference import SnakeGame
 from snakelab.evaluate import eval_seeds, rollout, metrics, train_seeds
+from snakelab.safety import pace
 from snakelab.features import compute_features
 from snakelab.features_reference import features as ref_features
 from snakelab.feature_spec import PLAIN
@@ -177,6 +178,7 @@ def tree_policy(pol, n, X, A):
     ref_score = ref["mean_fill"] + ref["win_rate"]
     curve, chosen, first99 = [], None, None
     for leaves in [2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32, 48, 64, 96, 128]:
+        pace()
         t = DecisionTreeClassifier(max_leaf_nodes=leaves, random_state=0).fit(X, A)
         agree = float((t.predict(X) == A).mean())
         m = _play(n, sel_seeds, pol.features,
@@ -282,6 +284,8 @@ def gameplay_gif(pol, n, level, seed_index=0, max_frames=450):
     W = n * cell
     font = _font(15)
     for t in range(max_frames * skip):
+        if t % 8 == 0:
+            pace()
         if t % skip == 0:
             canvas = Image.new("RGB", (3 * W + 40, W + 40), COL["bg"])
             d = ImageDraw.Draw(canvas)

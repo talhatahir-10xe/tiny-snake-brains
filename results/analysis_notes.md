@@ -154,3 +154,12 @@ seed: 0.994 / 0.928.
 - E8_6 (first run) picked `ladder10_mlp_h2_s1`: **31 params (124 bytes), 10 inputs, win 0.98**. An 8-leaf tree agreed
   with it on 99.1% of moves but played at 0.781 fill / 0.496 wins. The 0.9% of disagreements are the decisive moves.
   E8 now grows the tree until it plays within 0.03 of the network (rerun queued as E8_6_b).
+
+## 09:15 thermal gap found and fixed
+- 08:53–08:55: the final evaluation of the 84-run map job (84k games with flood fills, one long rollout, no
+  iteration boundaries) ran the GPU at 79–82 C for ~70 s. The pacer was active but capped naps at 1 s,
+  so duty stayed ~35%; the pause/stop logic only runs in tick() between iterations.
+- 08:57: E8 touched raw CPU 97 C for ~10 s (torch CPU ops on all cores + figure/GIF loops with no pacing).
+- Fix: pace() now *holds* the loop at GPU >= 75 C or raw CPU >= 92 C until 6/12 C cooler (max 3 min); nap cap
+  4 s; torch CPU threads capped at 2 in every queue step; E8 tree/GIF loops call pace(). Tested with fake sensors.
+- Since the 08:00 pacer loosening, during training: GPU mean 65 C, 95th pct 72 C, no hot pauses.

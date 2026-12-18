@@ -364,6 +364,8 @@ def E8(boards):
 
 
 def main():
+    # GPU jobs need no CPU threads; torch's default (one per core) only heats the CPU
+    torch.set_num_threads(2)
     step = sys.argv[1]
     if step.startswith("E8"):
         return E8([int(x) for x in step.split("_")[1:] if x.isdigit()] or [6])

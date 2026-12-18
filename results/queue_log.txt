@@ -55,3 +55,4 @@
 2026-12-18 08:57:19 step EXHAUST6_ALL: start
 2026-12-18 09:07:54 step EXHAUST6_ALL: finished in 10.6 min
 2026-12-18 09:07:54 pause 2 min between experiments
+2026-12-18 09:09:54 step NOSEARCH6: start

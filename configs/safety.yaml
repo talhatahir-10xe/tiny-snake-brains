@@ -26,6 +26,9 @@ pacing:
   gpu_busy_fraction: [[65, 0.85], [68, 0.7], [71, 0.5], [73, 0.33], [75, 0.2]]
   # same for the CPU (raw package temperature): small jobs are Python-bound and heat the CPU instead
   cpu_busy_fraction: [[78, 0.7], [83, 0.5], [88, 0.35], [92, 0.25]]
+  # at GPU >= gpu.soft_c or raw CPU >= cpu_hold_c, the pacer holds the loop until it is 6 C / 12 C cooler
+  # (added 09:15: a 84k-game final evaluation reached GPU 82 C, and E8 touched CPU 97 C, between ticks)
+  cpu_hold_c: 92
 checkpoint:
   every_minutes: 4
   keep_last: 3
