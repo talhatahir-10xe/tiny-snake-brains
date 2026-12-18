@@ -84,8 +84,7 @@ def fig_thermal():
     fig, axes = plt.subplots(2, 1, figsize=(10, 5.2), sharex=True)
     day = d.t.min().normalize()
     marks = [(day + pd.Timedelta(hours=6, minutes=55), "in-loop pacer"),
-             (day + pd.Timedelta(hours=8), "pacer retuned"),
-             (day + pd.Timedelta(hours=9, minutes=12), "hold added")]
+             (day + pd.Timedelta(hours=8), "pacer retuned")]
     for ax, col, color, name, lines in [
             (axes[0], "gpu_s", BLUE, "GPU", [(75, "pause 75 °C"), (82, "stop 82 °C")]),
             (axes[1], "cpu_s", ORANGE, "CPU (package)", [(85, "pause 85 °C"), (97, "stop 97 °C")])]:

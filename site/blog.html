@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TITLE_PENDING</title>
-<meta name="description" content="HOOKPENDING">
+<title>124 bytes that win at Snake</title>
+<meta name="description" content="A neural network with 31 parameters (124 bytes of weights) wins 98% of its games of Snake on a 6×6 board. A plain linear model with 33 parameters wins 99.5%. But most of their intelligence lives in on">
 <link rel="stylesheet" href="assets/style.css?v=a77ba3c1">
 <link rel="stylesheet" href="assets/blog.css?v=11a14321">
 </head>
@@ -14,10 +14,16 @@
   <nav><a href="index.html">Play against the AI</a> <a href="https://github.com/talhatahir-10xe/tiny-snake-brains">Code on GitHub</a></nav>
 </div></header>
 <main class="wrap post">
-<h1 id="title_pending">TITLE_PENDING</h1>
-<p>HOOK_PENDING</p>
+<!-- Title options (pick one):
+  1. 124 bytes that win at Snake (and why the inputs matter more than the brain)
+  2. How small can a Snake AI be? 31 numbers and one good question
+  3. Tiny Snake brains: an overnight study of how little an AI needs
+-->
+<h1 id="124-bytes-that-win-at-snake">124 bytes that win at Snake</h1>
+<p>A neural network with <strong>31 parameters (124 bytes of weights)</strong> wins 98% of its games of Snake on a 6×6 board. A plain linear model with 33 parameters wins 99.5%. But most of their intelligence lives in one of their inputs: a small search that answers <em>"if I go this way, can I still reach my own tail?"</em>. HOOK_NOSEARCH_SENTENCE</p>
+<p>This is an overnight study, on one laptop GPU, of how small a Snake AI can be, how little information it needs, and which pieces of information actually matter. Everything here is reproducible from <a href="https://github.com/talhatahir-10xe/tiny-snake-brains">the repo</a>, and you can <a href="index.html">play against the models in your browser</a>.</p>
 <p><img alt="The tiniest winner playing next to two hand-written strategies" src="assets/fig/F2_gameplay_n6.gif" /></p>
-<p class="caption">GIF_CAPTION_PENDING</p>
+<p class="caption">The 31-parameter network (left), the greedy strategy (middle) and the Hamiltonian cycle (right) playing the same 6×6 game (every 2nd step shown). Greedy is fastest and traps itself; the cycle always wins but ignores the food; the tiny network follows its tail and wins.</p>
 <h2 id="why-i-did-this">Why I did this</h2>
 <p>I spend my days on GPUs: custom CUDA kernels, profiling, LLM inference engines. Most of that work is about making very large models run fast. I wanted a side project that pulled in the opposite direction, and that taught me something I don't do at work: reinforcement learning, evolution strategies, and careful experiment design.</p>
 <p>So I asked a small question: <strong>how little does an AI need to play Snake well?</strong> How small can its "brain" be, how few pieces of information can it be given, and which of those pieces actually matter?</p>
@@ -62,7 +68,7 @@
 <li>a <strong>checkpoint every 4 minutes</strong> and at every pause, so a crash, a hot stop or a closed lid costs at most a few minutes of work. A supervisor restarts the queue after a hot stop, once the laptop has fully cooled down.</li>
 </ul>
 <p>The first thing the guard caught was me. <code>torch.compile</code> compiles kernels on every CPU core by default, and it pushed the CPU to 97 °C within seconds. I limited compilation to one thread. I also told CUDA to let the CPU <em>sleep</em> while it waits for the GPU, instead of busy-spinning: that cut the CPU time spent waiting from 100% of a core to about 3%, for about 3% lower speed.</p>
-<p>The second thing it caught was the GPU's speed. This laptop's GPU goes from 64 °C to 80 °C in about five seconds at full load, faster than one training iteration. Pausing <em>between</em> iterations always reacted too late: in the first 40 minutes the job spent 52% of its working time paused, and once it touched the 82 °C limit and stopped itself (losing nothing, thanks to the checkpoints). The fix was a <strong>pacer inside the game loop</strong>. Every 16 game steps it checks the latest GPU and CPU temperatures (read every half second) and sleeps just enough to hold a target duty cycle, lower the hotter it gets. After that, the GPU settled at a steady 60 to 72 °C, hot pauses fell from 52% to under a fifth of working time, and training got <em>faster</em> in wall-clock terms, because it no longer stopped and restarted.</p>
+<p>The second thing it caught was the GPU's speed. This laptop's GPU goes from 64 °C to 80 °C in about five seconds at full load, faster than one training iteration. Pausing <em>between</em> iterations always reacted too late: in the first 40 minutes the job spent 52% of its working time paused, and once it touched the 82 °C limit and stopped itself (losing nothing, thanks to the checkpoints). The fix was a <strong>pacer inside the game loop</strong>. Every 16 game steps it checks the latest GPU and CPU temperatures (read every half second) and sleeps just enough to hold a target duty cycle, lower the hotter it gets. After that, the GPU settled at a steady 60 to 72 °C, hot pauses fell from 52% of working time to 18%, and to zero once I retuned it, and training got <em>faster</em> in wall-clock terms, because it no longer stopped and restarted.</p>
 <table>
 <thead>
 <tr>
@@ -78,14 +84,20 @@
 <td>68.7 / 78 / 82 °C (one emergency stop)</td>
 </tr>
 <tr>
-<td>with the in-loop pacer</td>
+<td>with the in-loop pacer (cautious table)</td>
 <td>18%</td>
 <td>59.6 / 69 / 72 °C</td>
+</tr>
+<tr>
+<td>pacer retuned to aim for ~71 °C</td>
+<td>0%</td>
+<td>70.1 / 73 / 82 °C (see below)</td>
 </tr>
 </tbody>
 </table>
 <p><img alt="Temperatures over the overnight run" src="assets/fig/F4_thermal.svg" /></p>
-<p class="caption">THERMAL_CAPTION_PENDING</p>
+<p class="caption">Temperatures through the night (30-second averages). Grey: the scheduled 5-minute break every 15 minutes; orange: paused because something was too hot. Before 06:55, the guard could only pause between iterations, so the GPU sawed up and down against its limit. The first pacer was too cautious (GPU in the 50s, training at half speed); after retuning at 08:00 the GPU sits flat at about 70 °C with no hot pauses. The orange CPU block around 07:05 was my own mistake: a CPU-heavy analysis script I started next to training.</p>
+<p>One more gap showed up at 08:54. The final evaluation of a big job (84 models × 1,000 games, with flood fills) is one long loop with no iteration boundaries, so the pause logic never ran, and the pacer alone let the GPU climb to 82 °C for about a minute. Now the pacer itself also <em>holds</em> the loop whenever the GPU reaches 75 °C (or the CPU 92 °C), until it's 6 °C cooler.</p>
 <h2 id="the-55-inputs">The 55 inputs</h2>
 <p>Everything is measured <em>relative to the snake's heading</em>: "forward", "left" and "right", not north/south/east/west. That's why the absolute heading isn't an input: in this frame it's redundant.</p>
 <table>
@@ -380,6 +392,7 @@
 <li><strong>For 2 and 1 inputs, ES failed.</strong> The best 2-input player fills 34.8% and ES got 9.8%; with 1 input, 22.0% vs 9.8%. With so few yes/no inputs, nudging the weights almost never changes any of the 4 or 8 decisions. Every jittered copy plays identically, so ES has nothing to follow. This isn't a lack of information. It's a flat landscape.</li>
 <li><strong>No single kind of input works alone.</strong> The best possible player using only the three danger inputs fills 11.7%: it survives but never finds food, so it starves. Only food direction: 29.2% (it eats, then traps itself). Only tail reachability: 11.7%. Combining <em>food</em> and <em>tail</em> is what works.</li>
 </ul>
+<p>Was that just the ladder's lucky choice of inputs? To check, I ran the same brute force over <strong>every</strong> pair and <strong>every</strong> triple of the nine yes/no inputs (danger, food direction and tail reachability, each for ahead/left/right). That's 84 triples × 6,561 tables = 551,124 different players, about ten minutes of GPU time. The best triple anywhere is exactly the one the ladder kept, and its mirror image (tail reachable <em>left</em> instead of right) comes second. The best pair is the ladder's pair too. Without any tail-reachability input, the best three yes/no inputs reach only about 50% fill: one flood-fill question raises the ceiling from 50% to 87%.</p>
 <p>The best 3-input player, written out in full:</p>
 <pre><code class="language-text">if the food is ahead and going ahead keeps my tail reachable:    go straight
 elif turning right keeps my tail reachable:                      turn right
@@ -397,6 +410,12 @@ else:                                                            turn left
 <p class="caption">Best mean fill over seeds for each input set (rows) and model size (columns).</p>
 <p>MAP_NOSEARCH_PARAGRAPH</p>
 <p><strong>Classic inputs hit a wall that size can't fix.</strong> From 21 parameters (linear) to 643 (h64), every classic model ends at 54 to 65% fill and none ever wins. It still beats the greedy baseline (43%), but it dies the same way, by trapping itself (93 to 99% of deaths). Six yes/no inputs simply don't contain the information needed to avoid traps, and more neurons don't help.</p>
+<h3 id="6-inside-the-31-parameter-winner">6. Inside the 31-parameter winner</h3>
+<p>The smallest network that wins at least 90% of 6×6 games has 10 inputs, one hidden layer of <strong>2 neurons</strong>, and 31 parameters. Here's all of it:</p>
+<p><img alt="The 31-parameter network" src="assets/fig/F12a_weights_n6.svg" /></p>
+<p>It wins 98.0% of the test games. The thickest lines come from the three tail-reachability inputs, the cell directly ahead, and hunger (steps since the last food). Two hidden neurons are enough because the inputs already did the hard part.</p>
+<p>Can it be written as plain rules? I fitted a decision tree to the network's own choices (on games it played), then let the <em>tree</em> play. My first rule was to stop growing the tree once it agreed with the network on 99% of moves. That gave an 8-rule tree that agreed on 99.1% of moves and won only <strong>49.6%</strong> of games, half as many as the network. The 0.9% of moves where it disagreed were exactly the ones that decide a game: the rare moment when the tail is about to cut you off. So I changed the rule: grow the tree until it <em>plays</em> as well as the network.</p>
+<p>TREE_RESULT_PENDING</p>
 <p>RESULTS_PENDING</p>
 <h2 id="what-id-be-careful-about">What I'd be careful about</h2>
 <ul>
