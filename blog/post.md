@@ -5,7 +5,7 @@
 -->
 # 124 bytes that win at Snake
 
-A neural network with **31 parameters (124 bytes of weights)** wins 98% of its games of Snake on a 6×6 board. A plain linear model with 33 parameters wins 99.5%. But most of their intelligence lives in one of their inputs: a small search that answers *"if I go this way, can I still reach my own tail?"*. HOOK_NOSEARCH_SENTENCE
+A neural network with **31 parameters (124 bytes of weights)** wins 98% of its games of Snake on a 6×6 board. A plain linear model with 33 parameters wins 99.5%. Both lean on one clever input: a small search that answers *"if I go this way, can I still reach my own tail?"*. Take that search away, and a 150-parameter linear model still learns to win 96 to 98% of games, as long as you train it about eight times longer. My first, shorter run said it couldn't.
 
 This is an overnight study, on one laptop GPU, of how small a Snake AI can be, how little information it needs, and which pieces of information actually matter. Everything here is reproducible from [the repo](https://github.com/talhatahir-10xe/tiny-snake-brains), and you can [play against the models in your browser](index.html).
 
@@ -257,9 +257,19 @@ I also retrained every model size from scratch on each of the ladder's input set
 
 **Seeds still matter.** Many cells have one seed near 100% and the other stuck around 40% fill (the same self-trap as in section 1). The heatmap shows the better seed; the frontier table in the repo lists both.
 
-MAP_NOSEARCH_PARAGRAPH
+**Without flood fills, the map's first answer was wrong.** In the map, the no-flood-fill row looks clearly worse: 50 to 94% fill, and only one model (3,395 parameters) winning more than 25% of games. But those models got the map's short training budget (300 generations, population 64), and their curves were still climbing. So I retrained the 49-input set with eight times as many games played (up to 1,200 generations, population 128), five sizes, three seeds each:
 
-**Classic inputs hit a wall that size can't fix.** From 21 parameters (linear) to 643 (h64), every classic model ends at 54 to 65% fill and none ever wins. It still beats the greedy baseline (43%), but it dies the same way, by trapping itself (93 to 99% of deaths). Six yes/no inputs simply don't contain the information needed to avoid traps, and more neurons don't help.
+![Short vs long training without flood fills](../figures/F8b_long_training_n6.svg)
+
+*Hollow: the map's short training. Filled: the long rerun. Star: the smallest model with flood-fill inputs that wins at least 90%.*
+
+**All 15 long-trained models fill at least 99% of the board and win 96 to 99.8% of games.** That includes the plain linear model: **150 parameters, no search of any kind, 96 to 98% wins** across its three seeds. They are also quicker. The no-search winners need about 8 to 9.5 steps per food, slightly faster than the Hamiltonian cycle (9.0), while the tiny flood-fill models dawdle at 16 to 19.
+
+So the flood fill is not where the intelligence has to live. A network can learn to stay out of traps from the 5×5 view around its head, its tail's direction and its hunger. What the flood fill buys is economy: it makes a **5× smaller network** possible (31 vs 150 parameters), it lets 3 yes/no inputs reach 87% fill, and it makes training far easier (winners appeared within the short budget). That is a real finding, and I'd have reported the opposite if I had stopped at the map. In this study, "this model can't do it" often turned out to mean "this model hasn't been trained enough yet".
+
+SCRAMBLE_NS_PENDING
+
+**Classic inputs hit a wall that size can't fix.** From 21 parameters (linear) to 643 (h64), every classic model ends at 54 to 65% fill and none ever wins. CLASSIC_LONG_PENDING It still beats the greedy baseline (43%), but it dies the same way, by trapping itself (93 to 99% of deaths). Six yes/no inputs simply don't contain the information needed to avoid traps, and more neurons don't help.
 
 ### 6. Inside the 31-parameter winner
 
@@ -277,7 +287,7 @@ RESULTS_PENDING
 
 ## What I'd be careful about
 
-- **Budgets, not limits.** Every model trained for a fixed budget of generations and GPU minutes on one laptop. "Model X reached 70%" means "within this budget". The no-flood-fill models in particular were still improving when their time ran out.
+- **Budgets, not limits.** Every model trained for a fixed budget of generations and GPU minutes on one laptop. "Model X reached 70%" means "within this budget". This bit me once already: the no-flood-fill models looked capped at 50 to 94% fill until a run with eight times the budget took all of them past 99%. Any "can't" in this post is a "didn't, within the budget".
 - **Few seeds.** Most cells have 2 or 3 seeds. The decoy control showed that two seeds of the *same* setup can differ by 0.17 in fill, so I only trust differences larger than that, or ones confirmed by a second method.
 - **Evolution strategies have blind spots.** With a handful of yes/no inputs the search landscape is flat, and starting from a previous model can leave ES stuck on a plateau (the ladder's 1- and 2-input steps). Where that mattered I checked against an exhaustive search instead of trusting the trained model.
 - **The inputs are hand-made.** "55 inputs" is my menu, not the space of all possible inputs, and the flood-fill inputs hand the network a piece of planning. Results about "how small" always come with "given which inputs".

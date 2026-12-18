@@ -417,9 +417,17 @@ def fig_long():
             ax.set_ylim(-0.02, 1.02)
             ax.set_title(title, loc="left", fontsize=10.5)
             ax.set_xlabel("parameters (log scale)")
+        # reference: the smallest model *with* flood-fill inputs that wins >= 90%
+        ref = d[(d.max_tier >= 2) & (d.win_rate >= 0.9)].sort_values(["params", "win_rate"], ascending=[True, False])
+        if len(ref):
+            r = ref.iloc[0]
+            for ax, col in [(axes[0], "mean_fill"), (axes[1], "win_rate")]:
+                ax.scatter(r.params, r[col], marker="*", s=180, color=YELLOW, edgecolor=TEXT, lw=0.6, zorder=6,
+                           label=f"smallest winner with flood fills ({int(r.params)} params)")
         axes[0].legend(fontsize=7.8, loc="lower right")
-        fig.suptitle(f"Without flood fills, {n}×{n}: does more training close the gap? (dots = seeds, line = median)",
+        fig.suptitle(f"Without flood fills, {n}×{n}: more training closes the gap (dots = seeds, line = median)",
                      x=0.01, ha="left", fontweight="bold", fontsize=11.5)
+        fig.tight_layout(rect=(0, 0, 1, 0.985))
         save(fig, F / f"F8b_long_training_n{n}"); made.append(f"F8b_long_training_n{n}")
 
 

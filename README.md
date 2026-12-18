@@ -14,7 +14,9 @@
 | best "classic" model (danger + food direction, 6 inputs) | 323 | 1,292 | 6 | 65% | 0% |
 | greedy baseline / Hamiltonian cycle | | | | 43% / 100% | 0% / 100% |
 
-The inputs matter far more than the size: the decisive one is a flood fill answering *"if I go this way, can I still reach my own tail?"*
+| no flood fills (49 inputs), linear, trained 8× longer | 150 | 600 | 49 | 99.5% | 97.7% |
+
+The inputs matter more than the size. One flood-fill input (*"if I go this way, can I still reach my own tail?"*) makes 31-parameter winners possible; without any search, a 150-parameter linear model still wins 96–98% of games, but only with about eight times more training.
 
 - **Play against the AI:** [talhatahir-10xe.github.io/tiny-snake-brains](https://talhatahir-10xe.github.io/tiny-snake-brains/) (live once the repo is public and Pages is enabled) (human vs. tiny AI, side by side, in your browser)
 - **Read the case study:** [blog/post.md](blog/post.md) (also on the site as `blog.html`)
