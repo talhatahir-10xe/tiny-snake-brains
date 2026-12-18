@@ -1,4 +1,0 @@
-2026-12-18 05:42:48 queue start: 6 steps, budget 1.0 h (until 06:42)
-2026-12-18 05:42:48 reminder: keep the laptop plugged in, on a hard flat surface, vents clear.
-2026-12-18 05:42:48 step E0: start
-2026-12-18 05:43:01 step E0: laptop too hot (stop #1); waiting for it to cool fully

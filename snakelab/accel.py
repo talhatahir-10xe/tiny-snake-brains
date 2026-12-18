@@ -78,7 +78,7 @@ class Compiled:
     def __call__(self, device, *args, **kwargs):
         if enabled(device) and self.fn not in _FAILED:
             if self.cfn is None:
-                self.cfn = torch.compile(self.fn, dynamic=False)
+                self.cfn = torch.compile(self.fn, dynamic=None)  # static first, then one dynamic-batch recompile
             try:
                 return self.cfn(*args, **kwargs)
             except Exception as e:  # pragma: no cover

@@ -25,7 +25,7 @@ QUEUE = ["E0", "CORE6", "SCRAMBLE6", "LADDER6", "MAP6", "CORE8", "SCRAMBLE8", "L
          "JUMP6", "CORE10", "SCRAMBLE10", "E7", "E9_6", "E9_8", "JUMP8"]
 EXIT_HOT, EXIT_STOPPED = 3, 4
 MAX_HOT_STOPS = 6
-LOG = ROOT / "results" / "queue_log.txt"
+LOG = Path(os.environ.get("SNAKE_OUT", ROOT)) / "results" / "queue_log.txt"
 
 
 def say(msg):
@@ -36,7 +36,7 @@ def say(msg):
         f.write(line + "\n")
 
 
-def wait_until_cool(min_minutes=10):
+def wait_until_cool(stop, min_minutes=10):
     from snakelab.safety import Sensors
     s = Sensors()
     t0 = time.time()
@@ -46,6 +46,8 @@ def wait_until_cool(min_minutes=10):
         c = s.cpu()
         ok = (g is None or g < 60) and (c is None or c < 65)
         cool_streak = cool_streak + 1 if ok else 0
+        if stop["flag"]:
+            return
         if time.time() - t0 >= min_minutes * 60 and cool_streak >= 3:
             say(f"cooled down (GPU {g} C, CPU {c} C) after {(time.time() - t0) / 60:.0f} min")
             return
@@ -95,7 +97,7 @@ def main():
                 return
             if rc == 0:
                 say(f"step {step}: finished in {dt:.1f} min")
-                if dt > 1 and step != steps[-1]:
+                if dt > 1 and step != steps[-1] and os.environ.get("SNAKE_SAFETY") != "dev":
                     from snakelab.safety import Guard
                     m = Guard().cfg["duty_cycle"]["between_experiments_minutes"]
                     say(f"pause {m} min between experiments")
@@ -107,7 +109,7 @@ def main():
                 if hot_stops > MAX_HOT_STOPS:
                     say("too many hot stops tonight; ending the queue to protect the laptop.")
                     return
-                wait_until_cool()
+                wait_until_cool(stop)
                 continue
             retries += 1
             say(f"step {step}: crashed with exit code {rc} (attempt {retries})")
