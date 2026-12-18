@@ -40,7 +40,6 @@ PAGE = """<!doctype html>
 img{{max-width:100%}} figcaption{{color:#666;font-size:14px;text-align:center}}
 pre{{background:#f4f4f4;padding:12px;overflow-x:auto}}</style>
 </head><body>
-<p style="color:#888;font-size:14px">Medium version. Import it at medium.com/p/import, or select all on this page and paste it into a new Medium story.</p>
 {body}
 </body></html>
 """
