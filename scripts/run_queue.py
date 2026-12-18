@@ -58,8 +58,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--hours", type=float, default=8.0, help="time budget from now (no new training after it)")
     ap.add_argument("--only", nargs="*", help="run only these steps")
+    ap.add_argument("--deadline", type=float, help="absolute deadline (unix time); overrides --hours")
     args = ap.parse_args()
-    deadline = time.time() + args.hours * 3600
+    deadline = args.deadline or (time.time() + args.hours * 3600)
     env = dict(os.environ, SNAKE_DEADLINE=str(deadline), PYTHONPATH=str(ROOT))
     steps = args.only or QUEUE
     say(f"queue start: {len(steps)} steps, budget {args.hours:.1f} h "
@@ -73,7 +74,24 @@ def main():
     signal.signal(signal.SIGTERM, handler)
 
     hot_stops = 0
-    for step in steps:
+    done_steps = []
+    qfile = ROOT / "configs" / "queue.txt"
+
+    def next_step():
+        order = steps
+        if not args.only and qfile.exists():  # re-read each time: the order can be edited while the queue runs
+            order = [l.split("#")[0].strip() for l in qfile.read_text().splitlines()]
+            order = [l for l in order if l]
+        for s_ in order:
+            if s_ not in done_steps:
+                return s_
+        return None
+
+    while not stop["flag"]:
+        step = next_step()
+        if step is None:
+            break
+        done_steps.append(step)
         retries = 0
         while not stop["flag"]:
             if time.time() > deadline:
@@ -97,7 +115,7 @@ def main():
                 return
             if rc == 0:
                 say(f"step {step}: finished in {dt:.1f} min")
-                if dt > 1 and step != steps[-1] and os.environ.get("SNAKE_SAFETY") != "dev":
+                if dt > 1 and os.environ.get("SNAKE_SAFETY") != "dev":
                     from snakelab.safety import Guard
                     m = Guard().cfg["duty_cycle"]["between_experiments_minutes"]
                     say(f"pause {m} min between experiments")
@@ -117,7 +135,8 @@ def main():
                 say(f"step {step}: skipping after repeated crashes")
                 break
             time.sleep(60)
-    say("queue complete.")
+    if not stop["flag"]:
+        say("queue complete.")
 
 
 if __name__ == "__main__":

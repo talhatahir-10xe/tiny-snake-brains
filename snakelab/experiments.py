@@ -70,17 +70,18 @@ def E0():
 def core_runs(n):
     runs = []
     archs = LADDER if n <= 8 else ["linear", "mlp_h4", "mlp_h16", "mlp_h64"]
-    seeds = range(3) if n <= 8 else range(2)
+    seeds = range(3) if n <= 6 else range(2)
+    side_seeds = range(2) if n <= 6 else range(1)
     for a in archs:
         for s in seeds:
             runs.append(RunSpec(f"ALL_{a}_s{s}", a, "ALL", seed=s))
     if n <= 8:
         for g in GROUPS:
-            for s in range(2):
+            for s in side_seeds:
                 runs.append(RunSpec(f"minus-{g}_mlp_h32_s{s}", "mlp_h32",
                                     [f for f in FEATURE_NAMES if f not in GROUPS[g]], seed=s))
         for lam in [0.1, 0.3, 1.0]:
-            for s in range(2):
+            for s in side_seeds:
                 runs.append(RunSpec(f"gated-{lam}_mlp_h32_s{s}", "mlp_h32", "ALL", seed=s, gated=True,
                                     gate_penalty=lam))
     return runs
@@ -113,7 +114,7 @@ def SCRAMBLE(n):
         return
     guard = get_guard()
     rows = []
-    seeds = range(3) if n <= 8 else range(2)
+    seeds = range(3) if n <= 6 else range(2)
     for s in seeds:
         for rep in range(2):
             guard.tick()
@@ -148,7 +149,7 @@ def LADDER_EXP(n):
             {"size": 55, "features": FEATURE_NAMES, "job": f"core_n{n}", "best": start,
              "fill": m["mean_fill"], "win": m["win_rate"], "score": score(m), "removed": []}]}
         state_p.write_text(json.dumps(st, indent=1))
-    cfg_kw = {6: dict(max_gens=150, max_busy_minutes=4), 8: dict(max_gens=200, max_busy_minutes=7)}[n]
+    cfg_kw = {6: dict(max_gens=150, max_busy_minutes=3), 8: dict(max_gens=200, max_busy_minutes=5)}[n]
     for size in LADDER_SIZES:
         if any(s["size"] == size for s in st["steps"]):
             continue
@@ -207,16 +208,21 @@ def E4_sets(n):
 
 
 def MAP(n):
+    """Every input set x every model size x seeds. Sets that don't need the flood fill are
+    packed into one GPU job (nearly free: that path is launch-bound), search sets into another."""
     if not job_done(f"core_n{n}"):
         return
-    seeds = range(3)
-    # cheap sets first
-    sets = sorted(E4_sets(n).items(), key=lambda kv: (any(TIER[f] == 2 for f in kv[1]), len(kv[1])))
-    for name, feats in sets:
-        if deadline_passed():
-            return
-        runs = [RunSpec(f"{name}_{a}_s{s}", a, feats, seed=s) for a in LADDER for s in seeds]
-        run_es_job(f"map_n{n}_{name}", n, runs, es_cfg(n), experiment_of=lambda s: "E4", log=log)
+    seeds = range(3) if n <= 6 else range(2)
+    sets = E4_sets(n)
+    groups = {"cheap": {k: v for k, v in sets.items() if not any(TIER[f] == 2 for f in v)},
+              "search": {k: v for k, v in sets.items() if any(TIER[f] == 2 for f in v)}}
+    for gname, gsets in groups.items():
+        if deadline_passed() or not gsets:
+            continue
+        runs = [RunSpec(f"{name}_{a}_s{s}", a, feats, seed=s) for name, feats in gsets.items()
+                for a in LADDER for s in seeds]
+        log(f"E4 N={n} {gname} job: sets {list(gsets)}")
+        run_es_job(f"map_n{n}_{gname}", n, runs, es_cfg(n), experiment_of=lambda s: "E4", log=log)
 
 
 # ---------------------------------------------------------------------------

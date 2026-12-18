@@ -28,9 +28,8 @@ def E7(n=6):
     if not job_done(f"core_n{n}"):
         return
     small = ladder_set(n, 6) if (RESULTS / f"elimination_n{n}_state.json").exists() else NAMED_SETS["CLASSIC"]
-    cells = [("CLASSIC", NAMED_SETS["CLASSIC"], "mlp_h8"), ("ladder6", small or NAMED_SETS["CLASSIC"], "mlp_h16"),
-             ("ALL", FEATURE_NAMES, "mlp_h32")]
-    budget = 0.3 if SMOKE else 3.0
+    cells = [("CLASSIC", NAMED_SETS["CLASSIC"], "mlp_h8"), ("ladder6", small or NAMED_SETS["CLASSIC"], "mlp_h16")]
+    budget = 0.3 if SMOKE else 2.0
     for cname, feats, arch in cells:
         for seed in range(2):
             if deadline_passed():
@@ -70,7 +69,7 @@ def E9(n=6):
     tscore = score(load_job(f"core_n{n}")["runs"][tname]["metrics"])
     df = pd.read_csv(RESULTS / "runs.csv")
     df = df[(df.board == n) & (df.experiment == "E4") & df.job_id.str.startswith(f"map_n{n}_")]
-    df = df.assign(score=df.mean_fill + df.win_rate, set=df.run.str.split("_").str[0])
+    df = df.assign(score=df.mean_fill + df.win_rate, set=df.run.str.rsplit("_", n=2).str[0])
     cands = []
     for (set_name, arch), g in df.groupby(["set", "arch"]):
         if arch not in ("mlp_h4", "mlp_h8", "mlp_h16") or set_name == "NO_SEARCH":
