@@ -1,0 +1,27 @@
+{
+ "no flood fills, linear (150 params)": {
+  "all_steps": 0.6617599586803538,
+  "second_half": 0.6693937115818335,
+  "win_rate": 0.9649999737739563
+ },
+ "no flood fills, h16 (851 params)": {
+  "all_steps": 0.8907140214576397,
+  "second_half": 0.9978405140629938,
+  "win_rate": 1.0
+ },
+ "flood fills, h2 (31 params)": {
+  "all_steps": 0.8313833250354257,
+  "second_half": 0.8001807970456993,
+  "win_rate": 0.9800000190734863
+ },
+ "flood fills, linear (33 params)": {
+  "all_steps": 0.8467435392743587,
+  "second_half": 0.816387638962414,
+  "win_rate": 1.0
+ },
+ "all 55 inputs, linear (168 params)": {
+  "all_steps": 0.8206762117550499,
+  "second_half": 0.8099109643439368,
+  "win_rate": 0.9399999976158142
+ }
+}

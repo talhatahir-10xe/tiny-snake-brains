@@ -198,3 +198,13 @@ vs 300 × 64), all 15 runs fill >= 99.1% and win 95.8–99.8% of test games:
   inputs there are only 64 situations, so different networks converge to the same lookup table.
 - Contrast: no-search (49 inputs, includes 5x5 view + tail direction + hunger) wins 96–99.8% with the same budget.
   What classic lacks is any view of the body's shape beyond the 3 adjacent cells.
+
+## 10:08 SCRAMBLE6_NS (no-search long models: linear s0, h16 s2; 2 reps × 500 games)
+- Groups: danger 1.85, view 1.84, rays 1.38, food 1.24, self 0.66, tail 0.60, decoy 0.004. Decoys rank 44, 46, 49 / 49.
+- Single inputs: cell ahead 1.82, danger F/L/R 1.70–1.77; then view cells beside/behind the head. Scrambling ONE local
+  input nearly destroys these models (drop ~1.8 of 2). Linear also uses hunger (1.11), body distance ahead, tail_fwd.
+- Route consistency (scripts/route_consistency.py, 200 games, share of visits leaving a cell in its most common
+  direction; Hamiltonian cycle = 1.0): no-search h16 0.89 overall, **0.998 once the snake is half the board** — it
+  has learned a fixed cycle for the endgame. No-search linear 0.66/0.67 (adaptive). Flood-fill models 0.80–0.85.
+## 10:09 thermal incident (mine): route_consistency.py (1 thread, nice 19) beside CORE8's startup compile -> CPU
+  96.5 C for ~15 s (guard paused CORE8; nothing lost). New rule: analysis only via scripts/cool_run.py.
