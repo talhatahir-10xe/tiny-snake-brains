@@ -9,7 +9,8 @@ cpu:
   soft_c: 85
   resume_c: 70
   hard_c: 92
-  smooth_readings: 3   # CPU package readings spike; use the median of the last 3
+  smooth_readings: 6   # the CPU package sensor spikes for a few seconds (e.g. while kernels
+                       # compile); react to the median of the last 30 s, i.e. sustained heat
 duty_cycle:
   work_minutes: 15     # train this long...
   cool_minutes: 5      # ...then idle this long

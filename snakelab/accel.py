@@ -8,9 +8,32 @@ Set SNAKE_COMPILE=0 to force eager mode. Compilation only applies to CUDA.
 """
 from __future__ import annotations
 
+import ctypes
+import glob
 import os
 
-import torch
+
+def _blocking_sync():
+    """Make the CPU sleep (instead of busy-spinning at 100%) while it waits for the
+    GPU. Measured on this laptop: CPU use during GPU waits drops from 100% of a
+    core to ~3%, for ~3% lower speed. Must run before CUDA is initialised."""
+    if os.environ.get("SNAKE_BLOCKING_SYNC", "1") != "1":
+        return False
+    try:
+        import torch as _t
+        base = os.path.dirname(os.path.dirname(_t.__file__))
+        libs = glob.glob(os.path.join(base, "nvidia", "cuda_runtime", "lib", "libcudart.so*"))
+        if not libs or _t.cuda.is_initialized():
+            return False
+        rt = ctypes.CDLL(libs[0])
+        return rt.cudaSetDeviceFlags(ctypes.c_uint(4)) == 0  # cudaDeviceScheduleBlockingSync
+    except Exception:
+        return False
+
+
+BLOCKING_SYNC = _blocking_sync()
+
+import torch  # noqa: E402
 
 _ENABLED = os.environ.get("SNAKE_COMPILE", "1") == "1"
 _FAILED = set()

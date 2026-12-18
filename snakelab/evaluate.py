@@ -93,7 +93,7 @@ def make_policy_fn(policy, scramble=None, gen=None):
 def evaluate_policy(policy, n, device, count=1000, scramble=None, seed=0, seeds=None):
     env = BatchedSnake(n, seeds or eval_seeds(n, count), device=device)
     gen = torch.Generator(device=device).manual_seed(seed) if scramble else None
-    rollout(env, make_policy_fn(policy, scramble, gen))
+    rollout(env, make_policy_fn(policy.to(device), scramble, gen))
     return metrics(env), env
 
 

@@ -15,6 +15,7 @@ optional gate penalty for gated runs.
 from __future__ import annotations
 
 import hashlib
+import os
 import json
 import time
 from dataclasses import dataclass, asdict, field
@@ -201,7 +202,8 @@ class ESJob:
         if self.done:
             return
         t_log = time.time()
-        while self.gen < cfg.max_gens and self.busy < cfg.max_busy_minutes * 60:
+        deadline = float(os.environ.get("SNAKE_DEADLINE", "inf"))
+        while self.gen < cfg.max_gens and self.busy < cfg.max_busy_minutes * 60 and time.time() < deadline:
             guard.tick(self.save)
             t0 = time.time()
             fit = self.generation()

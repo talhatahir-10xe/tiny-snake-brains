@@ -15,6 +15,7 @@ duty-cycle break due -> save, sleep; periodic checkpoint due -> save.
 from __future__ import annotations
 
 import csv
+import json
 import os
 import shutil
 import signal
@@ -159,10 +160,29 @@ class Guard:
         if new:
             self._log.writerow(["timestamp", "gpu_c", "cpu_c", "gpu_util", "state", "context"])
         self._install_signals()
+        self._load_duty()
         self._poll()
         self._thread = threading.Thread(target=self._loop, daemon=True)
         self._thread.start()
         return self
+
+    # The duty-cycle timer survives process restarts (each experiment is a subprocess).
+    _duty_file = ROOT / "results" / ".duty_state.json"
+
+    def _load_duty(self):
+        try:
+            d = json.loads(self._duty_file.read_text())
+            idle = time.time() - d["last_seen"]
+            if idle < self.cfg["duty_cycle"]["cool_minutes"] * 60:
+                self._work_start = d["work_start"]  # short idle gaps between processes are not a rest
+        except Exception:
+            pass
+
+    def _save_duty(self):
+        try:
+            self._duty_file.write_text(json.dumps({"work_start": self._work_start, "last_seen": time.time()}))
+        except Exception:
+            pass
 
     def _poll(self):
         g, u = self.sensors.gpu()
@@ -173,6 +193,8 @@ class Guard:
                 self.peak_gpu = max(self.peak_gpu, g)
             if c is not None:
                 self.peak_cpu = max(self.peak_cpu, c)
+        if self.state == "ok":
+            self._save_duty()
         try:
             self._log.writerow([time.strftime("%Y-%m-%d %H:%M:%S"), g, c, u, self.state, self.context])
             self._log_f.flush()

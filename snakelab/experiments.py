@@ -1,0 +1,273 @@
+"""All experiments, as idempotent steps. Run one with:  python -m snakelab.experiments <STEP>
+
+Each step skips work that's already recorded in results/, and resumes
+half-finished training from checkpoints/. The queue (scripts/run_queue.py) runs
+the steps in priority order, each in its own process.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import time
+
+import pandas as pd
+import torch
+
+from .es import ESConfig
+from .evaluate import evaluate_baseline, evaluate_policy
+from .feature_spec import FEATURE_NAMES, GROUPS, NAMED_SETS, TIER
+from .importance import scramble_importance
+from .models import LADDER, RunSpec
+from .runner import (RESULTS, append_runs, deadline_passed, job_done, load_job, load_policy, run_es_job,
+                     run_row)
+from .safety import get_guard
+
+DEV = "cuda" if torch.cuda.is_available() else "cpu"
+
+
+def log(*a):
+    print(time.strftime("%H:%M:%S"), *a, flush=True)
+
+
+def es_cfg(n, **kw):
+    base = {6: dict(pop=128, episodes=4, max_gens=400, max_busy_minutes=15),
+            8: dict(pop=128, episodes=4, max_gens=600, max_busy_minutes=30),
+            10: dict(pop=96, episodes=4, max_gens=600, max_busy_minutes=35)}[n]
+    base.update(kw)
+    if os.environ.get("SNAKE_SMOKE"):
+        base.update(pop=16, max_gens=12, val_every=4, val_games=32, eval_games=64)
+    return ESConfig(**base)
+
+
+def score(m):
+    return m["mean_fill"] + m["win_rate"]
+
+
+# ---------------------------------------------------------------------------
+# E0: baselines (the arena benchmark is scripts/benchmark_arena.py)
+# ---------------------------------------------------------------------------
+def E0():
+    out = RESULTS / "baselines.csv"
+    if out.exists():
+        return
+    guard = get_guard()
+    rows = []
+    for n in [6, 8, 10, 12]:
+        for name in ["random", "greedy", "hamiltonian"]:
+            guard.tick()
+            m, _ = evaluate_baseline(name, n, DEV, count=50 if os.environ.get("SNAKE_SMOKE") else 1000)
+            m.update({"board": n, "policy": name})
+            rows.append(m)
+            log(f"E0 baseline {name:11s} N={n:2d} fill {m['mean_fill']:.3f} win {m['win_rate']:.3f} "
+                f"steps/food {m['steps_per_food']:.1f}")
+    pd.DataFrame(rows).to_csv(out, index=False)
+
+
+# ---------------------------------------------------------------------------
+# Core job per board: E1 reference + E4 "ALL" row + E2 remove-and-retrain + E2 gated
+# ---------------------------------------------------------------------------
+def core_runs(n):
+    runs = []
+    archs = LADDER if n <= 8 else ["linear", "mlp_h4", "mlp_h16", "mlp_h64"]
+    seeds = range(3) if n <= 8 else range(2)
+    for a in archs:
+        for s in seeds:
+            runs.append(RunSpec(f"ALL_{a}_s{s}", a, "ALL", seed=s))
+    if n <= 8:
+        for g in GROUPS:
+            for s in range(2):
+                runs.append(RunSpec(f"minus-{g}_mlp_h32_s{s}", "mlp_h32",
+                                    [f for f in FEATURE_NAMES if f not in GROUPS[g]], seed=s))
+        for lam in [0.1, 0.3, 1.0]:
+            for s in range(2):
+                runs.append(RunSpec(f"gated-{lam}_mlp_h32_s{s}", "mlp_h32", "ALL", seed=s, gated=True,
+                                    gate_penalty=lam))
+    return runs
+
+
+def exp_of_core(spec):
+    if spec.name.startswith("minus-"):
+        return "E2-remove"
+    if spec.name.startswith("gated-"):
+        return "E2-gated"
+    return "E1" if spec.arch == "mlp_h64" else "E4"
+
+
+def CORE(n):
+    run_es_job(f"core_n{n}", n, core_runs(n), es_cfg(n), experiment_of=exp_of_core, log=log)
+
+
+def best_run(job_id, prefix):
+    j = load_job(job_id)
+    cands = {k: v for k, v in j["runs"].items() if k.startswith(prefix)}
+    return max(cands.items(), key=lambda kv: score(kv[1]["metrics"]))[0]
+
+
+# ---------------------------------------------------------------------------
+# E2: scramble importance on the reference models
+# ---------------------------------------------------------------------------
+def SCRAMBLE(n):
+    out = RESULTS / f"importance_scramble_n{n}.csv"
+    if out.exists() or not job_done(f"core_n{n}"):
+        return
+    guard = get_guard()
+    rows = []
+    seeds = range(3) if n <= 8 else range(2)
+    for s in seeds:
+        for rep in range(2):
+            guard.tick()
+            pol = load_policy(f"core_n{n}", f"ALL_mlp_h64_s{s}")
+            res = scramble_importance(pol, n, DEV, games=40 if os.environ.get("SNAKE_SMOKE") else 500,
+                                      seed=100 * s + rep)
+            for r in res:
+                r.update({"board": n, "model": pol.name, "rep": rep})
+            rows += res
+            log(f"E2 scramble N={n} {pol.name} rep {rep}: base score {res[0]['score']:.3f}")
+    pd.DataFrame(rows).to_csv(out, index=False)
+
+
+# ---------------------------------------------------------------------------
+# E3: elimination ladder
+# ---------------------------------------------------------------------------
+LADDER_SIZES = [24, 16, 12, 10, 8, 6, 5, 4, 3, 2, 1]
+
+
+def LADDER_EXP(n):
+    out = RESULTS / f"elimination_n{n}.csv"
+    state_p = RESULTS / f"elimination_n{n}_state.json"
+    if out.exists() or not job_done(f"core_n{n}"):
+        return
+    guard = get_guard()
+    if state_p.exists():
+        st = json.loads(state_p.read_text())
+    else:
+        start = best_run(f"core_n{n}", "ALL_mlp_h32_")
+        m = load_job(f"core_n{n}")["runs"][start]["metrics"]
+        st = {"current": ["core_n" + str(n), start], "steps": [
+            {"size": 55, "features": FEATURE_NAMES, "job": f"core_n{n}", "best": start,
+             "fill": m["mean_fill"], "win": m["win_rate"], "score": score(m), "removed": []}]}
+        state_p.write_text(json.dumps(st, indent=1))
+    cfg_kw = {6: dict(max_gens=150, max_busy_minutes=5), 8: dict(max_gens=200, max_busy_minutes=9)}[n]
+    for size in LADDER_SIZES:
+        if any(s["size"] == size for s in st["steps"]):
+            continue
+        if deadline_passed():
+            return
+        cur = load_policy(*st["current"])
+        guard.tick()
+        imp = scramble_importance(cur, n, DEV, games=40 if os.environ.get("SNAKE_SMOKE") else 300,
+                                  seed=size, per_group=False)
+        ranked = sorted([r for r in imp if r["kind"] == "feature"], key=lambda r: r["drop_score"], reverse=True)
+        keep = [r["name"] for r in ranked[:size]]
+        keep = [f for f in FEATURE_NAMES if f in keep]
+        removed = [r["name"] for r in ranked[size:]]
+        job_id = f"ladder_n{n}_k{size}"
+        runs = [RunSpec(f"k{size}_mlp_h32_s{s}", "mlp_h32", keep, seed=s) for s in range(2)]
+        summ = run_es_job(job_id, n, runs, es_cfg(n, **cfg_kw), experiment_of=lambda s: "E3",
+                          init=[cur, cur], log=log)
+        if summ is None:
+            return
+        best = max(summ["runs"].items(), key=lambda kv: score(kv[1]["metrics"]))
+        m = best[1]["metrics"]
+        st["steps"].append({"size": size, "features": keep, "job": job_id, "best": best[0], "fill": m["mean_fill"],
+                            "win": m["win_rate"], "score": score(m), "removed": removed,
+                            "mean_score_seeds": sum(score(v["metrics"]) for v in summ["runs"].values()) / len(runs)})
+        st["current"] = [job_id, best[0]]
+        state_p.write_text(json.dumps(st, indent=1))
+        log(f"E3 ladder N={n} k={size}: fill {m['mean_fill']:.3f} win {m['win_rate']:.3f}  kept {keep}")
+    rows = [{"board": n, "size": s["size"], "fill": s["fill"], "win": s["win"], "score": s["score"],
+             "mean_score_seeds": s.get("mean_score_seeds", s["score"]), "features": "|".join(s["features"]),
+             "removed_at_step": "|".join(s["removed"])} for s in st["steps"]]
+    pd.DataFrame(rows).to_csv(out, index=False)
+
+
+def ladder_set(n, size):
+    st = json.loads((RESULTS / f"elimination_n{n}_state.json").read_text())
+    for s in st["steps"]:
+        if s["size"] == size:
+            return s["features"]
+    return None
+
+
+# ---------------------------------------------------------------------------
+# E4: the map (input sets x model sizes), trained from scratch
+# ---------------------------------------------------------------------------
+E4_SIZES = [12, 8, 6, 4, 3, 2, 1]
+
+
+def E4_sets(n):
+    sets = {"NO_SEARCH": NAMED_SETS["NO_SEARCH"], "CLASSIC": NAMED_SETS["CLASSIC"]}
+    if (RESULTS / f"elimination_n{n}_state.json").exists():
+        for k in E4_SIZES:
+            f = ladder_set(n, k)
+            if f:
+                sets[f"ladder{k}"] = f
+    return sets
+
+
+def MAP(n):
+    if not job_done(f"core_n{n}"):
+        return
+    seeds = range(3)
+    # cheap sets first
+    sets = sorted(E4_sets(n).items(), key=lambda kv: (any(TIER[f] == 2 for f in kv[1]), len(kv[1])))
+    for name, feats in sets:
+        if deadline_passed():
+            return
+        runs = [RunSpec(f"{name}_{a}_s{s}", a, feats, seed=s) for a in LADDER for s in seeds]
+        run_es_job(f"map_n{n}_{name}", n, runs, es_cfg(n), experiment_of=lambda s: "E4", log=log)
+
+
+# ---------------------------------------------------------------------------
+# E6: sudden jump? fine steps in hidden size for the smallest mastered input set
+# ---------------------------------------------------------------------------
+def smallest_mastered_set(n):
+    df = pd.read_csv(RESULTS / "runs.csv")
+    df = df[(df.board == n) & (df.experiment.isin(["E4", "E1"])) & (df.method == "es")]
+    for thr_col, thr in [("win_rate", 0.9), ("mean_fill", 0.9), ("mean_fill", 0.75), ("mean_fill", 0.5)]:
+        ok = df[df[thr_col] >= thr]
+        if len(ok):
+            r = ok.sort_values(["n_inputs", "params"]).iloc[0]
+            return r["features"].split("|"), f"{thr_col}>={thr}"
+    return NAMED_SETS["CLASSIC"], "none"
+
+
+def JUMP(n):
+    job_id = f"jump_n{n}"
+    if job_done(job_id):
+        return
+    feats, crit = smallest_mastered_set(n)
+    log(f"E6 N={n}: smallest set meeting {crit}: {feats}")
+    runs = [RunSpec(f"jump_h{h}_s{s}", f"mlp_h{h}", feats, seed=s)
+            for h in [1, 2, 3, 4, 5, 6, 8, 12, 16, 24] for s in range(3)]
+    runs += [RunSpec(f"jump_linear_s{s}", "linear", feats, seed=s) for s in range(3)]
+    run_es_job(job_id, n, runs, es_cfg(n), experiment_of=lambda s: "E6", log=log)
+
+
+# ---------------------------------------------------------------------------
+STEPS = {
+    "E0": E0,
+    "CORE6": lambda: CORE(6), "SCRAMBLE6": lambda: SCRAMBLE(6), "LADDER6": lambda: LADDER_EXP(6),
+    "MAP6": lambda: MAP(6),
+    "CORE8": lambda: CORE(8), "SCRAMBLE8": lambda: SCRAMBLE(8), "LADDER8": lambda: LADDER_EXP(8),
+    "MAP8": lambda: MAP(8),
+    "JUMP6": lambda: JUMP(6),
+    "CORE10": lambda: CORE(10), "SCRAMBLE10": lambda: SCRAMBLE(10),
+    "JUMP8": lambda: JUMP(8),
+}
+
+
+def main():
+    step = sys.argv[1]
+    if step in ("E7", "E7_6"):
+        from .experiments_extra import E7
+        return E7(6)
+    if step.startswith("E9"):
+        from .experiments_extra import E9
+        return E9(int(step[2:] or 6))
+    STEPS[step]()
+
+
+if __name__ == "__main__":
+    main()

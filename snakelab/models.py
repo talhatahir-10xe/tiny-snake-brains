@@ -159,6 +159,11 @@ class TinyPolicy:
     def arch(self):
         return "linear" if len(self.layers) == 1 else f"mlp_h{self.layers[0]['W'].shape[1]}"
 
+    def to(self, device):
+        return TinyPolicy(self.name, self.features,
+                          [{"W": l["W"].to(device), "b": l["b"].to(device), "activation": l["activation"]}
+                           for l in self.layers], self.meta)
+
     def logits(self, x):
         for l in self.layers:
             x = x @ l["W"].to(x) + l["b"].to(x)
