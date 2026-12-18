@@ -307,6 +307,7 @@ def map_table(n):
     if d.empty:
         return None
     d["set"] = run_set(d)
+    d = d[~d.set.str.endswith("-long")]   # the long-training reruns get their own figure (F8b)
     d["score"] = score(d)
     agg = d.groupby(["set", "arch"]).agg(n_inputs=("n_inputs", "first"), params=("params", "first"),
                                           fill_mean=("mean_fill", "mean"), fill_best=("mean_fill", "max"),
@@ -385,6 +386,41 @@ def fig_heatmap():
                      f"yellow outline = smallest model in the row that wins at least 90% of games",
                      fontsize=10.5, loc="left")
         save(fig, F / f"F8_heatmap_n{n}"); made.append(f"F8_heatmap_n{n}")
+
+
+def fig_long():
+    """Short (map) vs. long training for the input sets without flood fills."""
+    df = runs()
+    if df.empty:
+        return
+    for n in [6, 8]:
+        d = df[(df.board == n) & (df.method == "es")].copy()
+        if d.empty:
+            continue
+        d["set"] = run_set(d)
+        sets = [(base, c) for base, c in [("NO_SEARCH", BLUE), ("CLASSIC", ORANGE)] if (d.set == base + "-long").any()]
+        if not sets:
+            continue
+        fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), sharex=True)
+        for ax, col, title in [(axes[0], "mean_fill", "board filled (mean over 1,000 games)"),
+                               (axes[1], "win_rate", "games won")]:
+            for base, c in sets:
+                for suffix, filled, lab in [("", False, "short: 300 gens, pop 64"), ("-long", True, "long: up to 1,200 gens, pop 128")]:
+                    g = d[d.set == base + suffix]
+                    if g.empty:
+                        continue
+                    ax.scatter(g.params, g[col], s=34, facecolor=c if filled else "white", edgecolor=c, lw=1.4,
+                               zorder=3, label=f"{set_label(base)} — {lab}")
+                    m = g.groupby("params")[col].median()
+                    ax.plot(m.index, m.values, color=c, lw=1.6 if filled else 1.0, ls="-" if filled else ":")
+            ax.set_xscale("log")
+            ax.set_ylim(-0.02, 1.02)
+            ax.set_title(title, loc="left", fontsize=10.5)
+            ax.set_xlabel("parameters (log scale)")
+        axes[0].legend(fontsize=7.8, loc="lower right")
+        fig.suptitle(f"Without flood fills, {n}×{n}: does more training close the gap? (dots = seeds, line = median)",
+                     x=0.01, ha="left", fontweight="bold", fontsize=11.5)
+        save(fig, F / f"F8b_long_training_n{n}"); made.append(f"F8b_long_training_n{n}")
 
 
 def fig_exhaustive():
@@ -543,7 +579,7 @@ def fig_human():
 if __name__ == "__main__":
     setup()
     for f in [fig_throughput, fig_thermal, fig_baselines, fig_curves, fig_importance, fig_remove_retrain, fig_gated,
-              fig_ladder, fig_exhaustive, fig_heatmap, frontier_table, fig_jump, fig_es_vs_ppo, fig_distill, fig_human]:
+              fig_ladder, fig_exhaustive, fig_heatmap, fig_long, frontier_table, fig_jump, fig_es_vs_ppo, fig_distill, fig_human]:
         try:
             f()
         except Exception as e:  # keep going; report
