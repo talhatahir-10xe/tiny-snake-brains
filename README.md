@@ -2,9 +2,21 @@
 
 **How little does an AI need to master Snake?** An open study of tiny neural networks (measured in parameters and bytes) and minimal inputs, trained overnight on one laptop GPU.
 
-README_HEADLINE_PENDING
+![The 31-parameter network, greedy and the Hamiltonian cycle playing the same game](figures/F2_gameplay_n6.gif)
 
-- **Play against the AI:** README_DEMO_LINK_PENDING (human vs. tiny AI, side by side, in your browser)
+**Headline results (6×6 board, 1,000 held-out test games each):**
+
+| | parameters | bytes | inputs | board filled | games won |
+|---|---|---|---|---|---|
+| smallest network winning ≥ 90% | **31** | 124 | 10 | 99.7% | 98.0% |
+| plain linear model on the same 10 inputs | 33 | 132 | 10 | 99.9% | 99.5% |
+| best possible player with 3 yes/no inputs (all 6,561 lookup tables tried) | (a table) | | 3 | 87.3% | 52.7% |
+| best "classic" model (danger + food direction, 6 inputs) | 323 | 1,292 | 6 | 65% | 0% |
+| greedy baseline / Hamiltonian cycle | | | | 43% / 100% | 0% / 100% |
+
+The inputs matter far more than the size: the decisive one is a flood fill answering *"if I go this way, can I still reach my own tail?"*
+
+- **Play against the AI:** [talhatahir-10xe.github.io/tiny-snake-brains](https://talhatahir-10xe.github.io/tiny-snake-brains/) (live once the repo is public and Pages is enabled) (human vs. tiny AI, side by side, in your browser)
 - **Read the case study:** [blog/post.md](blog/post.md) (also on the site as `blog.html`)
 
 ## What's in here
