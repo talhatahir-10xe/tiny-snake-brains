@@ -1,7 +1,7 @@
 {
  "current": [
-  "ladder_n6_k4",
-  "k4_mlp_h32_s0"
+  "ladder_n6_k1",
+  "k1_mlp_h32_s1"
  ],
  "steps": [
   {
@@ -245,6 +245,54 @@
     "danger_R"
    ],
    "mean_score_seeds": 1.3693611323833466
+  },
+  {
+   "size": 3,
+   "features": [
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_R"
+   ],
+   "job": "ladder_n6_k3",
+   "best": "k3_mlp_h32_s0",
+   "fill": 0.8734166622161865,
+   "win": 0.5270000100135803,
+   "score": 1.4004166722297668,
+   "removed": [
+    "tail_reach_L"
+   ],
+   "mean_score_seeds": 1.4004166722297668
+  },
+  {
+   "size": 2,
+   "features": [
+    "food_is_F",
+    "tail_reach_R"
+   ],
+   "job": "ladder_n6_k2",
+   "best": "k2_mlp_h32_s0",
+   "fill": 0.09841667860746384,
+   "win": 0.0,
+   "score": 0.09841667860746384,
+   "removed": [
+    "tail_reach_F"
+   ],
+   "mean_score_seeds": 0.09841667860746384
+  },
+  {
+   "size": 1,
+   "features": [
+    "food_is_F"
+   ],
+   "job": "ladder_n6_k1",
+   "best": "k1_mlp_h32_s1",
+   "fill": 0.0980277881026268,
+   "win": 0.0,
+   "score": 0.0980277881026268,
+   "removed": [
+    "tail_reach_R"
+   ],
+   "mean_score_seeds": 0.09155556559562683
   }
  ]
 }

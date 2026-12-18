@@ -273,7 +273,41 @@ STEPS = {
     "JUMP6": lambda: JUMP(6),
     "CORE10": lambda: CORE(10), "SCRAMBLE10": lambda: SCRAMBLE(10),
     "JUMP8": lambda: JUMP(8),
+    "EXHAUST6": lambda: EXHAUST(6), "EXHAUST8": lambda: EXHAUST(8),
 }
+
+
+def EXHAUST(n):
+    """Every possible policy for tiny binary input sets (the true optimum for those inputs)."""
+    from .exhaustive import exhaustive, describe
+    from .feature_spec import PLAIN
+    out = RESULTS / f"exhaustive_n{n}.csv"
+    if out.exists():
+        return
+    get_guard()
+    sets = {"danger only": ["danger_F", "danger_L", "danger_R"],
+            "food only": ["food_is_F", "food_is_L", "food_is_R"],
+            "tail reach only": ["tail_reach_F", "tail_reach_L", "tail_reach_R"]}
+    if (RESULTS / f"elimination_n{n}_state.json").exists():
+        for k in (3, 2, 1):
+            f = ladder_set(n, k)
+            if f:
+                sets[f"ladder {k}"] = f
+    rows, detail = [], {}
+    for name, names in sets.items():
+        if deadline_passed():
+            break
+        t0 = time.time()
+        res = exhaustive(n, names, DEV, train_games=8 if os.environ.get("SNAKE_SMOKE") else 32)
+        b = res[0]
+        log(f"EXHAUST N={n} {name} {names}: {b['policies_tried']} policies, best eval fill {b['eval_fill']:.3f} "
+            f"win {b['eval_win']:.3f} ({time.time() - t0:.0f}s)")
+        rows.append({"board": n, "set": name, "inputs": "|".join(names), "k": len(names),
+                     "policies_tried": b["policies_tried"], "best_fill": b["eval_fill"], "best_win": b["eval_win"],
+                     "train_fill": b["train_fill"], "table": "".join(map(str, b["table"]))})
+        detail[name] = {"inputs": names, "top": res, "rules": describe(names, b["table"], PLAIN)}
+    (RESULTS / f"exhaustive_n{n}.json").write_text(json.dumps(detail, indent=1))
+    pd.DataFrame(rows).to_csv(out, index=False)
 
 
 def _script(name):

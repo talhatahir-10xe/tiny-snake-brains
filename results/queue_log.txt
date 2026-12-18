@@ -24,3 +24,5 @@
 2026-12-18 07:10:46 step SCRAMBLE6: finished in 6.9 min
 2026-12-18 07:10:46 pause 2 min between experiments
 2026-12-18 07:12:46 step LADDER6: start
+2026-12-18 07:37:18 step LADDER6: finished in 24.5 min
+2026-12-18 07:37:18 pause 2 min between experiments
