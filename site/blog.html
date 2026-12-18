@@ -633,8 +633,53 @@ else:                                                            turn left
 </tbody>
 </table>
 <p>With this budget, ES wins clearly. Both methods learn to survive (PPO's models fill 92% of the board), but only ES learns to <em>finish</em> games. One honest caveat: I didn't tune PPO's settings for this problem, while ES had a whole night of use. Tiny networks do suit ES, though. With 100 to 200 parameters, trying hundreds of jittered copies at once is cheap, and the batched arena runs them all in parallel. PPO's strength, learning from every step's reward, matters more when there are far more parameters to fit.</p>
-<h3 id="10-versus-a-human">10. Versus a human</h3>
-<p class="caption">Coming soon: I'll play the same fixed test games in the site's study mode and add my own fill and win rate here, next to the 31-parameter network's. You can try the same games yourself on <a href="index.html">the play page</a>.</p>
+<h3 id="10-versus-humans">10. Versus humans</h3>
+<p>I didn't run my own human study. One already exists on exactly this board size: in a 2026 paper, Joseph O'Hagan had 18 people play Snake on 5×5, 6×6 and 7×7 boards, five games per board, in two modes (<a href="https://eprints.gla.ac.uk/395865/">O'Hagan, <em>Player Experience and the Mathematics of Snake</em>, IEEE GEM 2026</a>, doi:<a href="https://doi.org/10.1109/GEM72276.2026.11747032">10.1109/GEM72276.2026.11747032</a>). In the <em>automatic</em> mode the snake moves on its own at a fixed speed, as in the classic phone game. In the <em>turn-based</em> mode it waits for each key press, so you can think as long as you like. That second mode is the fair comparison, because my models never face a clock either.</p>
+<p>The paper scores each game as the snake's length as a share of the maximum, which is the same thing as my "fill".</p>
+<table>
+<thead>
+<tr>
+<th>6×6</th>
+<th>mean fill</th>
+<th>games won (board filled)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>people, real-time (O'Hagan 2026, 90 games)</td>
+<td>23.7%</td>
+<td>0%</td>
+</tr>
+<tr>
+<td>greedy baseline</td>
+<td>43%</td>
+<td>0%</td>
+</tr>
+<tr>
+<td>323-param network on the classic 6 inputs</td>
+<td>65%</td>
+<td>0%</td>
+</tr>
+<tr>
+<td>people, turn-based, no time pressure (O'Hagan 2026, 90 games)</td>
+<td>75.7%</td>
+<td>47.8%</td>
+</tr>
+<tr>
+<td><strong>31-param network (10 inputs)</strong></td>
+<td><strong>99.7%</strong></td>
+<td><strong>98.0%</strong></td>
+</tr>
+<tr>
+<td>Hamiltonian cycle</td>
+<td>100%</td>
+<td>100%</td>
+</tr>
+</tbody>
+</table>
+<p class="caption">People's numbers are from the paper's Table III. They are not from the same game code or the same 1,000 test games, so read this as context, not as a matched comparison.</p>
+<p>Under time pressure, people do worse than every learned model here, and even worse than greedy. Given unlimited time to think, they fill three quarters of the board and win about half their games: better than any model on the classic inputs, but well short of the 31-parameter network. The paper's explanation fits this post's: 6×6 is the "easiest" board mathematically, because it has a Hamiltonian cycle, but the players mostly didn't notice that structure. The tiny network doesn't "notice" it either. Its tail-reachability inputs just keep it from ever cutting itself off.</p>
+<p>The differences, so you don't over-read the table: different implementations (I don't know their starting length or how they placed food), novice players with one practice round, and 90 games per mode against 1,000. If you want to put yourself in the table, the <a href="index.html">play page</a> has a study mode with the exact test games the models played.</p>
 <h2 id="what-i-learned">What I learned</h2>
 <ol>
 <li><strong>Snake needs very little brain, if it gets the right question answered.</strong> 31 to 33 parameters (124 to 132 bytes) win 98 to 99.5% of 6×6 games, and the same 33-parameter model with the same 10 inputs wins 97.5% on 8×8.</li>
@@ -651,7 +696,7 @@ else:                                                            turn left
 <li><strong>Few seeds.</strong> Most cells have 2 or 3 seeds. The decoy control showed that two seeds of the <em>same</em> setup can differ by 0.17 in fill, so I only trust differences larger than that, or ones confirmed by a second method.</li>
 <li><strong>Evolution strategies have blind spots.</strong> With a handful of yes/no inputs the search landscape is flat, and starting from a previous model can leave ES stuck on a plateau (the ladder's 1- and 2-input steps). Where that mattered I checked against an exhaustive search instead of trusting the trained model.</li>
 <li><strong>The inputs are hand-made.</strong> "55 inputs" is my menu, not the space of all possible inputs, and the flood-fill inputs hand the network a piece of planning. Results about "how small" always come with "given which inputs".</li>
-<li><strong>One human.</strong> The human baseline is me, on 10 games per board, not a study of people.</li>
+<li><strong>Humans from someone else's study.</strong> The human numbers come from a published 18-person study with its own game code and its own games, not from the 1,000 test games the models played. They give the scale of human play, not a matched comparison.</li>
 </ul>
 </main>
 <footer class="wrap foot">Made by Talha Tahir · <a href="https://github.com/talhatahir-10xe/tiny-snake-brains">source</a> · MIT license</footer>

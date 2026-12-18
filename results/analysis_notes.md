@@ -275,3 +275,8 @@ vs 300 × 64), all 15 runs fill >= 99.1% and win 95.8–99.8% of test games:
 - ladder6 h16: ES .998/.994 fill, .978/.949 wins; PPO .925/.921 fill, .372/.333 wins.
 - ES clearly better at equal compute for tiny nets here; PPO untuned (caveat in the blog).
 ## 14:03 queue complete (8 h budget respected). Dropped: E9, MAP8, CORE10, SCRAMBLE10, JUMP8.
+
+## Human baseline (E5): external study instead of a local one
+- The user didn't want to play. I did not synthesise human data; I cite O'Hagan 2026 (IEEE GEM, doi 10.1109/GEM72276.2026.11747032),
+  N=18, 5 games per condition. 6×6: real-time 23.7% of max score, 0% perfect; turn-based 75.7%, 47.8% perfect (Table III).
+- Score = length as % of max, equal to our fill. Starting length and food placement unknown, so this is context, not a matched test.

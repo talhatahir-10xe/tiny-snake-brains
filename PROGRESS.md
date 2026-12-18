@@ -50,9 +50,8 @@ state is in `checkpoints/<job>.pt` (saved every 4 minutes and at every break).
 - Never run CPU-heavy checks next to training (pushed the CPU to 96 °C once).
 
 ## For Talha in the morning
-1. Human baseline: open the site locally (`cd site && python3 -m http.server 8000`, then http://localhost:8000),
-   tick "Study mode", play the 10 games, click "Download my games (CSV)", save it as `results/human_baseline.csv`, then run
-   `python3 scripts/make_figures.py` (F9 appears) and `python3 scripts/build_blog.py`.
+1. Human baseline: done without a local study. Blog section 10 cites O'Hagan (IEEE GEM 2026, N=18, 6×6 included).
+   Optional: play study mode yourself and save `results/human_baseline.csv`; `make_figures.py` then draws F9.
 2. Pick a title (three options are in a comment at the top of `blog/post.md`).
 3. Publish (only you do this):
    `gh repo edit talhatahir-10xe/tiny-snake-brains --visibility public --accept-visibility-change-consequences`

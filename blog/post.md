@@ -388,14 +388,26 @@ Everything above was trained with evolution strategies. Is that a handicap? I ga
 With this budget, ES wins clearly. Both methods learn to survive (PPO's models fill 92% of the board), but only ES learns to *finish* games. One honest caveat: I didn't tune PPO's settings for this problem, while ES had a whole night of use. Tiny networks do suit ES, though. With 100 to 200 parameters, trying hundreds of jittered copies at once is cheap, and the batched arena runs them all in parallel. PPO's strength, learning from every step's reward, matters more when there are far more parameters to fit.
 
 
-### 10. Versus a human
+### 10. Versus humans
 
-<!-- HUMAN_BASELINE_PENDING (Talha): on the site, tick "Study mode", play the 10 games on 6×6 (and 8×8 if you like),
-     click "Download my games (CSV)", save it as results/human_baseline.csv, then run
-     python3 scripts/make_figures.py && python3 scripts/build_blog.py
-     and replace the paragraph below with your numbers plus: ![Me vs. the models](../figures/F9_human.svg) -->
+I didn't run my own human study. One already exists on exactly this board size: in a 2026 paper, Joseph O'Hagan had 18 people play Snake on 5×5, 6×6 and 7×7 boards, five games per board, in two modes ([O'Hagan, *Player Experience and the Mathematics of Snake*, IEEE GEM 2026](https://eprints.gla.ac.uk/395865/), doi:[10.1109/GEM72276.2026.11747032](https://doi.org/10.1109/GEM72276.2026.11747032)). In the *automatic* mode the snake moves on its own at a fixed speed, as in the classic phone game. In the *turn-based* mode it waits for each key press, so you can think as long as you like. That second mode is the fair comparison, because my models never face a clock either.
 
-*Coming soon: I'll play the same fixed test games in the site's study mode and add my own fill and win rate here, next to the 31-parameter network's. You can try the same games yourself on [the play page](index.html).*
+The paper scores each game as the snake's length as a share of the maximum, which is the same thing as my "fill".
+
+| 6×6 | mean fill | games won (board filled) |
+|---|---|---|
+| people, real-time (O'Hagan 2026, 90 games) | 23.7% | 0% |
+| greedy baseline | 43% | 0% |
+| 323-param network on the classic 6 inputs | 65% | 0% |
+| people, turn-based, no time pressure (O'Hagan 2026, 90 games) | 75.7% | 47.8% |
+| **31-param network (10 inputs)** | **99.7%** | **98.0%** |
+| Hamiltonian cycle | 100% | 100% |
+
+*People's numbers are from the paper's Table III. They are not from the same game code or the same 1,000 test games, so read this as context, not as a matched comparison.*
+
+Under time pressure, people do worse than every learned model here, and even worse than greedy. Given unlimited time to think, they fill three quarters of the board and win about half their games: better than any model on the classic inputs, but well short of the 31-parameter network. The paper's explanation fits this post's: 6×6 is the "easiest" board mathematically, because it has a Hamiltonian cycle, but the players mostly didn't notice that structure. The tiny network doesn't "notice" it either. Its tail-reachability inputs just keep it from ever cutting itself off.
+
+The differences, so you don't over-read the table: different implementations (I don't know their starting length or how they placed food), novice players with one practice round, and 90 games per mode against 1,000. If you want to put yourself in the table, the [play page](index.html) has a study mode with the exact test games the models played.
 
 ## What I learned
 
@@ -413,5 +425,5 @@ With this budget, ES wins clearly. Both methods learn to survive (PPO's models f
 - **Few seeds.** Most cells have 2 or 3 seeds. The decoy control showed that two seeds of the *same* setup can differ by 0.17 in fill, so I only trust differences larger than that, or ones confirmed by a second method.
 - **Evolution strategies have blind spots.** With a handful of yes/no inputs the search landscape is flat, and starting from a previous model can leave ES stuck on a plateau (the ladder's 1- and 2-input steps). Where that mattered I checked against an exhaustive search instead of trusting the trained model.
 - **The inputs are hand-made.** "55 inputs" is my menu, not the space of all possible inputs, and the flood-fill inputs hand the network a piece of planning. Results about "how small" always come with "given which inputs".
-- **One human.** The human baseline is me, on 10 games per board, not a study of people.
+- **Humans from someone else's study.** The human numbers come from a published 18-person study with its own game code and its own games, not from the 1,000 test games the models played. They give the scale of human play, not a matched comparison.
 
