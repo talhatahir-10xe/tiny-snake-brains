@@ -24,9 +24,9 @@ TRANSFER8
 E8_8
 JUMP6
 E7
-E9_6
-MAP8
-E9_8
-CORE10
-SCRAMBLE10
-JUMP8
+# E9_6  (dropped 12:15: won't fit before the 14:11 deadline)
+# MAP8  (dropped 12:15: won't fit before the 14:11 deadline)
+# E9_8  (dropped 12:15: won't fit before the 14:11 deadline)
+# CORE10  (dropped 12:15: won't fit before the 14:11 deadline)
+# SCRAMBLE10  (dropped 12:15: won't fit before the 14:11 deadline)
+# JUMP8  (dropped 12:15: won't fit before the 14:11 deadline)
