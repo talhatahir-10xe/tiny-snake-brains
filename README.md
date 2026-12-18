@@ -21,9 +21,7 @@
 The inputs matter more than the size. One flood-fill input (*"if I go this way, can I still reach my own tail?"*) makes 31-parameter winners possible; without any search, a 150-parameter linear model still wins 96–98% of games, but only with about eight times more training.
 
 - **Play against the AI** (you vs. a tiny network, side by side, in your browser): [talhatahir-10xe.github.io/tiny-snake-brains](https://talhatahir-10xe.github.io/tiny-snake-brains/)
-- **Read the case study:** [blog/post.md](blog/post.md), or on the site: [blog.html](https://talhatahir-10xe.github.io/tiny-snake-brains/blog.html)
-
-(The site links work once the repo is public and GitHub Pages is enabled.)
+- **Read the case study:** [on Medium](https://medium.com/@talhatahir_77835/124-bytes-that-win-at-snake-e7ddf54fee7c), on the site: [blog.html](https://talhatahir-10xe.github.io/tiny-snake-brains/blog.html), or here: [blog/post.md](blog/post.md)
 
 ## What's in here
 

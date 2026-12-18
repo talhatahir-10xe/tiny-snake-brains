@@ -27,7 +27,7 @@ TEMPLATE = """<!doctype html>
 <body>
 <header class="top"><div class="wrap">
   <div class="brand"><h1><a href="index.html" class="home">Tiny Snake Brains</a></h1></div>
-  <nav><a href="index.html">Play against the AI</a> <a href="https://github.com/talhatahir-10xe/tiny-snake-brains">Code on GitHub</a></nav>
+  <nav><a href="index.html">Play against the AI</a> <a href="https://medium.com/@talhatahir_77835/124-bytes-that-win-at-snake-e7ddf54fee7c">Read on Medium</a> <a href="https://github.com/talhatahir-10xe/tiny-snake-brains">Code on GitHub</a></nav>
 </div></header>
 <main class="wrap post">
 {body}
