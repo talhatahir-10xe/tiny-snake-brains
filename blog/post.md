@@ -75,17 +75,17 @@ This all ran overnight on a thin laptop, so thermals were a hard constraint, not
 
 The first thing the guard caught was me. `torch.compile` compiles kernels on every CPU core by default, and it pushed the CPU to 97 °C within seconds. I limited compilation to one thread. I also told CUDA to let the CPU *sleep* while it waits for the GPU, instead of busy-spinning: that cut the CPU time spent waiting from 100% of a core to about 3%, for about 3% lower speed.
 
-The second thing it caught was the GPU's speed. This laptop's GPU goes from 64 °C to 80 °C in about five seconds at full load, faster than one training iteration. Pausing *between* iterations always reacted too late: in the first 40 minutes the job spent 52% of its working time paused, and once it touched the 82 °C limit and stopped itself (losing nothing, thanks to the checkpoints). The fix was a **pacer inside the game loop**. Every 16 game steps it checks the latest GPU and CPU temperatures (read every half second) and sleeps just enough to hold a target duty cycle, lower the hotter it gets. After that, the GPU settled at a steady 60 to 72 °C, hot pauses fell from 52% of working time to 18%, and to zero once I retuned it, and training got *faster* in wall-clock terms, because it no longer stopped and restarted.
+The second thing it caught was the GPU's speed. This laptop's GPU goes from 64 °C to 80 °C in about five seconds at full load, faster than one training iteration. Pausing *between* iterations always reacted too late: in the first 40 minutes the job spent 52% of its working time paused, and once it touched the 82 °C limit and stopped itself (losing nothing, thanks to the checkpoints). The fix was a **pacer inside the game loop**. Every 16 game steps it checks the latest GPU and CPU temperatures (read every half second) and sleeps just enough to hold a target duty cycle, lower the hotter it gets. After that, the GPU settled at a steady 60 to 72 °C, hot pauses fell from 52% of working time to 18%, and to almost none once I retuned it, and training got *faster* in wall-clock terms, because it no longer stopped and restarted.
 
 | | time paused (hot) | GPU mean / 95th pct / max |
 |---|---|---|
 | pausing between iterations only | 52% | 68.7 / 78 / 82 °C (one emergency stop) |
 | with the in-loop pacer (cautious table) | 18% | 59.6 / 69 / 72 °C |
-| pacer retuned to aim for ~71 °C | 0% | 70.1 / 73 / 82 °C (see below) |
+| pacer retuned (08:00 to the end, 14:03) | 0.4% | 66.5 / 72 / 82 °C (one spike, see below; 77 °C max after the fix) |
 
 ![Temperatures over the overnight run](../figures/F4_thermal.svg)
 
-*Temperatures through the night (30-second averages). Grey: the scheduled 5-minute break every 15 minutes; orange: paused because something was too hot. Before 06:55, the guard could only pause between iterations, so the GPU sawed up and down against its limit. The first pacer was too cautious (GPU in the 50s, training at half speed); after retuning at 08:00 the GPU sits flat at about 70 °C with no hot pauses. The orange CPU block around 07:05 was my own mistake: a CPU-heavy analysis script I started next to training.*
+*Temperatures through the night (30-second averages). Grey: the scheduled 5-minute break every 15 minutes; orange: paused because something was too hot. Before 06:55, the guard could only pause between iterations, so the GPU sawed up and down against its limit. The first pacer was too cautious (GPU in the 50s, training at half speed); after retuning at 08:00 the GPU sits flat at about 70 °C with no hot pauses. The orange CPU block around 07:05 was my own mistake: a CPU-heavy analysis script I started next to training. I did it once more at 10:09 (a short spike to 96 °C while a job was compiling), after which every analysis script ran through a small wrapper that freezes it whenever the CPU passes 75 °C.*
 
 One more gap showed up at 08:54. The final evaluation of a big job (84 models × 1,000 games, with flood fills) is one long loop with no iteration boundaries, so the pause logic never ran, and the pacer alone let the GPU climb to 82 °C for about a minute. Now the pacer itself also *holds* the loop whenever the GPU reaches 75 °C (or the CPU 92 °C), until it's 6 °C cooler.
 
@@ -370,7 +370,33 @@ There's no sharp threshold. One hidden neuron (13 parameters) never gets past 38
 
 What more neurons *do* buy is reliability. Every size up to 16 neurons has at least one seed stuck in the early self-trap or in the "survives but rarely finishes" mode; only at 24 neurons (243 parameters) do all three seeds win more than 90%. On this evidence, bigger networks aren't more *capable* at this task, they're easier to *train*.
 
-RESULTS_PENDING
+### 9. Evolution or reinforcement learning?
+
+Everything above was trained with evolution strategies. Is that a handicap? I gave ES and PPO the same budget, 2 GPU-minutes of compute per run, on two 6×6 cells: the classic inputs with 8 hidden neurons, and the ladder's 6 inputs with 16 hidden neurons. Two seeds each.
+
+![ES vs PPO with the same budget](../figures/F11_es_vs_ppo.svg)
+
+*One dot per seed. Same network sizes, same inputs, same compute.*
+
+| inputs, model | method | fill | wins |
+|---|---|---|---|
+| classic 6, h8 (83 params) | evolution strategies | 64% / 57% | 0% / 0% |
+| | PPO | 52% / 50% | 0.6% / 0.2% |
+| ladder's 6, h16 (163 params) | evolution strategies | **99.8% / 99.4%** | **97.8% / 94.9%** |
+| | PPO | 92.5% / 92.1% | 37% / 33% |
+
+With this budget, ES wins clearly. Both methods learn to survive (PPO's models fill 92% of the board), but only ES learns to *finish* games. One honest caveat: I didn't tune PPO's settings for this problem, while ES had a whole night of use. Tiny networks do suit ES, though. With 100 to 200 parameters, trying hundreds of jittered copies at once is cheap, and the batched arena runs them all in parallel. PPO's strength, learning from every step's reward, matters more when there are far more parameters to fit.
+
+
+## What I learned
+
+1. **Snake needs very little brain, if it gets the right question answered.** 31 to 33 parameters (124 to 132 bytes) win 98 to 99.5% of 6×6 games, and the same 33-parameter model with the same 10 inputs wins 97.5% on 8×8.
+2. **Which inputs matter: food direction and "can I still reach my tail?".** Three independent tests (scramble, remove-and-retrain, the elimination ladder) and two board sizes agree. An exhaustive search over every 3-input combination found the same answer.
+3. **The flood fill is a shortcut, not a requirement.** Without any search, a 150-parameter linear model learns to win 96 to 98% of 6×6 games from the cells around its head, but it needs about eight times more training, and its bigger cousins rediscover the Hamiltonian cycle on their own.
+4. **Some inputs really are not enough.** The six "classic" yes/no inputs stay at 59 to 65% fill however big the network and however long it trains.
+5. **Size buys reliability, not capability.** Above a handful of neurons, the best seed barely improves with size; what improves is how many seeds succeed.
+6. **"Can't" often meant "not trained enough yet".** The no-flood-fill result flipped when I gave it more time, and the ladder's 1- and 2-input failures were a bad starting point, not a lack of information. Checking against exhaustive search and longer runs saved me from two wrong conclusions.
+7. **A network that agrees with you 99% of the time can still play much worse.** The rare moves that decide a game are exactly the ones a small rule set misses.
 
 ## What I'd be careful about
 

@@ -269,3 +269,9 @@ vs 300 × 64), all 15 runs fill >= 99.1% and win 95.8–99.8% of test games:
 - Reliability grows with size: only h24 has all 3 seeds >= 94% wins; every smaller size has a seed in the ~0.3–0.45
   self-trap or the ~0.93-fill / 60%-win "safe loop, starves" mode. Bigger = easier to train, not more capable.
 - Two failure modes are distinct: self-trap (~0.4 fill, dies by collision) vs safe loop (~0.93 fill, starves).
+
+## 13:32–14:02 E7 (ES vs PPO, 2 busy-min per run, 6×6, 2 seeds)
+- classic h8: ES fill .641/.567, PPO .520/.497; wins ~0 for both.
+- ladder6 h16: ES .998/.994 fill, .978/.949 wins; PPO .925/.921 fill, .372/.333 wins.
+- ES clearly better at equal compute for tiny nets here; PPO untuned (caveat in the blog).
+## 14:03 queue complete (8 h budget respected). Dropped: E9, MAP8, CORE10, SCRAMBLE10, JUMP8.

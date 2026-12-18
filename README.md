@@ -33,7 +33,7 @@ The inputs matter more than the size. One flood-fill input (*"if I go this way, 
 | Plain-Python reference game (the source of truth for the rules) | `snakelab/env_reference.py`, `snakelab/features_reference.py` |
 | 55 candidate inputs with cost tiers (local / geometry / search) and 3 decoys | `snakelab/feature_spec.py` |
 | Model ladder (linear, 2 to 64 hidden neurons; max 3,779 parameters) | `snakelab/models.py` |
-| Evolution strategies (many runs trained in one batch), PPO, DAgger distillation | `snakelab/es.py`, `snakelab/ppo.py`, `snakelab/distill.py` |
+| Evolution strategies (many runs trained in one batch), PPO, DAgger distillation (implemented; not run in this study for lack of time) | `snakelab/es.py`, `snakelab/ppo.py`, `snakelab/distill.py` |
 | Importance tests (scramble, remove-and-retrain, gated inputs), elimination ladder | `snakelab/importance.py`, `snakelab/experiments.py` |
 | Laptop safety: thermal guard, cooling breaks, throttle, checkpoints | `snakelab/safety.py`, `configs/safety.yaml` |
 | Resumable experiment queue (the one command for long runs) | `scripts/run_queue.py` |
