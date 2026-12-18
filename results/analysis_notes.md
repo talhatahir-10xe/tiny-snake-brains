@@ -130,7 +130,7 @@ seed: 0.994 / 0.928.
 |---|---|---|
 | ladder16 | linear, 51 params: 0.991 (other seed 0.000!) | |
 | ladder10 | **linear, 33 params: 0.995 / 0.928** | |
-| ladder6 | h8, 83 params: 0.984 / 0.938 | linear (21 params): 0.58–0.64 win, starves 36–40% |
+| ladder6 | h4, 43 params: 0.94 (other seed 0.00); h8 83 params: 0.984 / 0.938 | linear (21 params): 0.58–0.64 win, starves 36–40% |
 | ladder4 | none; best 0.90 fill, 0.56 win | above the 3-input optimum (0.873/0.527) |
 | ladder3 | none; many runs at exactly 0.873/0.527 | = the exhaustive optimum |
 | ladder2 | none; best 0.35 fill | = the exhaustive optimum (0.348), found from a random start |

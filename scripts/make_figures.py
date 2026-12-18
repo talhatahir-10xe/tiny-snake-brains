@@ -333,16 +333,21 @@ def fig_heatmap():
         agg = map_table(n)
         if agg is None or agg.set.nunique() < 2:
             continue
-        sets = agg.groupby("set").n_inputs.first().sort_values(ascending=False)
+        sets = agg.groupby("set").n_inputs.first()
+        # hand-made sets first (by size), then the ladder's sets (by size)
+        key = {s: (s.startswith("ladder"), -sets[s]) for s in sets.index}
+        sets = sets[sorted(sets.index, key=key.get)]
         archs = [a for a in LADDER if a in set(agg.arch)]
         M = np.full((len(sets), len(archs)), np.nan)
         W = np.full_like(M, np.nan)
+        P = np.full_like(M, np.nan)
         for i, s in enumerate(sets.index):
             for j, a in enumerate(archs):
                 r = agg[(agg.set == s) & (agg.arch == a)]
                 if len(r):
                     M[i, j] = r.fill_best.iloc[0]
                     W[i, j] = r.win_best.iloc[0]
+                    P[i, j] = r.params.iloc[0]
         from matplotlib.colors import LinearSegmentedColormap
         cmap = LinearSegmentedColormap.from_list("b", SEQ_BLUES)
         fig, ax = plt.subplots(figsize=(1.25 * len(archs) + 3, 0.62 * len(sets) + 1.8))
@@ -353,16 +358,20 @@ def fig_heatmap():
                 if np.isnan(M[i, j]):
                     continue
                 txt = f"{M[i, j]:.2f}" + (f"\n{100 * W[i, j]:.0f}% win" if W[i, j] >= 0.01 else "")
-                ax.text(j, i, txt, ha="center", va="center", fontsize=8.5,
-                        color="white" if M[i, j] > 0.55 else TEXT)
-        # frontier: smallest params per row reaching each level
-        for lvl, style in [(0.9, "-"), (0.75, "--")]:
-            for i, s in enumerate(sets.index):
-                ok = [j for j in range(len(archs)) if not np.isnan(M[i, j]) and M[i, j] >= lvl]
-                if ok:
-                    j = ok[0]
-                    ax.add_patch(plt.Rectangle((j - 0.5, i - 0.5), 1, 1, fill=False, ec=ORANGE if lvl == 0.9 else YELLOW,
-                                               lw=2.2, ls=style))
+                light = M[i, j] > 0.55
+                ax.text(j, i - 0.06, txt, ha="center", va="center", fontsize=8.5, color="white" if light else TEXT)
+                ax.text(j + 0.46, i + 0.44, f"{int(P[i, j]):,} p", ha="right", va="bottom", fontsize=6.5,
+                        color="#dbe8fb" if light else MUTED)
+        # per row: the smallest model whose best seed wins at least 90% of games
+        for i in range(M.shape[0]):
+            ok = [j for j in range(len(archs)) if not np.isnan(W[i, j]) and W[i, j] >= 0.9]
+            if ok:
+                j = min(ok, key=lambda j: P[i, j])
+                ax.add_patch(plt.Rectangle((j - 0.47, i - 0.47), 0.94, 0.94, fill=False, ec=YELLOW, lw=2.4))
+        # separate hand-made sets from the ladder's
+        nh = sum(1 for s in sets.index if not s.startswith("ladder"))
+        if 0 < nh < len(sets):
+            ax.axhline(nh - 0.5, color="white", lw=4)
         ylab = [f"{set_label(s)}  ({int(sets[s])})" for s in sets.index]
         ax.set_yticks(range(len(sets))); ax.set_yticklabels(ylab)
         xl = []
@@ -372,8 +381,9 @@ def fig_heatmap():
         ax.set_xticks(range(len(archs))); ax.set_xticklabels(xl)
         ax.set_xlabel("model size (hidden neurons); parameter count depends on the inputs")
         ax.set_ylabel("input set (number of inputs)")
-        ax.set_title(f"The map, {n}×{n}: best mean fill per cell over seeds (orange box = smallest reaching 90% fill, "
-                     f"yellow dashed = 75%)", fontsize=10.5)
+        ax.set_title(f"The map, {n}×{n}: board filled (best seed), win rate, and parameter count (p)\n"
+                     f"yellow outline = smallest model in the row that wins at least 90% of games",
+                     fontsize=10.5, loc="left")
         save(fig, F / f"F8_heatmap_n{n}"); made.append(f"F8_heatmap_n{n}")
 
 

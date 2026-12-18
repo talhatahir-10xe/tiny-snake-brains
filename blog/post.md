@@ -236,16 +236,26 @@ else:                                                            turn left
 
 Four lines, eight situations, no neural network needed, and it wins more than half of all 6×6 games.
 
-### 5. Is the flood fill doing the thinking?
+### 5. The map: inputs × model size, and is the flood fill doing the thinking?
 
 The tail-reachability inputs are a search: before the network sees them, a flood fill has already explored the board. So "a 168-parameter network wins" is partly "a flood fill plus a 168-parameter network wins". To see how much, I trained the same model sizes on two input sets *without* any search:
 
 - **No flood fills (49 inputs):** everything except free space and tail reachability. The network still gets danger, distances, food direction, its tail's position, its length and hunger, and the 5×5 window around its head.
 - **Classic (6 inputs):** danger ahead/left/right + food ahead/left/right. These are the inputs most Snake-AI tutorials use.
 
+I also retrained every model size from scratch on each of the ladder's input sets (16, 10, 6, 4, 3, 2 and 1 inputs), so they no longer depend on the ladder's warm start. Two seeds per cell, 98 models in all:
+
 ![The map on 6×6](../figures/F8_heatmap_n6.svg)
 
-*Best mean fill over seeds for each input set (rows) and model size (columns).*
+*Each cell: the share of the board filled and the win rate of the better of two seeds, with the parameter count in the corner. Rows above the white line are hand-made input sets; rows below are the ladder's. A yellow outline marks the smallest model in each row that wins at least 90% of games.*
+
+**With the right 10 inputs, almost anything wins.** Every model size on the ladder's 10 inputs wins at least 98% of games with its better seed, from a 2-neuron network (31 parameters) up to h64 (899). A plain linear model on those 10 inputs, **33 parameters (132 bytes)**, won 99.5% of the test games with one seed and 92.8% with the other. These 10 inputs are: danger on the right, food ahead, tail reachable ahead/left/right, hunger, and four cells of the view around the head.
+
+**Below 10 inputs, the hidden layer starts to matter.** On the ladder's 6 inputs, the linear model (21 parameters) fills 93% of the board but wins only 58 to 64%. It rarely crashes; it **starves** in 36 to 40% of games. Without a hidden layer it can circle safely, but it can't tell when to break the loop and go for the food. Four hidden neurons (43 parameters) are enough to win 94%.
+
+**Training from scratch reaches the exhaustive optimum.** At 3 inputs, many runs land on exactly 87.3% fill and 52.7% wins, the best-possible lookup table from section 4. At 2 inputs, two runs reach the 2-input optimum (about 35% fill) that the ladder's warm start missed. The ladder's failure at 1 and 2 inputs was its warm start, not the optimiser.
+
+**Seeds still matter.** Many cells have one seed near 100% and the other stuck around 40% fill (the same self-trap as in section 1). The heatmap shows the better seed; the frontier table in the repo lists both.
 
 MAP_NOSEARCH_PARAGRAPH
 
