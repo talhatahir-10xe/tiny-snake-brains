@@ -1,166 +1,22 @@
-|--- danger_F <= 0.500
-|   |--- food_dist <= 0.150
-|   |   |--- food_side <= 0.100
-|   |   |   |--- class: straight
-|   |   |--- food_side >  0.100
-|   |   |   |--- wall_dist_F <= 0.300
-|   |   |   |   |--- class: straight
-|   |   |   |--- wall_dist_F >  0.300
-|   |   |   |   |--- view_r-1_c-1 <= 0.500
-|   |   |   |   |   |--- class: straight
-|   |   |   |   |--- view_r-1_c-1 >  0.500
-|   |   |   |   |   |--- view_r-1_c+2 <= 0.500
-|   |   |   |   |   |   |--- view_r+1_c+2 <= 0.500
-|   |   |   |   |   |   |   |--- hunger <= 0.174
-|   |   |   |   |   |   |   |   |--- length_frac <= 0.292
-|   |   |   |   |   |   |   |   |   |--- class: straight
-|   |   |   |   |   |   |   |   |--- length_frac >  0.292
-|   |   |   |   |   |   |   |   |   |--- length_frac <= 0.486
-|   |   |   |   |   |   |   |   |   |   |--- hunger <= 0.049
-|   |   |   |   |   |   |   |   |   |   |   |--- class: straight
-|   |   |   |   |   |   |   |   |   |   |--- hunger >  0.049
-|   |   |   |   |   |   |   |   |   |   |   |--- class: right
-|   |   |   |   |   |   |   |   |   |--- length_frac >  0.486
-|   |   |   |   |   |   |   |   |   |   |--- tail_dist <= 0.150
-|   |   |   |   |   |   |   |   |   |   |   |--- class: right
-|   |   |   |   |   |   |   |   |   |   |--- tail_dist >  0.150
-|   |   |   |   |   |   |   |   |   |   |   |--- truncated branch of depth 2
-|   |   |   |   |   |   |   |--- hunger >  0.174
-|   |   |   |   |   |   |   |   |--- view_r-2_c+1 <= 0.500
-|   |   |   |   |   |   |   |   |   |--- length_frac <= 0.264
-|   |   |   |   |   |   |   |   |   |   |--- hunger <= 0.285
-|   |   |   |   |   |   |   |   |   |   |   |--- truncated branch of depth 2
-|   |   |   |   |   |   |   |   |   |   |--- hunger >  0.285
-|   |   |   |   |   |   |   |   |   |   |   |--- class: right
-|   |   |   |   |   |   |   |   |   |--- length_frac >  0.264
-|   |   |   |   |   |   |   |   |   |   |--- class: right
-|   |   |   |   |   |   |   |   |--- view_r-2_c+1 >  0.500
-|   |   |   |   |   |   |   |   |   |--- tail_side <= 0.300
-|   |   |   |   |   |   |   |   |   |   |--- body_dist_F <= 0.300
-|   |   |   |   |   |   |   |   |   |   |   |--- class: right
-|   |   |   |   |   |   |   |   |   |   |--- body_dist_F >  0.300
-|   |   |   |   |   |   |   |   |   |   |   |--- class: right
-|   |   |   |   |   |   |   |   |   |--- tail_side >  0.300
-|   |   |   |   |   |   |   |   |   |   |--- class: straight
-|   |   |   |   |   |   |--- view_r+1_c+2 >  0.500
-|   |   |   |   |   |   |   |--- hunger <= 0.063
-|   |   |   |   |   |   |   |   |--- view_r-2_c+1 <= 0.500
-|   |   |   |   |   |   |   |   |   |--- length_frac <= 0.236
-|   |   |   |   |   |   |   |   |   |   |--- class: straight
-|   |   |   |   |   |   |   |   |   |--- length_frac >  0.236
-|   |   |   |   |   |   |   |   |   |   |--- class: right
-|   |   |   |   |   |   |   |   |--- view_r-2_c+1 >  0.500
-|   |   |   |   |   |   |   |   |   |--- tail_dist <= 0.150
-|   |   |   |   |   |   |   |   |   |   |--- class: right
-|   |   |   |   |   |   |   |   |   |--- tail_dist >  0.150
-|   |   |   |   |   |   |   |   |   |   |--- class: straight
-|   |   |   |   |   |   |   |--- hunger >  0.063
-|   |   |   |   |   |   |   |   |--- class: right
-|   |   |   |   |   |--- view_r-1_c+2 >  0.500
-|   |   |   |   |   |   |--- space_F <= 0.261
-|   |   |   |   |   |   |   |--- class: right
-|   |   |   |   |   |   |--- space_F >  0.261
-|   |   |   |   |   |   |   |--- class: straight
-|   |--- food_dist >  0.150
-|   |   |--- food_fwd <= 0.100
-|   |   |   |--- view_r-2_c+1 <= 0.500
-|   |   |   |   |--- view_r-1_c+2 <= 0.500
-|   |   |   |   |   |--- view_r+1_c+2 <= 0.500
-|   |   |   |   |   |   |--- hunger <= 0.243
-|   |   |   |   |   |   |   |--- length_frac <= 0.264
-|   |   |   |   |   |   |   |   |--- hunger <= 0.174
-|   |   |   |   |   |   |   |   |   |--- class: straight
-|   |   |   |   |   |   |   |   |--- hunger >  0.174
-|   |   |   |   |   |   |   |   |   |--- food_side <= 0.500
-|   |   |   |   |   |   |   |   |   |   |--- class: straight
-|   |   |   |   |   |   |   |   |   |--- food_side >  0.500
-|   |   |   |   |   |   |   |   |   |   |--- class: straight
-|   |   |   |   |   |   |   |--- length_frac >  0.264
-|   |   |   |   |   |   |   |   |--- view_r+2_c+1 <= 0.500
-|   |   |   |   |   |   |   |   |   |--- food_dist <= 0.250
-|   |   |   |   |   |   |   |   |   |   |--- wall_dist_L <= 0.100
-|   |   |   |   |   |   |   |   |   |   |   |--- truncated branch of depth 3
-|   |   |   |   |   |   |   |   |   |   |--- wall_dist_L >  0.100
-|   |   |   |   |   |   |   |   |   |   |   |--- class: straight
-|   |   |   |   |   |   |   |   |   |--- food_dist >  0.250
-|   |   |   |   |   |   |   |   |   |   |--- length_frac <= 0.375
-|   |   |   |   |   |   |   |   |   |   |   |--- class: straight
-|   |   |   |   |   |   |   |   |   |   |--- length_frac >  0.375
-|   |   |   |   |   |   |   |   |   |   |   |--- truncated branch of depth 3
-|   |   |   |   |   |   |   |   |--- view_r+2_c+1 >  0.500
-|   |   |   |   |   |   |   |   |   |--- class: straight
-|   |   |   |   |   |   |--- hunger >  0.243
-|   |   |   |   |   |   |   |--- space_L <= 0.583
-|   |   |   |   |   |   |   |   |--- view_r+2_c+2 <= 0.500
-|   |   |   |   |   |   |   |   |   |--- food_side <= 0.500
-|   |   |   |   |   |   |   |   |   |   |--- class: right
-|   |   |   |   |   |   |   |   |   |--- food_side >  0.500
-|   |   |   |   |   |   |   |   |   |   |--- length_frac <= 0.264
-|   |   |   |   |   |   |   |   |   |   |   |--- truncated branch of depth 2
-|   |   |   |   |   |   |   |   |   |   |--- length_frac >  0.264
-|   |   |   |   |   |   |   |   |   |   |   |--- class: right
-|   |   |   |   |   |   |   |   |--- view_r+2_c+2 >  0.500
-|   |   |   |   |   |   |   |   |   |--- tail_fwd <= 0.300
-|   |   |   |   |   |   |   |   |   |   |--- class: straight
-|   |   |   |   |   |   |   |   |   |--- tail_fwd >  0.300
-|   |   |   |   |   |   |   |   |   |   |--- class: right
-|   |   |   |   |   |   |   |--- space_L >  0.583
-|   |   |   |   |   |   |   |   |--- class: straight
-|   |   |   |   |   |--- view_r+1_c+2 >  0.500
-|   |   |   |   |   |   |--- food_is_R <= 0.500
-|   |   |   |   |   |   |   |--- class: straight
-|   |   |   |   |   |   |--- food_is_R >  0.500
-|   |   |   |   |   |   |   |--- tail_fwd <= 0.100
-|   |   |   |   |   |   |   |   |--- hunger <= 0.174
-|   |   |   |   |   |   |   |   |   |--- food_side <= 0.500
-|   |   |   |   |   |   |   |   |   |   |--- class: right
-|   |   |   |   |   |   |   |   |   |--- food_side >  0.500
-|   |   |   |   |   |   |   |   |   |   |--- space_R <= 0.762
-|   |   |   |   |   |   |   |   |   |   |   |--- truncated branch of depth 2
-|   |   |   |   |   |   |   |   |   |   |--- space_R >  0.762
-|   |   |   |   |   |   |   |   |   |   |   |--- class: straight
-|   |   |   |   |   |   |   |   |--- hunger >  0.174
-|   |   |   |   |   |   |   |   |   |--- body_dist_R <= 0.500
-|   |   |   |   |   |   |   |   |   |   |--- class: straight
-|   |   |   |   |   |   |   |   |   |--- body_dist_R >  0.500
-|   |   |   |   |   |   |   |   |   |   |--- class: right
-|   |   |   |   |   |   |   |--- tail_fwd >  0.100
-|   |   |   |   |   |   |   |   |--- tail_reach_R <= 0.500
-|   |   |   |   |   |   |   |   |   |--- class: straight
-|   |   |   |   |   |   |   |   |--- tail_reach_R >  0.500
-|   |   |   |   |   |   |   |   |   |--- view_r-1_c-1 <= 0.500
-|   |   |   |   |   |   |   |   |   |   |--- class: straight
-|   |   |   |   |   |   |   |   |   |--- view_r-1_c-1 >  0.500
-|   |   |   |   |   |   |   |   |   |   |--- class: right
-|   |   |   |   |--- view_r-1_c+2 >  0.500
-|   |   |   |   |   |--- class: straight
-|   |   |   |--- view_r-2_c+1 >  0.500
-|   |   |   |   |--- view_r-1_c+0 <= 0.500
-|   |   |   |   |   |--- hunger <= 0.312
-|   |   |   |   |   |   |--- class: straight
-|   |   |   |   |   |--- hunger >  0.312
-|   |   |   |   |   |   |--- tail_fwd <= 0.300
-|   |   |   |   |   |   |   |--- class: straight
-|   |   |   |   |   |   |--- tail_fwd >  0.300
-|   |   |   |   |   |   |   |--- danger_R <= 0.500
-|   |   |   |   |   |   |   |   |--- view_r+1_c+2 <= 0.500
-|   |   |   |   |   |   |   |   |   |--- class: straight
-|   |   |   |   |   |   |   |   |--- view_r+1_c+2 >  0.500
-|   |   |   |   |   |   |   |   |   |--- class: right
-|   |   |   |   |   |   |   |--- danger_R >  0.500
-|   |   |   |   |   |   |   |   |--- class: straight
-|   |   |   |   |--- view_r-1_c+0 >  0.500
-|   |   |   |   |   |--- view_r-1_c+1 <= 0.500
-|   |   |   |   |   |   |--- space_R <= 0.134
-|   |   |   |   |   |   |   |--- class: straight
-|   |   |   |   |   |   |--- space_R >  0.134
-|   |   |   |   |   |   |   |--- class: right
-|   |   |   |   |   |--- view_r-1_c+1 >  0.500
-|   |   |   |   |   |   |--- class: straight
-|   |   |--- food_fwd >  0.100
-|   |   |   |--- class: straight
-|--- danger_F >  0.500
+|--- tail_reach_F <= 0.500
 |   |--- tail_reach_R <= 0.500
 |   |   |--- class: left
 |   |--- tail_reach_R >  0.500
 |   |   |--- class: right
+|--- tail_reach_F >  0.500
+|   |--- hunger <= 0.285
+|   |   |--- view_r-1_c+0 <= 0.500
+|   |   |   |--- class: straight
+|   |   |--- view_r-1_c+0 >  0.500
+|   |   |   |--- class: straight
+|   |--- hunger >  0.285
+|   |   |--- food_is_F <= 0.500
+|   |   |   |--- view_r-1_c+2 <= 0.500
+|   |   |   |   |--- danger_R <= 0.500
+|   |   |   |   |   |--- class: right
+|   |   |   |   |--- danger_R >  0.500
+|   |   |   |   |   |--- class: straight
+|   |   |   |--- view_r-1_c+2 >  0.500
+|   |   |   |   |--- class: straight
+|   |   |--- food_is_F >  0.500
+|   |   |   |--- class: straight

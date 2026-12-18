@@ -50,3 +50,6 @@
 2026-12-18 07:59:52 step MAP6: start
 2026-12-18 08:54:53 step MAP6: finished in 55.0 min
 2026-12-18 08:54:54 pause 2 min between experiments
+2026-12-18 08:56:54 step E8_6: start
+2026-12-18 08:57:19 step E8_6: finished in 0.4 min
+2026-12-18 08:57:19 step EXHAUST6_ALL: start

@@ -152,31 +152,67 @@ def decision_map(pol, n, X):
     return True
 
 
-def tree_policy(pol, n, X, A):
-    from sklearn.tree import DecisionTreeClassifier, export_text
-    best = None
-    for leaves in [2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32, 48, 64, 96, 128]:
-        t = DecisionTreeClassifier(max_leaf_nodes=leaves, random_state=0).fit(X, A)
-        agree = (t.predict(X) == A).mean()
-        best = (t, leaves, agree)
-        if agree >= 0.99:
-            break
-    t, leaves, agree = best
-    names = [f.replace("+", "p").replace("-", "m") for f in pol.features]
-    text = export_text(t, feature_names=list(pol.features), class_names=ACTIONS, decimals=3)
-    # play the tree on the evaluation seeds
-    env = BatchedSnake(n, eval_seeds(n, 1000), device=DEV)
+def _play(n, seeds, feats, decide):
+    env = BatchedSnake(n, seeds, device=DEV)
 
-    def act(env):
-        x = compute_features(env, pol.features).cpu().numpy()
-        return torch.tensor(t.predict(x), device=DEV)
+    def act(e):
+        return decide(compute_features(e, feats))
 
     with torch.no_grad():
         rollout(env, act)
-    m = metrics(env)
+    return metrics(env)
+
+
+def tree_policy(pol, n, X, A):
+    """Grow a decision tree on the model's own choices until it *plays* about as well as the model.
+
+    Agreement alone is a trap: a tree can copy 99% of the moves and still lose most games,
+    because the 1% it gets wrong are the moves that decide them. Selection uses training
+    seeds; the chosen tree is then scored on the usual evaluation seeds."""
+    from sklearn.tree import DecisionTreeClassifier, export_text
+    sel_seeds = train_seeds(0x7EE0 + n, 0, 300)
+    p = pol.to(DEV)
+    ref = _play(n, sel_seeds, pol.features, lambda x: p.logits(x).argmax(1))
+    ref_score = ref["mean_fill"] + ref["win_rate"]
+    curve, chosen, first99 = [], None, None
+    for leaves in [2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32, 48, 64, 96, 128]:
+        t = DecisionTreeClassifier(max_leaf_nodes=leaves, random_state=0).fit(X, A)
+        agree = float((t.predict(X) == A).mean())
+        m = _play(n, sel_seeds, pol.features,
+                  lambda x, t=t: torch.tensor(t.predict(x.cpu().numpy()), device=DEV))
+        curve.append({"leaves": int(t.get_n_leaves()), "agreement": agree, "fill": m["mean_fill"],
+                      "win": m["win_rate"]})
+        if first99 is None and agree >= 0.99:
+            first99 = curve[-1]
+        if m["mean_fill"] + m["win_rate"] >= ref_score - 0.03:
+            chosen = t
+            break
+        chosen = t
+    t = chosen
+    text = export_text(t, feature_names=list(pol.features), class_names=ACTIONS, decimals=3)
+    m = _play(n, eval_seeds(n, 1000), pol.features, lambda x: torch.tensor(t.predict(x.cpu().numpy()), device=DEV))
     code = tree_to_python(t, list(pol.features))
-    return {"leaves": int(t.get_n_leaves()), "depth": int(t.get_depth()), "agreement": float(agree),
-            "tree_eval": m, "lines_of_code": code.count("\n") + 1}, text, code
+    agree = float((t.predict(X) == A).mean())
+    _tree_curve_fig(curve, ref, n, pol)
+    return {"leaves": int(t.get_n_leaves()), "depth": int(t.get_depth()), "agreement": agree,
+            "tree_eval": m, "lines_of_code": code.count("\n") + 1, "model_on_selection_games": ref,
+            "curve": curve, "first_tree_with_99pct_agreement": first99}, text, code
+
+
+def _tree_curve_fig(curve, ref, n, pol):
+    d = pd.DataFrame(curve)
+    fig, ax = plt.subplots(figsize=(6.8, 3.8))
+    ax.plot(d.leaves, d.agreement, marker="o", color=MUTED, label="agrees with the network (share of moves)")
+    ax.plot(d.leaves, d.win, marker="o", color=BLUE, label="tree's own win rate when it plays")
+    ax.axhline(ref["win_rate"], color=BLUE, ls=":", lw=1)
+    ax.text(d.leaves.max(), ref["win_rate"], " network's win rate", va="bottom", ha="right", fontsize=8.5, color=BLUE)
+    ax.set_xscale("log", base=2)
+    ax.set_xticks(d.leaves, [str(x) for x in d.leaves])
+    ax.set_ylim(0, 1.03)
+    ax.set_xlabel("decision-tree size (leaves = rules)")
+    ax.set_title(f"Copying the {pol.param_count}-parameter network as rules ({n}×{n})", fontsize=11)
+    ax.legend(fontsize=8.5, loc="lower right")
+    save(fig, F / f"F12c_tree_curve_n{n}")
 
 
 def tree_to_python(t, feats):
@@ -297,6 +333,9 @@ def main(boards=(6, 8, 10)):
         info["gif"] = gameplay_gif(pol, n, level)
         summary[str(n)] = info
         sp.write_text(json.dumps(summary, indent=1, default=str))
+        f99 = tinfo.get("first_tree_with_99pct_agreement") or {}
+        if f99:
+            print(f"  first tree with 99% agreement: {f99['leaves']} leaves, plays fill {f99['fill']:.3f} win {f99['win']:.3f}")
         print(f"  tree: {tinfo['leaves']} leaves, agrees {tinfo['agreement']:.3f}, "
               f"plays fill {tinfo['tree_eval']['mean_fill']:.3f} win {tinfo['tree_eval']['win_rate']:.3f}")
 
