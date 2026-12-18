@@ -130,7 +130,7 @@ def SCRAMBLE(n):
 # ---------------------------------------------------------------------------
 # E3: elimination ladder
 # ---------------------------------------------------------------------------
-LADDER_SIZES = [24, 16, 12, 10, 8, 6, 5, 4, 3, 2, 1]
+LADDER_SIZES = [24, 16, 10, 6, 4, 3, 2, 1]
 
 
 def LADDER_EXP(n):
@@ -148,7 +148,7 @@ def LADDER_EXP(n):
             {"size": 55, "features": FEATURE_NAMES, "job": f"core_n{n}", "best": start,
              "fill": m["mean_fill"], "win": m["win_rate"], "score": score(m), "removed": []}]}
         state_p.write_text(json.dumps(st, indent=1))
-    cfg_kw = {6: dict(max_gens=150, max_busy_minutes=5), 8: dict(max_gens=200, max_busy_minutes=9)}[n]
+    cfg_kw = {6: dict(max_gens=150, max_busy_minutes=4), 8: dict(max_gens=200, max_busy_minutes=7)}[n]
     for size in LADDER_SIZES:
         if any(s["size"] == size for s in st["steps"]):
             continue
@@ -193,7 +193,7 @@ def ladder_set(n, size):
 # ---------------------------------------------------------------------------
 # E4: the map (input sets x model sizes), trained from scratch
 # ---------------------------------------------------------------------------
-E4_SIZES = [12, 8, 6, 4, 3, 2, 1]
+E4_SIZES = [16, 10, 6, 4, 3, 2, 1]
 
 
 def E4_sets(n):
