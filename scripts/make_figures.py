@@ -548,21 +548,24 @@ def fig_es_vs_ppo():
         return
     d = df[df.experiment == "E7"].copy()
     d["cell"] = d.run.str.split("_", n=1).str[1].str.rsplit("_", n=1).str[0]
-    g = d.groupby(["cell", "method"]).agg(fill=("mean_fill", "mean"), fmin=("mean_fill", "min"),
-                                         fmax=("mean_fill", "max"), win=("win_rate", "mean")).reset_index()
-    g.to_csv(R / "es_vs_ppo.csv", index=False)
-    cells = list(dict.fromkeys(g.cell))
-    fig, ax = plt.subplots(figsize=(8, 3.8))
-    w = 0.38
-    for k, (m, c) in enumerate([("es", BLUE), ("ppo", ORANGE)]):
-        x = g[g.method == m].set_index("cell").reindex(cells)
-        pos = np.arange(len(cells)) + (k - 0.5) * w
-        ax.bar(pos, x.fill, width=w - 0.03, color=c, label={"es": "Evolution strategies", "ppo": "PPO"}[m])
-        ax.errorbar(pos, x.fill, yerr=[x.fill - x.fmin, x.fmax - x.fill], fmt="none", ecolor=MUTED, lw=1)
-    ax.set_xticks(range(len(cells))); ax.set_xticklabels(cells)
-    ax.set_ylabel("mean fill (2 seeds, range shown)"); ax.set_ylim(0, 1.05)
-    ax.set_title("Same time budget: evolution vs. PPO (6×6)")
-    ax.legend()
+    d[["run", "cell", "method", "params", "mean_fill", "win_rate", "steps_per_food"]].to_csv(R / "es_vs_ppo.csv", index=False)
+    cells = list(dict.fromkeys(d.cell))
+    names = {c: (set_label(c.rsplit("_mlp_", 1)[0]) + f"\n{ARCH_LABEL.get('mlp_' + c.rsplit('_mlp_', 1)[1], '')}, "
+                 f"{int(d[d.cell == c].params.iloc[0])} params") if "_mlp_" in c else c for c in cells}
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), sharex=True)
+    for ax, col, title in [(axes[0], "mean_fill", "board filled"), (axes[1], "win_rate", "games won")]:
+        for k, (m, c, lab) in enumerate([("es", BLUE, "evolution strategies"), ("ppo", ORANGE, "PPO")]):
+            x = d[d.method == m]
+            pos = x.cell.map({c_: i for i, c_ in enumerate(cells)}) + (k - 0.5) * 0.3
+            ax.scatter(pos, x[col], s=60, color=c, edgecolor="white", lw=1, label=lab, zorder=3)
+        ax.set_xticks(range(len(cells)), [names[c] for c in cells], fontsize=8.5)
+        ax.set_xlim(-0.6, len(cells) - 0.4)
+        ax.set_ylim(-0.03, 1.05)
+        ax.set_title(title, loc="left", fontsize=10.5)
+    axes[0].legend(fontsize=8.5, loc="lower right")
+    fig.suptitle("Same compute budget (2 GPU-minutes per run), 6×6: one dot per seed", x=0.01, ha="left",
+                 fontweight="bold", fontsize=11.5)
+    fig.tight_layout(rect=(0, 0, 1, 0.97))
     save(fig, F / "F11_es_vs_ppo"); made.append("F11_es_vs_ppo")
 
 

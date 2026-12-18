@@ -8,12 +8,11 @@ Overnight build, started 2026-12-18 ~05:20 PKT. If the laptop was switched off, 
 - [x] Phase 2: 55 features (batched + reference), parity tests, torch.compile fast path, arena benchmark, baselines
 - [x] Phase 3: ES (batched multi-run), PPO, DAgger distillation, evaluation protocol, resumable runner + queue
 - [x] Phase 5 (engine): website game/features/policy in JS, Node parity test passes against Python
-- [ ] Phase 4: overnight queue running since 06:11 PKT (`results/queue_log.txt`), budget 8 h (until 14:11).
-      Done (10:25): E0, BENCH, CORE6, SCRAMBLE6, LADDER6, EXHAUST6, MAP6, E8_6(+b), EXHAUST6_ALL, NOSEARCH6,
-      CLASSIC6, SCRAMBLE6_NS. Running: CORE8 (budget raised 30 -> 45 busy-min at 10:21; resumed from gen 51).
-      Next: SCRAMBLE8, LADDER8, E8_8, JUMP6, E7, E9_6 (MAP8 and later won't fit by 14:11).
-      Order: `configs/queue.txt` (re-read before every step, so it can be edited while the queue runs).
-      Restart: `nohup python3 scripts/run_queue.py --deadline 1797585078 >> results/logs/queue_stdout.log 2>&1 &`
+- [x] Phase 4: overnight queue 06:11–14:11 PKT (`results/queue_log.txt`), 8 h budget.
+      Done: E0, BENCH, CORE6, SCRAMBLE6, LADDER6, EXHAUST6, MAP6, E8_6(+b), EXHAUST6_ALL, NOSEARCH6, CLASSIC6,
+      SCRAMBLE6_NS, CORE8 (45 busy-min), SCRAMBLE8, TRANSFER8 (replaced LADDER8), E8_8, JUMP6, E7 (until the deadline).
+      Dropped for time: E9 (distillation), MAP8, CORE10, SCRAMBLE10, JUMP8 (commented out in `configs/queue.txt`).
+      Restart: `nohup python3 scripts/run_queue.py --deadline <unix> >> results/logs/queue_stdout.log 2>&1 &`
 - [ ] Phase 6: figures (`scripts/make_figures.py`; E8 runs as queue steps `E8_6`, `E8_8`)
 - [ ] Phase 7: blog post (`blog/post.md`, results written section by section as data lands), README, titles
 - Findings so far, with numbers: `results/analysis_notes.md`
