@@ -177,7 +177,7 @@ The decoys came last: 49th, 51st and 54th of 55, and the decoy group's drop was 
 
 ![Remove and retrain on 6×6](../figures/F6b_remove_retrain.svg)
 
-*Each dot is one retrained model. The grey band is the spread of the three all-input models with the same size.*
+*Each dot is one retrained model (two seeds on 6×6, one on 8×8). The grey band is the spread of the all-input models with the same size. The 8×8 panel is discussed in section 7.*
 
 This plot taught me the most about honest reporting. Removing the decoys, which carry nothing, still gave one seed 0.95 and the other 1.94. With two seeds, anything inside that range is noise. Only two groups are clearly needed: **food** (0.29 without it: the snake survives but has no idea where to go) and **tail** (0.84 and 0.93, almost no wins). Removing the 5×5 view made both seeds slightly *better*: fewer inputs, an easier search for the optimiser.
 
@@ -310,6 +310,32 @@ if not tail_reachable_ahead:
 ```
 
 Everything else is about *when* to go for the food. Its only food input is "food is ahead", so it can't steer toward the food directly. While it isn't hungry, it goes straight whenever the cell ahead is free. Once it's hungry, it keeps turning right (when the cells there are clear) until the food lines up straight ahead, then goes for it.
+
+### 7. A bigger board: 8×8
+
+An 8×8 board has 64 cells instead of 36, and a full game is about three times longer, so every generation of training is slower. I gave the same seven model sizes (all 55 inputs, two seeds each) 45 GPU-minutes, about 150 generations.
+
+| model | parameters | fill (seed 1 / seed 2) | wins (seed 1 / seed 2) |
+|---|---|---|---|
+| h2 | 121 | 41% / 75% | 0% / 0% |
+| **linear** | **168** | 90% / **98.8%** | 7.5% / **93.7%** |
+| h4 | 239 | 94% / 42% | 66% / 0% |
+| h8 | 475 | 66% / 88% | 2% / 47% |
+| h16 | 947 | 95% / 39% | 75% / 0% |
+| h32 | 1,891 | 95% / 91% | 84% / 43% |
+| h64 | 3,779 | 98% / 75% | 89% / 12% |
+
+For comparison on 8×8: greedy fills 29% and never wins; the Hamiltonian cycle always wins, eating every 16 steps.
+
+![Learning curves on 8×8](../figures/curves_core_n8.svg)
+
+*One line per seed. Most runs were still improving when the budget ran out.*
+
+The pattern from 6×6 holds, only noisier. **The linear model is again among the best**: 168 parameters, 93.7% of 8×8 games won with one seed. Size doesn't buy reliability; seeds do. Every size has a seed stuck in a self-trap around 40% fill, and most curves were still rising at the end, so these numbers are "after 150 generations", not limits. The best 8×8 model overall was an h32 trained with input gating: 99.8% fill, 98.0% wins.
+
+The 8×8 remove-and-retrain runs (right panel of the figure in section 2; one seed each, so only big differences count) repeat the 6×6 story. Without food inputs the snake starves (17% fill). Without the tail group it never wins (66% fill, 0 wins). Without the 5×5 view it does *better* than with it (99.6% fill, 96.8% wins), just as on 6×6. The decoy control lands at 98.4% / 93%, right where the all-input models are.
+
+TRANSFER8_PENDING
 
 RESULTS_PENDING
 

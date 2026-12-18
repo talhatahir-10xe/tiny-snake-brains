@@ -306,7 +306,7 @@
 <p>The decoys came last: 49th, 51st and 54th of 55, and the decoy group's drop was −0.005 ± 0.009, i.e. zero. That's the sanity check passing. The top three inputs are "can I still reach my tail if I go ahead / left", and "is the food straight ahead". The most useful <em>search</em> input is tail reachability, not the "how much free space" flood fill, which barely matters (0.12).</p>
 <p><strong>Remove and retrain.</strong> Scrambling asks "what does this trained model rely on". The harder question is "what does the problem need", so for each group I trained new models without it (2 seeds each).</p>
 <p><img alt="Remove and retrain on 6×6" src="assets/fig/F6b_remove_retrain.svg" /></p>
-<p class="caption">Each dot is one retrained model. The grey band is the spread of the three all-input models with the same size.</p>
+<p class="caption">Each dot is one retrained model (two seeds on 6×6, one on 8×8). The grey band is the spread of the all-input models with the same size. The 8×8 panel is discussed in section 7.</p>
 <p>This plot taught me the most about honest reporting. Removing the decoys, which carry nothing, still gave one seed 0.95 and the other 1.94. With two seeds, anything inside that range is noise. Only two groups are clearly needed: <strong>food</strong> (0.29 without it: the snake survives but has no idea where to go) and <strong>tail</strong> (0.84 and 0.93, almost no wins). Removing the 5×5 view made both seeds slightly <em>better</em>: fewer inputs, an easier search for the optimiser.</p>
 <p><strong>Let the AI choose (gating).</strong> Each input gets a learned on/off dial, and training pays a penalty for every dial left on. With a strong penalty, models kept only 17 or 18 of the 55 inputs at 94 to 96% fill.</p>
 <p><img alt="Gated inputs on 6×6" src="assets/fig/F6c_gated.svg" /></p>
@@ -468,6 +468,68 @@ else:                                                            turn left
     return &quot;right&quot; if tail_reachable_right else &quot;left&quot;
 </code></pre>
 <p>Everything else is about <em>when</em> to go for the food. Its only food input is "food is ahead", so it can't steer toward the food directly. While it isn't hungry, it goes straight whenever the cell ahead is free. Once it's hungry, it keeps turning right (when the cells there are clear) until the food lines up straight ahead, then goes for it.</p>
+<h3 id="7-a-bigger-board-88">7. A bigger board: 8×8</h3>
+<p>An 8×8 board has 64 cells instead of 36, and a full game is about three times longer, so every generation of training is slower. I gave the same seven model sizes (all 55 inputs, two seeds each) 45 GPU-minutes, about 150 generations.</p>
+<table>
+<thead>
+<tr>
+<th>model</th>
+<th>parameters</th>
+<th>fill (seed 1 / seed 2)</th>
+<th>wins (seed 1 / seed 2)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>h2</td>
+<td>121</td>
+<td>41% / 75%</td>
+<td>0% / 0%</td>
+</tr>
+<tr>
+<td><strong>linear</strong></td>
+<td><strong>168</strong></td>
+<td>90% / <strong>98.8%</strong></td>
+<td>7.5% / <strong>93.7%</strong></td>
+</tr>
+<tr>
+<td>h4</td>
+<td>239</td>
+<td>94% / 42%</td>
+<td>66% / 0%</td>
+</tr>
+<tr>
+<td>h8</td>
+<td>475</td>
+<td>66% / 88%</td>
+<td>2% / 47%</td>
+</tr>
+<tr>
+<td>h16</td>
+<td>947</td>
+<td>95% / 39%</td>
+<td>75% / 0%</td>
+</tr>
+<tr>
+<td>h32</td>
+<td>1,891</td>
+<td>95% / 91%</td>
+<td>84% / 43%</td>
+</tr>
+<tr>
+<td>h64</td>
+<td>3,779</td>
+<td>98% / 75%</td>
+<td>89% / 12%</td>
+</tr>
+</tbody>
+</table>
+<p>For comparison on 8×8: greedy fills 29% and never wins; the Hamiltonian cycle always wins, eating every 16 steps.</p>
+<p><img alt="Learning curves on 8×8" src="assets/fig/curves_core_n8.svg" /></p>
+<p class="caption">One line per seed. Most runs were still improving when the budget ran out.</p>
+<p>The pattern from 6×6 holds, only noisier. <strong>The linear model is again among the best</strong>: 168 parameters, 93.7% of 8×8 games won with one seed. Size doesn't buy reliability; seeds do. Every size has a seed stuck in a self-trap around 40% fill, and most curves were still rising at the end, so these numbers are "after 150 generations", not limits. The best 8×8 model overall was an h32 trained with input gating: 99.8% fill, 98.0% wins.</p>
+<p>The 8×8 remove-and-retrain runs (right panel of the figure in section 2; one seed each, so only big differences count) repeat the 6×6 story. Without food inputs the snake starves (17% fill). Without the tail group it never wins (66% fill, 0 wins). Without the 5×5 view it does <em>better</em> than with it (99.6% fill, 96.8% wins), just as on 6×6. The decoy control lands at 98.4% / 93%, right where the all-input models are.</p>
+<p>TRANSFER8_PENDING</p>
 <p>RESULTS_PENDING</p>
 <h2 id="what-id-be-careful-about">What I'd be careful about</h2>
 <ul>
