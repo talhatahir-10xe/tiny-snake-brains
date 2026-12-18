@@ -16,7 +16,7 @@ const KEYS = { ArrowUp: 0, KeyW: 0, ArrowRight: 1, KeyD: 1, ArrowDown: 2, KeyS: 
 
 let models = [];
 let model = null;          // selected entry (with .data loaded) or {hamiltonian: true}
-let n = 8, seed = 1;
+let n = 8, seed = 0;
 let you, ai, queuedDir = null, running = false, paused = false, finished = false;
 let tYou = 0, tAi = 0, lastT = 0;
 let lastProbs = [1 / 3, 1 / 3, 1 / 3], lastX = [], lastAction = 1;
@@ -205,6 +205,15 @@ function draw(canvas, g) {
     ctx.beginPath(); ctx.arc(fc * c + c / 2, fr * c + c / 2, c * 0.32, 0, 7); ctx.fill();
   }
   const cells = g.bodyCells();
+  // connecting line first, so the snake reads as one shape under its segments
+  ctx.strokeStyle = col.snake; ctx.lineWidth = c * 0.34; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.globalAlpha = 0.45;
+  ctx.beginPath();
+  cells.forEach((i, j) => {
+    const x = (i % g.n) * c + c / 2, y = Math.floor(i / g.n) * c + c / 2;
+    j ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+  });
+  ctx.stroke();
   const pad = c * 0.1;
   cells.forEach((i, j) => {
     const r = Math.floor(i / g.n), k = i % g.n;
@@ -214,15 +223,6 @@ function draw(canvas, g) {
     ctx.roundRect(k * c + pad, r * c + pad, c - 2 * pad, c - 2 * pad, c * 0.22);
     ctx.fill();
   });
-  ctx.globalAlpha = 1;
-  // connect body segments so the snake reads as one shape
-  ctx.strokeStyle = col.snake; ctx.lineWidth = c * 0.34; ctx.lineCap = "round"; ctx.globalAlpha = 0.55;
-  ctx.beginPath();
-  cells.forEach((i, j) => {
-    const x = (i % g.n) * c + c / 2, y = Math.floor(i / g.n) * c + c / 2;
-    j ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-  });
-  ctx.stroke();
   ctx.globalAlpha = 1;
 }
 

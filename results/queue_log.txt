@@ -5,3 +5,4 @@
 2026-12-18 06:11:38 step BENCH: start
 2026-12-18 06:13:43 step BENCH: finished in 2.1 min
 2026-12-18 06:13:44 pause 2 min between experiments
+2026-12-18 06:15:44 step CORE6: start

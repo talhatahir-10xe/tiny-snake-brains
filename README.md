@@ -1,0 +1,64 @@
+# Tiny Snake Brains
+
+**How little does an AI need to master Snake?** An open study of tiny neural networks (measured in parameters and bytes) and minimal inputs, trained overnight on one laptop GPU.
+
+README_HEADLINE_PENDING
+
+- **Play against the AI:** README_DEMO_LINK_PENDING (human vs. tiny AI, side by side, in your browser)
+- **Read the case study:** [blog/post.md](blog/post.md) (also on the site as `blog.html`)
+
+## What's in here
+
+| Part | Where |
+|---|---|
+| Batched Snake arena in PyTorch (thousands of games at once, `torch.compile` fast path) | `snakelab/env_batched.py`, `snakelab/features.py` |
+| Plain-Python reference game (the source of truth for the rules) | `snakelab/env_reference.py`, `snakelab/features_reference.py` |
+| 55 candidate inputs with cost tiers (local / geometry / search) and 3 decoys | `snakelab/feature_spec.py` |
+| Model ladder (linear, 2 to 64 hidden neurons; max 3,779 parameters) | `snakelab/models.py` |
+| Evolution strategies (many runs trained in one batch), PPO, DAgger distillation | `snakelab/es.py`, `snakelab/ppo.py`, `snakelab/distill.py` |
+| Importance tests (scramble, remove-and-retrain, gated inputs), elimination ladder | `snakelab/importance.py`, `snakelab/experiments.py` |
+| Laptop safety: thermal guard, cooling breaks, throttle, checkpoints | `snakelab/safety.py`, `configs/safety.yaml` |
+| Resumable experiment queue (the one command for long runs) | `scripts/run_queue.py` |
+| Raw results (every figure is built from these CSVs) | `results/` |
+| Figures | `figures/` (`scripts/make_figures.py`, `scripts/e8_inside.py`) |
+| Website: human vs. AI game, plain JavaScript, no build step | `site/` |
+
+## Reproduce
+
+Requirements: Python 3.10+, PyTorch with CUDA (tested on 2.4 + RTX 2070 laptop), Node 18+ for the JS parity test.
+
+```bash
+pip install -e ".[dev]"
+pytest                                  # env/feature parity (Python vs PyTorch, CPU + compiled GPU), JS parity, safety
+python3 scripts/run_queue.py --hours 8  # every experiment, in priority order; safe to stop and re-run
+python3 scripts/make_figures.py         # all figures from results/*.csv
+python3 scripts/e8_inside.py            # inside the smallest winner (weights, decision tree, GIFs)
+python3 scripts/export_site.py          # export models to site/models + JS parity vectors
+node site/js/test_parity.mjs            # JS must replay the Python games exactly
+python3 scripts/build_blog.py           # blog/post.md -> site/blog.html
+```
+
+Individual steps: `python3 -m snakelab.experiments CORE6` (see `STEPS` in `snakelab/experiments.py`).
+
+### Laptop safety
+
+Every long run goes through `snakelab/safety.py`: it polls GPU and CPU temperatures every 5 s, pauses when hot, stops (after saving) when very hot, takes a 5-minute break every 15 minutes, throttles to ~65% busy, and checkpoints every 4 minutes. A hot stop or Ctrl+C never loses more than a few minutes; re-running the queue continues where it left off. Thresholds are in `configs/safety.yaml`.
+
+## Game rules (identical in Python, PyTorch and JavaScript)
+
+N×N board; start length 3 at the centre heading right; actions are relative (left / straight / right); hitting a wall or the body kills (the tail cell is free because it moves); eating grows by one and spawns food on the k-th empty cell, k = hash32(seed, food_counter) mod #empty; win when the board is full; starve after 2·N² steps without food. Rewards for PPO: +1 eat, −1 death, +5 win.
+
+## Publishing (for the owner)
+
+The repo is private while the study runs. To publish:
+
+```bash
+gh repo edit talhatahir-10xe/tiny-snake-brains --visibility public --accept-visibility-change-consequences
+gh api -X POST repos/talhatahir-10xe/tiny-snake-brains/pages -f "build_type=workflow"
+```
+
+The Pages workflow in `.github/workflows/pages.yml` deploys the `site/` folder on every push to `main`.
+
+## License
+
+MIT
