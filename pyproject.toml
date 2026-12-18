@@ -1,0 +1,14 @@
+[project]
+name = "snakelab"
+version = "0.1.0"
+description = "How little does an AI need to master Snake? A study of tiny models and minimal inputs."
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = ["torch>=2.1", "numpy", "pandas", "matplotlib", "pyyaml", "tqdm", "nvidia-ml-py", "psutil", "pillow"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

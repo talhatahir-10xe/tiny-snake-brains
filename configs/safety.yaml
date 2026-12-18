@@ -1,0 +1,21 @@
+# Laptop safety settings. Every long-running job goes through snakelab/safety.py.
+# These are the "stricter" settings chosen for an RTX 2070 Max-Q laptop.
+poll_seconds: 5
+gpu:
+  soft_c: 75      # pause (finish iteration, checkpoint, sleep) at or above this
+  resume_c: 65    # resume once below this
+  hard_c: 82      # checkpoint immediately and exit
+cpu:
+  soft_c: 85
+  resume_c: 70
+  hard_c: 92
+  smooth_readings: 3   # CPU package readings spike; use the median of the last 3
+duty_cycle:
+  work_minutes: 15     # train this long...
+  cool_minutes: 5      # ...then idle this long
+  between_experiments_minutes: 2
+throttle:
+  busy_fraction: 0.65  # sleep after each iteration so average load stays ~65%
+checkpoint:
+  every_minutes: 4
+  keep_last: 3

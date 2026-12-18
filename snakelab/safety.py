@@ -1,0 +1,315 @@
+"""Keeping the laptop alive: thermal guard, cooling breaks, throttling, checkpoints.
+
+Every long-running loop uses one shared :class:`Guard`:
+
+    guard = get_guard()
+    for it in range(...):
+        guard.tick(save_fn)        # may sleep (cooling), save, or exit
+        ... one training iteration ...
+        guard.after_iteration()    # throttle to the target busy fraction
+
+``tick`` handles, in order: a stop request (Ctrl+C / SIGTERM) -> save and exit;
+hard temperature limit -> save and exit; soft limit -> save, sleep until cool;
+duty-cycle break due -> save, sleep; periodic checkpoint due -> save.
+"""
+from __future__ import annotations
+
+import csv
+import os
+import shutil
+import signal
+import statistics
+import sys
+import threading
+import time
+from pathlib import Path
+
+import torch
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+EXIT_HOT = 3
+EXIT_STOPPED = 4
+
+
+class SafetyStop(SystemExit):
+    pass
+
+
+def save_atomic(obj, path, keep_last=None):
+    """torch.save to ``path.tmp`` then rename, so a crash never leaves a broken file.
+    With ``keep_last``, ``path`` is treated as a stem and numbered files are rotated."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    torch.save(obj, tmp)
+    os.replace(tmp, path)
+    if keep_last:
+        stamp = time.strftime("%Y%m%d-%H%M%S")
+        hist = path.parent / f"{path.stem}.{stamp}{path.suffix}"
+        shutil.copyfile(path, hist)
+        olds = sorted(path.parent.glob(f"{path.stem}.2*{path.suffix}"))
+        for p in olds[:-keep_last]:
+            p.unlink(missing_ok=True)
+
+
+def load_checkpoint(path):
+    path = Path(path)
+    if not path.exists():
+        return None
+    try:
+        return torch.load(path, map_location="cpu", weights_only=False)
+    except Exception as e:  # corrupted: fall back to the newest history copy
+        print(f"[safety] could not read {path} ({e}); trying older copies", flush=True)
+        for p in sorted(path.parent.glob(f"{path.stem}.2*{path.suffix}"), reverse=True):
+            try:
+                return torch.load(p, map_location="cpu", weights_only=False)
+            except Exception:
+                continue
+    return None
+
+
+class Sensors:
+    def __init__(self, smooth=3):
+        self.gpu_ok = False
+        self.cpu_ok = False
+        self._cpu_hist = []
+        self.smooth = smooth
+        try:
+            import pynvml
+            pynvml.nvmlInit()
+            self._nv = pynvml
+            self._h = pynvml.nvmlDeviceGetHandleByIndex(0)
+            pynvml.nvmlDeviceGetTemperature(self._h, 0)
+            self.gpu_ok = True
+        except Exception as e:
+            self._nv_err = str(e)
+        try:
+            import psutil
+            self._ps = psutil
+            self.cpu_ok = self._cpu_raw() is not None
+        except Exception:
+            self.cpu_ok = False
+
+    def gpu(self):
+        if not self.gpu_ok:
+            return None, None
+        try:
+            t = self._nv.nvmlDeviceGetTemperature(self._h, 0)
+            u = self._nv.nvmlDeviceGetUtilizationRates(self._h).gpu
+            return float(t), float(u)
+        except Exception:
+            return None, None
+
+    def _cpu_raw(self):
+        temps = self._ps.sensors_temperatures()
+        for key in ("coretemp", "k10temp", "zenpower", "cpu_thermal", "acpitz"):
+            if key in temps and temps[key]:
+                pkg = [x.current for x in temps[key] if "Package" in (x.label or "") or "Tctl" in (x.label or "")]
+                return max(pkg) if pkg else max(x.current for x in temps[key])
+        return None
+
+    def cpu(self):
+        if not self.cpu_ok:
+            return None
+        try:
+            v = self._cpu_raw()
+        except Exception:
+            return None
+        if v is None:
+            return None
+        self._cpu_hist = (self._cpu_hist + [v])[-self.smooth:]
+        return statistics.median(self._cpu_hist)
+
+
+class Guard:
+    def __init__(self, cfg_path=ROOT / "configs" / "safety.yaml", log_path=ROOT / "results" / "thermal_log.csv"):
+        self.cfg = yaml.safe_load(open(cfg_path))
+        self.sensors = Sensors(self.cfg["cpu"].get("smooth_readings", 3))
+        self.log_path = Path(log_path)
+        self.state = "ok"
+        self.gpu_c = self.cpu_c = self.gpu_util = None
+        self.peak_gpu = self.peak_cpu = 0.0
+        self.stop_requested = False
+        self._lock = threading.Lock()
+        self._work_start = time.time()
+        self._last_ckpt = time.time()
+        self._iter_start = None
+        self._thread = None
+        self.context = ""  # free-text label written to the log (current run)
+
+    # -- sensors thread -------------------------------------------------------
+    def start(self, require_gpu_temp=True):
+        if self._thread:
+            return self
+        if not self.sensors.gpu_ok and require_gpu_temp and os.environ.get("SNAKE_ALLOW_NO_GPU_TEMP") != "1":
+            print("[safety] Cannot read the GPU temperature (pynvml). Refusing to start a long run.\n"
+                  "  Check manually with: nvidia-smi --query-gpu=temperature.gpu --format=csv\n"
+                  "  If you accept the risk, set SNAKE_ALLOW_NO_GPU_TEMP=1.", flush=True)
+            raise SafetyStop(EXIT_HOT)
+        if not self.sensors.cpu_ok:
+            print("[safety] CPU temperature not readable on this OS; relying on GPU temperature and the duty cycle.", flush=True)
+        self.log_path.parent.mkdir(parents=True, exist_ok=True)
+        new = not self.log_path.exists()
+        self._log_f = open(self.log_path, "a", newline="")
+        self._log = csv.writer(self._log_f)
+        if new:
+            self._log.writerow(["timestamp", "gpu_c", "cpu_c", "gpu_util", "state", "context"])
+        self._install_signals()
+        self._poll()
+        self._thread = threading.Thread(target=self._loop, daemon=True)
+        self._thread.start()
+        return self
+
+    def _poll(self):
+        g, u = self.sensors.gpu()
+        c = self.sensors.cpu()
+        with self._lock:
+            self.gpu_c, self.gpu_util, self.cpu_c = g, u, c
+            if g is not None:
+                self.peak_gpu = max(self.peak_gpu, g)
+            if c is not None:
+                self.peak_cpu = max(self.peak_cpu, c)
+        try:
+            self._log.writerow([time.strftime("%Y-%m-%d %H:%M:%S"), g, c, u, self.state, self.context])
+            self._log_f.flush()
+        except Exception:
+            pass
+
+    def _loop(self):
+        hard_since = None
+        while True:
+            time.sleep(self.cfg["poll_seconds"])
+            self._poll()
+            if self.too_hot("hard"):
+                hard_since = hard_since or time.time()
+                # Main loop should react within one iteration. If it doesn't, stop the process.
+                if time.time() - hard_since > 90:
+                    print("[safety] HARD temperature limit persisted and the trainer did not stop; exiting now.", flush=True)
+                    os._exit(EXIT_HOT)
+            else:
+                hard_since = None
+
+    def _install_signals(self):
+        if threading.current_thread() is not threading.main_thread():
+            return
+
+        def handler(signum, frame):
+            if self.stop_requested:  # second Ctrl+C: leave immediately
+                print("\n[safety] Second stop request: exiting without waiting.", flush=True)
+                os._exit(EXIT_STOPPED)
+            self.stop_requested = True
+            print("\n[safety] Stop requested: will save a checkpoint and exit after this iteration "
+                  "(press Ctrl+C again to force).", flush=True)
+
+        signal.signal(signal.SIGINT, handler)
+        signal.signal(signal.SIGTERM, handler)
+
+    # -- temperature checks ---------------------------------------------------
+    def too_hot(self, level):
+        g, c = self.gpu_c, self.cpu_c
+        key = {"hard": "hard_c", "soft": "soft_c"}[level]
+        return (g is not None and g >= self.cfg["gpu"][key]) or (c is not None and c >= self.cfg["cpu"][key])
+
+    def cool_enough(self):
+        g, c = self.gpu_c, self.cpu_c
+        return ((g is None or g < self.cfg["gpu"]["resume_c"]) and
+                (c is None or c < self.cfg["cpu"]["resume_c"]))
+
+    def status(self):
+        g = f"{self.gpu_c:.0f}C" if self.gpu_c is not None else "n/a"
+        c = f"{self.cpu_c:.0f}C" if self.cpu_c is not None else "n/a"
+        return f"GPU {g} CPU {c}"
+
+    # -- called from training loops ---------------------------------------------
+    def _sleep(self, seconds, why):
+        self.state = why
+        end = time.time() + seconds
+        while time.time() < end:
+            if self.stop_requested:
+                break
+            time.sleep(min(5, max(0.0, end - time.time())))
+        self.state = "ok"
+
+    def tick(self, save_fn=None, resume_hint="python3 scripts/run_queue.py"):
+        """Call once per iteration, before doing work."""
+        if self.stop_requested:
+            if save_fn:
+                save_fn()
+            print(f"[safety] Stopped safely; progress saved. Resume with: {resume_hint}", flush=True)
+            raise SafetyStop(EXIT_STOPPED)
+        if self.too_hot("hard"):
+            if save_fn:
+                save_fn()
+            print(f"[safety] Laptop too hot ({self.status()}): stopped safely. Resume with: {resume_hint}", flush=True)
+            raise SafetyStop(EXIT_HOT)
+        if self.too_hot("soft"):
+            if save_fn:
+                save_fn()
+            self._last_ckpt = time.time()
+            print(f"[safety] Soft limit reached ({self.status()}): pausing until it cools down.", flush=True)
+            self.state = "paused_hot"
+            t0 = time.time()
+            while not self.cool_enough():
+                if self.stop_requested or self.too_hot("hard"):
+                    return self.tick(save_fn, resume_hint)
+                time.sleep(5)
+            print(f"[safety] Cooled to {self.status()} after {time.time() - t0:.0f}s; resuming.", flush=True)
+            self.state = "ok"
+            self._work_start = time.time()
+        work = self.cfg["duty_cycle"]["work_minutes"] * 60
+        if time.time() - self._work_start >= work:
+            if save_fn:
+                save_fn()
+            self._last_ckpt = time.time()
+            cool = self.cfg["duty_cycle"]["cool_minutes"] * 60
+            print(f"[safety] Scheduled cooling break: {cool / 60:.0f} min ({self.status()}).", flush=True)
+            self._sleep(cool, "cooling_break")
+            print(f"[safety] Break over ({self.status()}).", flush=True)
+            self._work_start = time.time()
+            return self.tick(save_fn, resume_hint)
+        if save_fn and time.time() - self._last_ckpt >= self.cfg["checkpoint"]["every_minutes"] * 60:
+            save_fn()
+            self._last_ckpt = time.time()
+        self._iter_start = time.time()
+
+    def after_iteration(self):
+        """Sleep so the average busy fraction stays at the configured target."""
+        if self._iter_start is None:
+            return
+        busy = time.time() - self._iter_start
+        f = self.cfg["throttle"]["busy_fraction"]
+        if 0 < f < 1:
+            time.sleep(min(busy * (1 - f) / f, 30))
+        self._iter_start = None
+
+    def between_experiments(self):
+        m = self.cfg["duty_cycle"]["between_experiments_minutes"]
+        print(f"[safety] {m} min pause between experiments ({self.status()}).", flush=True)
+        self._sleep(m * 60, "between_runs")
+        if self.stop_requested:
+            raise SafetyStop(EXIT_STOPPED)
+
+    def mark_checkpoint(self):
+        self._last_ckpt = time.time()
+
+
+_GUARD = None
+
+
+def get_guard(start=True):
+    global _GUARD
+    if _GUARD is None:
+        _GUARD = Guard()
+    if start:
+        _GUARD.start()
+    return _GUARD
+
+
+def describe_platform():
+    import platform
+    s = Sensors()
+    lines = [f"OS: {platform.system()} {platform.release()}",
+             f"GPU temperature: {'readable' if s.gpu_ok else 'NOT readable'}",
+             f"CPU temperature: {'readable' if s.cpu_ok else 'not available on this OS'}"]
+    return "\n".join(lines)
