@@ -47,7 +47,16 @@ class ESConfig:
     early_stop_score: float = 1.97  # stop when every run's validation fill+win >= this
     job_seed: int = 0
 
+    # Budget fields only decide when to stop, not the training path, so changing them must not
+    # invalidate a checkpoint (it did once: a budget edit restarted a job from generation 0).
+    BUDGET_FIELDS = ("max_gens", "max_busy_minutes", "early_stop_score", "eval_games")
+
     def hash(self):
+        d = {k: v for k, v in asdict(self).items() if k not in self.BUDGET_FIELDS}
+        return hashlib.md5(json.dumps(d, sort_keys=True).encode()).hexdigest()[:10]
+
+    def legacy_hash(self):
+        """Hash used by checkpoints written before the budget fields were excluded."""
         return hashlib.md5(json.dumps(asdict(self), sort_keys=True).encode()).hexdigest()[:10]
 
 
@@ -126,7 +135,10 @@ class ESJob:
         if not self.ckpt_path:
             return False
         s = load_checkpoint(self.ckpt_path)
-        if not s or s.get("cfg_hash") != self.cfg.hash() or s.get("runs") != [r.name for r in self.runs]:
+        if not s or s.get("runs") != [r.name for r in self.runs]:
+            return False
+        if s.get("cfg_hash") not in (self.cfg.hash(), self.cfg.legacy_hash()):
+            self.log("  checkpoint found but its training settings differ; starting fresh")
             return False
         dev = self.device
         self.theta, self.m, self.v = s["theta"].to(dev), s["m"].to(dev), s["v"].to(dev)
