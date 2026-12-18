@@ -9,8 +9,9 @@ Overnight build, started 2026-12-18 ~05:20 PKT. If the laptop was switched off, 
 - [x] Phase 3: ES (batched multi-run), PPO, DAgger distillation, evaluation protocol, resumable runner + queue
 - [x] Phase 5 (engine): website game/features/policy in JS, Node parity test passes against Python
 - [ ] Phase 4: overnight queue running since 06:11 PKT (`results/queue_log.txt`), budget 8 h (until 14:11).
-      Done so far: E0, BENCH, CORE6, SCRAMBLE6, LADDER6, E8_6_test, EXHAUST6. Order: `configs/queue.txt`
-      (re-read before every step, so it can be edited while the queue runs).
+      Done (09:15): E0, BENCH, CORE6, SCRAMBLE6, LADDER6, EXHAUST6, MAP6, E8_6, EXHAUST6_ALL. Running: NOSEARCH6.
+      Next: E8_6_b, CORE8, SCRAMBLE8, LADDER8, E8_8, JUMP6, E7, E9_6 (MAP8 and later won't fit by 14:11).
+      Order: `configs/queue.txt` (re-read before every step, so it can be edited while the queue runs).
 - [ ] Phase 6: figures (`scripts/make_figures.py`; E8 runs as queue steps `E8_6`, `E8_8`)
 - [ ] Phase 7: blog post (`blog/post.md`, results written section by section as data lands), README, titles
 - Findings so far, with numbers: `results/analysis_notes.md`
@@ -46,3 +47,12 @@ state is in `checkpoints/<job>.pt` (saved every 4 minutes and at every break).
 - 07:38 ES can't move on tiny binary input sets (flat landscape), so added EXHAUST steps: play every
   lookup-table policy (3^(2^k)) for k <= 3 binary inputs. This gives the true optimum.
 - Never run CPU-heavy checks next to training (pushed the CPU to 96 °C once).
+
+## For Talha in the morning
+1. Human baseline: open the site locally (`cd site && python3 -m http.server 8000`, then http://localhost:8000),
+   tick "Study mode", play the 10 games, click "Download my games (CSV)", save it as `results/human_baseline.csv`, then run
+   `python3 scripts/make_figures.py` (F9 appears) and `python3 scripts/build_blog.py`.
+2. Pick a title (three options are in a comment at the top of `blog/post.md`).
+3. Publish (only you do this):
+   `gh repo edit talhatahir-10xe/tiny-snake-brains --visibility public --accept-visibility-change-consequences`
+   `gh api -X POST repos/talhatahir-10xe/tiny-snake-brains/pages -f "build_type=workflow"`

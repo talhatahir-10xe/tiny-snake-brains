@@ -2059,3 +2059,6 @@ timestamp,gpu_c,cpu_c,gpu_util,state,context
 2026-12-18 09:13:42,44.0,46.0,15.0,cooling_break,nosearch_long_n6
 2026-12-18 09:13:47,44.0,46.0,10.0,cooling_break,nosearch_long_n6
 2026-12-18 09:13:52,44.0,45.5,11.0,cooling_break,nosearch_long_n6
+2026-12-18 09:13:57,44.0,45.5,11.0,cooling_break,nosearch_long_n6
+2026-12-18 09:14:02,44.0,45.0,11.0,cooling_break,nosearch_long_n6
+2026-12-18 09:14:07,44.0,45.0,13.0,cooling_break,nosearch_long_n6
