@@ -100,3 +100,4 @@
 2026-12-18 11:59:01 step TRANSFER8: start
 2026-12-18 12:56:02 step TRANSFER8: finished in 57.0 min
 2026-12-18 12:56:02 pause 2 min between experiments
+2026-12-18 12:58:02 step E8_8: start
