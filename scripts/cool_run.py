@@ -3,7 +3,7 @@
     python3 scripts/cool_run.py -- python3 scripts/route_consistency.py
 
 The child runs at nice 19 with one thread; it is frozen (SIGSTOP) whenever the CPU package
-reaches 82 C, and resumed (SIGCONT) below 72 C.
+reaches 75 C, and resumed (SIGCONT) below 65 C. Also: avoid the first minutes of a job (kernel compiles).
 Added after two of my own analysis scripts pushed the CPU to 96 C next to a training job."""
 import os
 import signal
@@ -13,7 +13,7 @@ import time
 
 import psutil
 
-STOP_AT, RESUME_BELOW = 82.0, 72.0
+STOP_AT, RESUME_BELOW = 75.0, 65.0
 
 
 def cpu_temp():
