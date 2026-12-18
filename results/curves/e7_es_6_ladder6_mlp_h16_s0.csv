@@ -1,0 +1,6 @@
+gen,busy_s,run,val_fill,val_win
+10,14.9,es_ladder6_mlp_h16_s0,0.3289,0.0
+20,33.4,es_ladder6_mlp_h16_s0,0.3596,0.0
+30,52.0,es_ladder6_mlp_h16_s0,0.3597,0.0
+40,73.2,es_ladder6_mlp_h16_s0,0.9306,0.7461
+50,103.3,es_ladder6_mlp_h16_s0,0.9609,0.8477
