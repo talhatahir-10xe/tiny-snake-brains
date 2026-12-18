@@ -1,0 +1,49 @@
+{
+ "job_id": "e7_es_6_CLASSIC_mlp_h8_s1",
+ "board": 6,
+ "gens": 645,
+ "busy_s": 120.0106848648616,
+ "wall_s": 188.7508728504181,
+ "cfg": {
+  "pop": 256,
+  "episodes": 4,
+  "sigma": 0.1,
+  "lr": 0.03,
+  "weight_decay": 0.005,
+  "max_gens": 1000000,
+  "max_busy_minutes": 2.0,
+  "max_steps_factor": 6.0,
+  "val_every": 10,
+  "val_games": 256,
+  "eval_games": 1000,
+  "early_stop_score": 9.0,
+  "job_seed": 0
+ },
+ "runs": {
+  "es_CLASSIC_mlp_h8_s1": {
+   "experiment": "E7",
+   "metrics": {
+    "games": 1000,
+    "win_rate": 0.0,
+    "mean_fill": 0.5666944980621338,
+    "median_length": 20.0,
+    "mean_length": 20.4010009765625,
+    "mean_steps": 116.22100830078125,
+    "steps_per_food": 6.67898416519165,
+    "death_wall": 0.05400000140070915,
+    "death_self": 0.9460000395774841,
+    "death_starve": 0.0
+   },
+   "params": 83,
+   "features": [
+    "danger_F",
+    "danger_L",
+    "danger_R",
+    "food_is_F",
+    "food_is_L",
+    "food_is_R"
+   ],
+   "arch": "mlp_h8"
+  }
+ }
+}
