@@ -217,4 +217,19 @@ else:                                                            turn left
 
 Four lines, eight situations, no neural network needed, and it wins more than half of all 6×6 games.
 
+### 5. Is the flood fill doing the thinking?
+
+The tail-reachability inputs are a search: before the network sees them, a flood fill has already explored the board. So "a 168-parameter network wins" is partly "a flood fill plus a 168-parameter network wins". To see how much, I trained the same model sizes on two input sets *without* any search:
+
+- **No flood fills (49 inputs):** everything except free space and tail reachability. The network still gets danger, distances, food direction, its tail's position, its length and hunger, and the 5×5 window around its head.
+- **Classic (6 inputs):** danger ahead/left/right + food ahead/left/right. These are the inputs most Snake-AI tutorials use.
+
+![The map on 6×6](../figures/F8_heatmap_n6.svg)
+
+*Best mean fill over seeds for each input set (rows) and model size (columns).*
+
+MAP_NOSEARCH_PARAGRAPH
+
+**Classic inputs hit a wall that size can't fix.** From 21 parameters (linear) to 643 (h64), every classic model ends at 54 to 65% fill and none ever wins. It still beats the greedy baseline (43%), but it dies the same way, by trapping itself (93 to 99% of deaths). Six yes/no inputs simply don't contain the information needed to avoid traps, and more neurons don't help.
+
 RESULTS_PENDING
