@@ -1,6 +1,8 @@
 # Experiment order for scripts/run_queue.py (re-read before every step; edit freely).
 # Re-planned at 06:45 from measured speeds: 6x6 E1-E4 first, then 8x8 core + scramble,
 # then E6/E7/E9 on 6x6, then the 8x8 ladder and map if time remains.
+# 10:55: LADDER8 replaced by TRANSFER8 (6x6 ladder sets trained on 8x8): at 8x8 speeds the ladder's 6 busy-min
+#   per rung would barely train. E7/E9 likely won't fit before 14:11.
 # 10:25: CORE8 budget 30 -> 45 busy-min (8x8 curves still climbing); E9_6 is first to drop if time runs short.
 # 09:15: LADDER8 moved before JUMP6/E7/E9 (central question first); MAP8 and later won't fit by 14:11.
 E0
@@ -18,7 +20,7 @@ CLASSIC6
 SCRAMBLE6_NS
 CORE8
 SCRAMBLE8
-LADDER8
+TRANSFER8
 E8_8
 JUMP6
 E7

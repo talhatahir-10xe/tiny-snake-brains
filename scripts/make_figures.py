@@ -322,10 +322,15 @@ def map_table(n):
 
 def set_label(s):
     """Plain names for input sets on figures."""
-    fixed = {"ALL": "all inputs", "NO_SEARCH": "no flood fills", "NO_SEARCH-long": "no flood fills, trained 4x longer",
-             "CLASSIC": "classic: danger + food direction", "NO_VIEW": "no 5×5 view"}
+    fixed = {"ALL": "all inputs", "NO_SEARCH": "no flood fills", "NO_SEARCH-long": "no flood fills, trained 8× longer",
+             "CLASSIC": "classic: danger + food direction", "CLASSIC-long": "classic, trained 8× longer",
+             "NO_VIEW": "no 5×5 view"}
     if s in fixed:
         return fixed[s]
+    import re
+    m = re.fullmatch(r"ladder(\d+)from(\d+)", s)
+    if m:
+        return f"the {m[2]}×{m[2]} ladder's top {m[1]}"
     if s.startswith("ladder"):
         return f"top {s[6:]} from the ladder"
     return s

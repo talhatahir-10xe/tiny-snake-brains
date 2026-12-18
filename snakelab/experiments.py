@@ -294,6 +294,7 @@ STEPS = {
     "MAP8": lambda: MAP(8),
     "JUMP6": lambda: JUMP(6),
     "CLASSIC6": lambda: CLASSIC_LONG(6),
+    "TRANSFER8": lambda: TRANSFER(8),
     "SCRAMBLE6_NS": lambda: SCRAMBLE_NOSEARCH(6),
     "CORE10": lambda: CORE(10), "SCRAMBLE10": lambda: SCRAMBLE(10),
     "JUMP8": lambda: JUMP(8),
@@ -379,6 +380,22 @@ def CLASSIC_LONG(n):
             for a in ["linear", "mlp_h8", "mlp_h16", "mlp_h32", "mlp_h64"] for s in range(3)]
     cfg = es_cfg(n, pop=128, max_gens=1200, max_busy_minutes=15)
     run_es_job(f"classic_long_n{n}", n, runs, cfg, experiment_of=lambda s: "E4", log=log)
+
+
+def TRANSFER(n, src=6):
+    """Does the small-board recipe carry over? Train the input sets the 6x6 ladder found
+    (10 and 6 inputs, flood fills included) from scratch on a bigger board, with tiny models."""
+    job_id = f"transfer_n{n}"
+    if job_done(job_id) or not job_done(f"map_n{src}_search"):
+        return
+    runs_src = json.loads((RESULTS / "jobs" / f"map_n{src}_search.json").read_text())["runs"]
+    sets = {f"ladder{k}from{src}": runs_src[f"ladder{k}_linear_s0"]["features"] for k in (10, 6)}
+    runs = []
+    for name, feats in sets.items():
+        archs = ["linear", "mlp_h2", "mlp_h4", "mlp_h8"] if "ladder10" in name else ["mlp_h4", "mlp_h8"]
+        runs += [RunSpec(f"{name}_{a}_s{s_}", a, feats, seed=s_) for a in archs for s_ in range(2)]
+    log(f"TRANSFER N={n}: {len(runs)} runs on sets {list(sets)}")
+    run_es_job(job_id, n, runs, es_cfg(n, max_busy_minutes=30), experiment_of=lambda s_: "E4", log=log)
 
 
 def _script(name):
