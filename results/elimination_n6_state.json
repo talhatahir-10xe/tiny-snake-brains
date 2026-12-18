@@ -1,7 +1,7 @@
 {
  "current": [
-  "ladder_n6_k10",
-  "k10_mlp_h32_s0"
+  "ladder_n6_k6",
+  "k6_mlp_h32_s0"
  ],
  "steps": [
   {
@@ -203,6 +203,29 @@
     "tail_dist"
    ],
    "mean_score_seeds": 1.9784028828144073
+  },
+  {
+   "size": 6,
+   "features": [
+    "danger_R",
+    "food_is_F",
+    "tail_reach_F",
+    "tail_reach_L",
+    "tail_reach_R",
+    "hunger"
+   ],
+   "job": "ladder_n6_k6",
+   "best": "k6_mlp_h32_s0",
+   "fill": 0.9926111698150635,
+   "win": 0.9350000619888306,
+   "score": 1.927611231803894,
+   "removed": [
+    "view_r-1_c+0",
+    "view_r-1_c+1",
+    "view_r-1_c+2",
+    "view_r+0_c-1"
+   ],
+   "mean_score_seeds": 1.9274445474147797
   }
  ]
 }

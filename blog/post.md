@@ -102,4 +102,74 @@ Some inputs overlap on purpose (e.g. "food is ahead" and "food ahead/behind" say
 
 One more trick for speed: because the arena is launch-bound, simulating more games per step is nearly free. So I train **many models at once in one batch**: every model is padded to the same shape, with unused inputs and neurons masked out. One GPU job trains a whole row of the results map (7 model sizes × 3 seeds), plus the importance experiments, in parallel.
 
+## Results
+
+### Three reference players
+
+Before any learning, three hand-written players set the scale, each scored on the same 1,000 evaluation games per board:
+
+| 6×6 | mean fill | win rate | steps per food | how it dies |
+|---|---|---|---|---|
+| Random moves | 9% | 0% | 41 | hits a wall (99.6%) |
+| Greedy (step toward the food, avoid instant death) | 43% | 0% | **4.9** | traps itself (98.4%) |
+| Hamiltonian cycle (a fixed route through every cell) | **100%** | **100%** | 9.0 | never |
+
+![Baselines on every board size](../figures/F0_baselines.svg)
+
+Greedy is the fastest eater and the worst planner: it walks into its own body as soon as the snake is long. The Hamiltonian cycle never loses, but it has no idea where the food is; it simply follows the same loop forever. A learned player is interesting if it can beat greedy's survival *and* the cycle's efficiency.
+
+### 1. With the right inputs, a 168-number brain wins 98% of 6×6 games
+
+I trained seven model sizes, from a plain linear model (no hidden layer) to 64 hidden neurons, three seeds each, all with the full menu of 55 inputs. 43 models trained in a single GPU job, in 168 generations.
+
+| model | parameters | bytes | best fill | median fill (3 seeds) | seeds ≥ 90% fill | best win rate |
+|---|---|---|---|---|---|---|
+| h2 | 121 | 484 | 95.1% | 79.5% | 1 / 3 | 51.0% |
+| linear | 168 | 672 | 99.5% | 98.8% | 3 / 3 | 98.1% |
+| h4 | 239 | 956 | 91.9% | 89.2% | 1 / 3 | 50.4% |
+| h8 | 475 | 1,900 | 99.1% | 98.0% | 2 / 3 | 97.0% |
+| h16 | 947 | 3,788 | 97.0% | 94.6% | 2 / 3 | 86.9% |
+| h32 | 1,891 | 7,564 | 98.8% | 97.8% | 3 / 3 | 92.7% |
+| h64 | 3,779 | 15,116 | 99.4% | 99.2% | 3 / 3 | 97.3% |
+
+*h2 has fewer parameters than "linear" because two hidden neurons are cheaper than 55 direct connections to each of the 3 outputs.*
+
+![Learning curves, one panel per model size, one line per seed](../figures/curves_core_n6.svg)
+
+*Each line is one training run (seed). Some runs of the small models stall at about half the board; others of the same size go on to win.*
+
+Three things stood out:
+
+- **Size barely matters here.** The *linear* model, 168 parameters (672 bytes), filled 99.5% of the board on average and won 98.1% of the test games. The 3,779-parameter model did no better.
+- **Failures are bad luck, not small brains.** One seed each of h2, h8 and h16 got stuck around 50% fill, dying by running into itself, while other seeds of the same size won. That's an optimisation trap, not a capacity limit. So from here on I report how many seeds reach a level, not just the best one.
+- **They survive like the cycle, but aren't faster than it here.** The winning models need 8 to 16 steps per food; the Hamiltonian cycle needs 9.0. On a board this small, the fixed loop is already close to efficient, so there's little to gain. (Greedy eats every 4.9 steps, and never wins.)
+
+The obvious suspicion: the inputs include flood fills, i.e. a small search is already done for the network. Most of the rest of this study is about how much of the "intelligence" lives there.
+
+### 2. Which inputs matter? Three tests that disagree in useful ways
+
+**Scramble test.** Take a trained model and, during play, shuffle one input across the 500 games being played at once, so it carries realistic values that belong to the wrong game. Measure how much the score drops (score = mean fill + win rate, so 0 to 2). I ran it on the three biggest models, twice each.
+
+![Scramble importance on 6×6](../figures/F6_importance_n6.svg)
+
+*Drop in score when one input (left) or a whole group (right) is scrambled. Lines show the spread over 3 models × 2 repetitions. Decoys in orange.*
+
+The decoys came last: 49th, 51st and 54th of 55, and the decoy group's drop was −0.005 ± 0.009, i.e. zero. That's the sanity check passing. The top three inputs are "can I still reach my tail if I go ahead / left", and "is the food straight ahead". The most useful *search* input is tail reachability, not the "how much free space" flood fill, which barely matters (0.12).
+
+**Remove and retrain.** Scrambling asks "what does this trained model rely on". The harder question is "what does the problem need", so for each group I trained new models without it (2 seeds each).
+
+![Remove and retrain on 6×6](../figures/F6b_remove_retrain.svg)
+
+*Each dot is one retrained model. The grey band is the spread of the three all-input models with the same size.*
+
+This plot taught me the most about honest reporting. Removing the decoys, which carry nothing, still gave one seed 0.95 and the other 1.94. With two seeds, anything inside that range is noise. Only two groups are clearly needed: **food** (0.29 without it: the snake survives but has no idea where to go) and **tail** (0.84 and 0.93, almost no wins). Removing the 5×5 view made both seeds slightly *better*: fewer inputs, an easier search for the optimiser.
+
+**Let the AI choose (gating).** Each input gets a learned on/off dial, and training pays a penalty for every dial left on. With a strong penalty, models kept only 17 or 18 of the 55 inputs at 94 to 96% fill.
+
+![Gated inputs on 6×6](../figures/F6c_gated.svg)
+
+But the dials didn't single out the decoys: one model kept all three. With evolution strategies the penalty's pull is tiny next to the noise of game outcomes, so the dials drift instead of closing. I'd trust gating more with gradient-based training.
+
+**Are the decoys secretly useful?** In one gated model a decoy had the 4th-largest weight. My first thought was that a fresh random number could help a memoryless player break out of loops. I tested that directly by fixing each decoy to a constant (a shuffle can't test this: shuffled noise is still noise). The score changed by at most 0.01. The large weights cancel out further along. **Weight size is a poor importance measure; behaviour tests are not.**
+
 RESULTS_PENDING
